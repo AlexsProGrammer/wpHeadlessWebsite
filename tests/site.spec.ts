@@ -205,3 +205,30 @@ test.describe('metadata', () => {
     expect(await meta(page, 'robots')).toBe('noindex');
   });
 });
+
+test.describe('discoverability', () => {
+  test('the sitemap lists every project and robots.txt links to it', async ({ request }) => {
+    expect(await (await request.get('/robots.txt')).text()).toContain('https://pro-grammer.dev/sitemap-index.xml');
+    expect((await request.get('/sitemap-index.xml')).ok()).toBe(true);
+    const sitemap = await (await request.get('/sitemap-0.xml')).text();
+    for (const slug of SLUGS) expect(sitemap).toContain(`https://pro-grammer.dev/projects/${slug}/`);
+    expect(sitemap).not.toContain('404');
+  });
+
+  const jsonLd = async (page: Page) =>
+    JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+
+  test('home and projects carry structured data', async ({ page }) => {
+    await page.goto('/');
+    expect((await jsonLd(page))['@type']).toBe('ProfessionalService');
+    await page.goto('/projects/script-title');
+    expect((await jsonLd(page)).name).toBe('Break Out');
+    await page.goto('/projects/encoded-script-title');
+    expect((await jsonLd(page)).name).toBe('Encoded </script> Title');
+  });
+
+  test('the bento section has a heading', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#leistungen h2')).toHaveCount(1);
+  });
+});

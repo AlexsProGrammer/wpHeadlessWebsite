@@ -52,6 +52,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
 ---
 
 <section class="bento-section" id="leistungen">
+  <h2 class="bento-heading" data-i18n="bento.heading">Über mich, Leistungen und Projekte</h2>
 
   <!-- ── Category labels ────────────────────────────────── -->
   <div class="category-row reveal" id="sb-category-row">
@@ -541,6 +542,17 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   toggle). Dynamic renderer content uses the is:global block below.
 -->
 <style>
+  /* Names the section for screen readers and search engines; the tabs show it visually. */
+  .bento-heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   /* ── Section shell ───────────────────────────────────── */
   .bento-section {
     width: 100%;

@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 
 // https://astro.build/config
 export default defineConfig({
@@ -8,6 +9,7 @@ export default defineConfig({
   output: 'static',
   // Production address, used for canonical links, link previews and the sitemap.
   site: 'https://pro-grammer.dev',
+  integrations: [sitemap()],
   // Astro 7 defaults to JSX whitespace rules, which would join adjacent inline elements.
   compressHTML: true,
   vite: {

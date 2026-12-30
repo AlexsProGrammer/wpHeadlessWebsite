@@ -37,11 +37,21 @@ const technologies = acf.tech_stack
 const summary = getDescShort(project, acf) || `${project.title.rendered}: ein Projekt von Pro-Grammer.`;
 const description = summary.length > 160 ? `${summary.slice(0, 159).replace(/\s+\S*$/, '')}…` : summary;
 
+const creativeWork = {
+  '@type': 'CreativeWork',
+  name: project.title.rendered,
+  description,
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  ...(image && { image: image.url }),
+  ...(project.date && { dateCreated: project.date }),
+  author: { '@type': 'Organization', name: import.meta.env.PUBLIC_SITE_NAME || 'Pro-Grammer' },
+};
+
 // ACF can pin any specific theme (including custom_*).
 const forceTheme = pinnedTheme(acf.theme_layout, project.slug);
 ---
 
-<MainLayout title={project.title.rendered} description={description} image={image?.url}>
+<MainLayout title={project.title.rendered} description={description} image={image?.url} jsonLd={creativeWork}>
 
   <!-- Inline FOUC-prevention: pick theme BEFORE first paint -->
   <script is:inline define:vars={{ slug, forceTheme, RANDOM_THEMES }}>

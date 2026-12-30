@@ -13,10 +13,12 @@ interface Props {
   image?: string;
   /** Keeps the page out of search results. */
   noindex?: boolean;
+  /** Structured data for search engines, written as JSON-LD. */
+  jsonLd?: Record<string, unknown>;
   decorTheme?: 'default' | 'legal' | 'minimal';
 }
 
-const { title, description, image = '/og-image.png', noindex = false, decorTheme } = Astro.props;
+const { title, description, image = '/og-image.png', noindex = false, jsonLd, decorTheme } = Astro.props;
 const siteName = import.meta.env.PUBLIC_SITE_NAME || 'Pro-Grammer';
 const fullTitle = title ? `${title} – ${siteName}` : `${siteName} – Webentwicklung aus München`;
 
@@ -53,6 +55,13 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
     {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={imageUrl} />
     <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify({ '@context': 'https://schema.org', ...jsonLd }).replace(/</g, '\\u003c')}
+      />
+    )}
     <!-- `js` gates the hidden .reveal state. It is withdrawn again if the
          reveal observer never starts (bundle blocked or failed). -->
     <script is:inline>

@@ -102,6 +102,7 @@ export const translations: Record<string, Translations> = {
     'nav.terminal': 'Terminal',
 
     // Bento — categories & center
+    'bento.heading': 'Über mich, Leistungen und Projekte',
     'bento.cat.0': 'Über mich',
     'bento.cat.1': 'Die Geschichte',
     'bento.cat.2': 'Leistungen',
@@ -336,6 +337,7 @@ export const translations: Record<string, Translations> = {
     'nav.terminal': 'Terminal',
 
     // Bento — categories & center
+    'bento.heading': 'About me, services and projects',
     'bento.cat.0': 'About Me',
     'bento.cat.1': 'The Origin',
     'bento.cat.2': 'Services',
