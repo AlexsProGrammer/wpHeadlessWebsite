@@ -1,6 +1,6 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
-import { getProjectBySlug, getProjectImage, getAllProjects } from '../../lib/api';
+import { getAllProjects, getProjectImage, type Project } from '../../lib/api';
 import { RANDOM_THEMES, pinnedTheme } from '../../lib/themes';
 
 import ThemeAppleSpatial from '../../components/themes/ThemeAppleSpatial.astro';
@@ -20,15 +20,11 @@ import CustomThemeMemorySnatcher from '../../components/themes/CustomThemeMemory
 
 export async function getStaticPaths() {
   const projects = await getAllProjects();
-  return projects.map((p: { slug: string }) => ({ params: { slug: p.slug } }));
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
 }
 
 const { slug } = Astro.params;
-const project = slug ? await getProjectBySlug(slug) : null;
-
-if (!project) {
-  return Astro.redirect('/404');
-}
+const { project } = Astro.props as { project: Project };
 
 const image = await getProjectImage(project);
 const { acf } = project;

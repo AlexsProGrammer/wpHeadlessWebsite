@@ -7,8 +7,10 @@ import { getAllProjects, getProjectImage, type Project } from '../../lib/api';
 let projects: Project[] = [];
 try {
   projects = await getAllProjects();
-} catch {
-  // API may be unreachable during dev; show empty state
+} catch (error) {
+  // A build must fail. The dev server shows the empty state instead.
+  if (!import.meta.env.DEV) throw error;
+  console.warn(error);
 }
 
 const projectsWithImages = await Promise.all(

@@ -2,7 +2,46 @@ import { normalizeProject, safeImage, type Project, type ProjectImage } from './
 
 export type { Project, ProjectAcf, ProjectImage } from './normalize';
 
-const API_URL = import.meta.env.PUBLIC_WP_API_URL;
+const TIMEOUT_MS = 15_000;
+const RETRIES = 2;
+const RETRY_PAUSE_MS = 1000;
+const PER_PAGE = 100; // WP REST API maximum
+
+function apiUrl(): string {
+  const url = import.meta.env.PUBLIC_WP_API_URL;
+  if (!url) {
+    throw new Error(
+      'PUBLIC_WP_API_URL is not set. Copy .env.example to .env and set it to the WordPress REST API base.'
+    );
+  }
+  return url.replace(/\/+$/, '');
+}
+
+/** Fetches and reads a response, with a timeout and retries. The error names the URL. */
+async function request<T>(url: string, read: (response: Response) => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    let status: number | undefined;
+    try {
+      // The signal also covers reading the body.
+      const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+      status = response.status;
+      if (!response.ok) throw new Error(`HTTP ${status}`);
+      return await read(response);
+    } catch (error) {
+      // A 4xx answer will not change, except for "timeout" and "too many requests".
+      const final = status !== undefined && status >= 400 && status < 500 && status !== 408 && status !== 429;
+      if (final || attempt >= RETRIES) {
+        const reason = error instanceof Error ? error.message : String(error);
+        throw new Error(`Request to ${url} failed: ${reason}`, { cause: error });
+      }
+      await new Promise((resolve) => setTimeout(resolve, RETRY_PAUSE_MS * (attempt + 1)));
+    }
+  }
+}
+
+function fetchJson(url: string): Promise<{ data: any; headers: Headers }> {
+  return request(url, async (response) => ({ data: await response.json(), headers: response.headers }));
+}
 
 function extractImageFromHtml(html: string): ProjectImage | null {
   const metaPatterns = [
@@ -43,87 +82,77 @@ function extractImageFromHtml(html: string): ProjectImage | null {
   return safeImage(featuredImageMatch[1], '');
 }
 
-export async function getProjectPageImage(projectUrl?: string): Promise<ProjectImage | null> {
+async function getProjectPageImage(projectUrl?: string): Promise<ProjectImage | null> {
   if (!projectUrl) return null;
 
   try {
-    const response = await fetch(projectUrl);
-    if (!response.ok) return null;
-
-    const html = await response.text();
-    return extractImageFromHtml(html);
+    return extractImageFromHtml(await request(projectUrl, (response) => response.text()));
   } catch {
     return null;
   }
 }
 
-export async function getAllProjects(): Promise<Project[]> {
-  const perPage = 100; // WP REST API maximum
-  const firstUrl = `${API_URL}/projects?_embed&per_page=${perPage}&page=1`;
-  const firstResponse = await fetch(firstUrl);
+async function fetchProjectPage(page: number): Promise<{ projects: any[]; totalPages: number }> {
+  const url = `${apiUrl()}/projects?_embed&per_page=${PER_PAGE}&page=${page}`;
+  const { data, headers } = await fetchJson(url);
+  if (!Array.isArray(data)) throw new Error(`Request to ${url} failed: the answer is not a list`);
+  return { projects: data, totalPages: Number(headers.get('X-WP-TotalPages') || 1) };
+}
 
-  if (!firstResponse.ok) {
-    throw new Error(`Failed to fetch projects: ${firstResponse.status}`);
-  }
-
-  const firstPage = await firstResponse.json();
-  const totalPages = parseInt(firstResponse.headers.get('X-WP-TotalPages') || '1', 10);
-
-  if (totalPages <= 1) {
-    return firstPage.map(normalizeProject);
-  }
-
-  // Fetch remaining pages in parallel
-  const remaining = await Promise.all(
-    Array.from({ length: totalPages - 1 }, (_, i) =>
-      fetch(`${API_URL}/projects?_embed&per_page=${perPage}&page=${i + 2}`)
-        .then((r) => (r.ok ? r.json() : []))
-    )
+/** Loads every page of the project list. One failed page fails the whole list. */
+async function loadProjects(): Promise<Project[]> {
+  const first = await fetchProjectPage(1);
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, first.totalPages - 1) }, (_, i) => fetchProjectPage(i + 2))
   );
+  const projects = [first, ...rest].flatMap((page) => page.projects).map(normalizeProject);
 
-  return firstPage.concat(...remaining).map(normalizeProject);
-}
-
-export async function getProjectBySlug(slug: string): Promise<Project | null> {
-  const response = await fetch(API_URL + '/projects?slug=' + slug + '&_embed');
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch project by slug: ${response.status}`);
+  if (projects.length === 0 && !import.meta.env.DEV && process.env.ALLOW_EMPTY_PROJECTS !== '1') {
+    throw new Error(
+      'WordPress returned 0 projects. Set ALLOW_EMPTY_PROJECTS=1 to publish a site without projects.'
+    );
   }
-
-  const data = await response.json();
-  return data.length > 0 ? normalizeProject(data[0]) : null;
+  return projects;
 }
 
-export async function getMediaUrl(mediaId?: number): Promise<ProjectImage | null> {
+let projectList: Promise<Project[]> | undefined;
+
+/** All projects. A build asks WordPress once, the dev server every time so that edits show up. */
+export function getAllProjects(): Promise<Project[]> {
+  if (import.meta.env.DEV) return loadProjects();
+  return (projectList ??= loadProjects());
+}
+
+async function getMediaUrl(mediaId?: number): Promise<ProjectImage | null> {
   if (!mediaId) return null;
   try {
-    const response = await fetch(`${API_URL}/media/${mediaId}`);
-    if (!response.ok) return null;
-    const media = await response.json();
-    return safeImage(media.source_url, media.alt_text);
+    const { data } = await fetchJson(`${apiUrl()}/media/${mediaId}`);
+    return safeImage(data.source_url, data.alt_text);
   } catch {
     return null;
   }
 }
 
-export function getEmbeddedImage(project: Project): ProjectImage | null {
+function getEmbeddedImage(project: Project): ProjectImage | null {
   const media = project._embedded?.['wp:featuredmedia']?.[0];
   return safeImage(media?.source_url, media?.alt_text);
 }
 
-export async function getProjectImage(project: Project): Promise<ProjectImage | null> {
-  const embeddedImage = getEmbeddedImage(project);
-  if (embeddedImage?.url) {
-    return embeddedImage;
-  }
+async function loadProjectImage(project: Project): Promise<ProjectImage | null> {
+  return getEmbeddedImage(project)
+    ?? await getMediaUrl(project.featured_media)
+    ?? await getProjectPageImage(project.link);
+}
 
-  if (project?.featured_media) {
-    const mediaImage = await getMediaUrl(project.featured_media);
-    if (mediaImage?.url) {
-      return mediaImage;
-    }
-  }
+const projectImages = new Map<number, Promise<ProjectImage | null>>();
 
-  return getProjectPageImage(project?.link);
+/** The featured image, or the one found on the project's WordPress page. */
+export function getProjectImage(project: Project): Promise<ProjectImage | null> {
+  if (import.meta.env.DEV) return loadProjectImage(project);
+  let image = projectImages.get(project.id);
+  if (!image) {
+    image = loadProjectImage(project);
+    projectImages.set(project.id, image);
+  }
+  return image;
 }
