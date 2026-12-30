@@ -6,9 +6,13 @@ export const translations: Record<string, Translations> = {
   de: {
     // Hero
     'hero.tag': '>_ Architecting the modern web.',
-    'hero.typewriter': 'Ich baue digitale Erlebnisse\ndie haften bleiben.',
+    'hero.typewriter': 'Ich baue digitale Erlebnisse,\ndie haften bleiben.',
     'hero.sub': 'Astro × Headless WordPress.',
     'hero.cta': 'Projekte ansehen',
+    'hero.kicker': 'Pro-Grammer · München',
+    'hero.offer': 'Websites, Web-Apps und APIs für Agenturen und Startups.',
+    'hero.contact': 'Kontakt',
+    'hero.scrollHint': 'Scrollen zum Zünden',
 
     // Value Props
     'value.title': 'Für wen ich arbeite',
@@ -239,6 +243,10 @@ export const translations: Record<string, Translations> = {
     'hero.typewriter': 'I build digital experiences\nthat stick.',
     'hero.sub': 'Astro × Headless WordPress.',
     'hero.cta': 'View Projects',
+    'hero.kicker': 'Pro-Grammer · Munich',
+    'hero.offer': 'Websites, web apps and APIs for agencies and startups.',
+    'hero.contact': 'Contact',
+    'hero.scrollHint': 'Scroll to ignite',
 
     // Value Props
     'value.title': 'Who I work with',

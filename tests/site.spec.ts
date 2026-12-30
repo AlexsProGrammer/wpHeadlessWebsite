@@ -159,3 +159,21 @@ test('the footer states facts about the build', async ({ page }) => {
   await expect(footer).toContainText(/\d{4}-\d{2}-\d{2}/);
   await expect(footer).not.toContainText(/0KB|14ms/);
 });
+
+test.describe('hero', () => {
+  for (const [width, height] of [[1440, 900], [390, 700]]) {
+    test(`message and buttons at ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto('/', { waitUntil: 'networkidle' });
+      await expect(page.locator('h1')).toHaveCount(1);
+      await expect(page.locator('h1')).toBeInViewport();
+      const copy = page.locator('#hero-copy');
+      await expect(copy.getByRole('link')).toHaveCount(2);
+      await expect(copy.locator('a[href^="mailto:"]')).toBeInViewport();
+
+      // Scrolled past the first 10%, the text and its links are gone.
+      await page.mouse.wheel(0, height * 0.6);
+      await expect(copy).toBeHidden();
+    });
+  }
+});
