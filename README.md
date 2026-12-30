@@ -1,46 +1,50 @@
-# Astro Starter Kit: Minimal
+# wpHeadlessWebsite
+
+A portfolio website built as a static [Astro](https://astro.build) site. Projects are managed in WordPress and fetched through its REST API **at build time**, so visitors never talk to WordPress for page content. After changing a project in WordPress, rebuild and redeploy the site.
+
+## Setup
+
+You need Node.js 22.12 or newer and [pnpm](https://pnpm.io) (the version is pinned in `package.json`). Do not use npm: `pnpm-lock.yaml` is the only lockfile.
 
 ```sh
-npm create astro@latest -- --template minimal
+pnpm install
+cp .env.example .env   # then set PUBLIC_WP_API_URL
+pnpm dev               # http://localhost:4321
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+The WordPress instance needs a `projects` post type that is available at `/wp-json/wp/v2/projects`, with its ACF fields exposed to the REST API.
 
-## 🚀 Project Structure
+No WordPress at hand? Run `node tests/mock-wp.mjs` in one terminal, and in another:
 
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+```sh
+PUBLIC_WP_API_URL=http://127.0.0.1:4555/wp-json/wp/v2 pnpm dev
 ```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Commands
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+| Command        | Action |
+| :------------- | :----- |
+| `pnpm dev`     | Development server, reachable from this machine only |
+| `pnpm dev:lan` | Development server reachable from your network, for testing on a phone. Use on trusted networks only |
+| `pnpm check`   | Type check |
+| `pnpm build`   | Build the site to `dist/` |
+| `pnpm preview` | Serve the built site locally |
+| `pnpm test`    | Build against the mock API and run the browser tests (ports 4555, 4601, 4602) |
 
-Any static assets, like images, can be placed in the `public/` directory.
+Before the first test run, install the browser with `pnpm exec playwright install chromium`.
 
-## 🧞 Commands
+GitHub Actions runs the type check, a build against the mock API and the tests on every push and pull request.
 
-All commands are run from the root of the project, from a terminal:
+## Deployment
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+The output is plain static files. Set the `PUBLIC_` variables from `.env.example` in the build environment, then:
 
-## 👀 Want to learn more?
+```sh
+pnpm install --frozen-lockfile
+pnpm build
+```
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Publish the contents of `dist/` to any static host. The host should serve `404.html` for unknown URLs.
 
 ## 🎨 Project Detail Themes
 
