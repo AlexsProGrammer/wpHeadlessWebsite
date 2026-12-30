@@ -283,7 +283,7 @@ The HTML is always German and gets swapped by JavaScript, so search engines only
 
 | # | Issue | Suggestion |
 | :-- | :-- | :-- |
-| U1 | **The slider track is squashed.** It is set to 48 px but renders at 22 px, so the 38 px knob sticks out. | Add `flex-shrink: 0` and make room by shortening the orbit graphic above it. |
+| U1 | **The slider track is squashed.** It is set to 48 px but renders at 22 px, so the 38 px knob sticks out. | A later rule (`SlidingBento.astro:3062`) turns the decorative rings from `absolute` to `relative`, so they take up the space. Exclude them from that rule and add `flex-shrink: 0`. |
 | U2 | **Large empty areas in the bento cards**, especially "Stack" and "Profile". | Let content fill the height: group the stack by area, add a short "currently building" line, a photo or a short quote. |
 | U3 | **Tall gaps between lines in the mobile cards.** | Replace `space-between` with grouped content and use the free space for a small illustration. |
 | U4 | **Tabs wrap onto two lines on phones**, so "Projects" sits alone. | One horizontally scrollable row, or shorter labels. |
