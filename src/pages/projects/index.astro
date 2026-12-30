@@ -2,9 +2,9 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import TetrisBento from '../../components/TetrisBento.astro';
 import DecorBreak from '../../components/decor/DecorBreak.astro';
-import { getAllProjects, getProjectImage } from '../../lib/api';
+import { getAllProjects, getProjectImage, type Project } from '../../lib/api';
 
-let projects: any[] = [];
+let projects: Project[] = [];
 try {
   projects = await getAllProjects();
 } catch {
@@ -12,8 +12,8 @@ try {
 }
 
 const projectsWithImages = await Promise.all(
-  projects.map(async (project: any) => {
-    const acf = Array.isArray(project.acf) ? {} : (project.acf ?? {});
+  projects.map(async (project) => {
+    const { acf } = project;
     const image = await getProjectImage(project);
     return { project, acf, image };
   })

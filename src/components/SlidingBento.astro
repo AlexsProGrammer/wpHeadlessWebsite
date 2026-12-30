@@ -29,9 +29,8 @@ function getOrbitMatrix(orbitIdx: number, step: number): { topicIndex: number; p
 
 // Normalize highlightedProjects into a flat array for direct SSR use (Phase 2)
 const projects = highlightedProjects.slice(0, 3).map(({ project, acf, image }) => ({
-  title:     (project.title?.rendered ?? '') as string,
-  excerpt:   ((project.excerpt?.rendered ?? project.content?.rendered ?? '') as string)
-               .replace(/<[^>]*>/g, '').trim(),
+  title:     project.title.rendered as string,
+  excerpt:   project.excerpt.rendered as string,
   slug:      (project.slug ?? '') as string,
   imageUrl:  (image?.url ?? '') as string,
   imageAlt:  (image?.alt ?? '') as string,

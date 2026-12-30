@@ -9,7 +9,7 @@ const owner = getOwner(acf);
 const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
-const titleText = project.title?.rendered ? project.title.rendered.replace(/<[^>]*>/g, '') : '';
+const titleText = project.title.rendered;
 ---
 
 <article class="ez-detail">

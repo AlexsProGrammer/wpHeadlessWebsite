@@ -20,11 +20,6 @@ interface Props {
 
 const { projectsWithImages } = Astro.props;
 
-// ── Helpers ───────────────────────────────────────────────────
-function stripHtml(html: string): string {
-  return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
 // ── Rotating accent colors ─────────────────────────────────────
 const COLORS = [
   "#6366f1", "#06b6d4", "#10b981", "#f59e0b",
@@ -97,8 +92,8 @@ const cards = projectsWithImages.map(({ project, acf, image }, i) => {
     ? acf.tech_stack.split(',').map((t: string) => t.trim()).filter(Boolean)
     : [];
   const year = project.date ? String(new Date(project.date).getFullYear()) : '';
-  const desc = stripHtml(project.excerpt?.rendered ?? project.content?.rendered ?? '');
-  const title = stripHtml(project.title?.rendered ?? 'Untitled');
+  const desc = project.excerpt.rendered;
+  const title = project.title.rendered;
   return {
     title,
     desc,

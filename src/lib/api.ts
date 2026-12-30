@@ -1,6 +1,10 @@
+import { normalizeProject, safeImage, type Project, type ProjectImage } from './normalize';
+
+export type { Project, ProjectAcf, ProjectImage } from './normalize';
+
 const API_URL = import.meta.env.PUBLIC_WP_API_URL;
 
-function extractImageFromHtml(html) {
+function extractImageFromHtml(html: string): ProjectImage | null {
   const metaPatterns = [
     /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["'][^>]*>/i,
     /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["'][^>]*>/i,
@@ -11,7 +15,7 @@ function extractImageFromHtml(html) {
   for (const pattern of metaPatterns) {
     const match = html.match(pattern);
     if (match?.[1]) {
-      return { url: match[1], alt: '' };
+      return safeImage(match[1], '');
     }
   }
 
@@ -30,16 +34,16 @@ function extractImageFromHtml(html) {
   if (featuredImageMatch.length >= 3) {
     const [, first, second] = featuredImageMatch;
     if (first?.startsWith('http')) {
-      return { url: first, alt: second || '' };
+      return safeImage(first, second);
     }
 
-    return { url: second, alt: first || '' };
+    return safeImage(second, first);
   }
 
-  return { url: featuredImageMatch[1], alt: '' };
+  return safeImage(featuredImageMatch[1], '');
 }
 
-export async function getProjectPageImage(projectUrl) {
+export async function getProjectPageImage(projectUrl?: string): Promise<ProjectImage | null> {
   if (!projectUrl) return null;
 
   try {
@@ -53,7 +57,7 @@ export async function getProjectPageImage(projectUrl) {
   }
 }
 
-export async function getAllProjects() {
+export async function getAllProjects(): Promise<Project[]> {
   const perPage = 100; // WP REST API maximum
   const firstUrl = `${API_URL}/projects?_embed&per_page=${perPage}&page=1`;
   const firstResponse = await fetch(firstUrl);
@@ -66,7 +70,7 @@ export async function getAllProjects() {
   const totalPages = parseInt(firstResponse.headers.get('X-WP-TotalPages') || '1', 10);
 
   if (totalPages <= 1) {
-    return firstPage;
+    return firstPage.map(normalizeProject);
   }
 
   // Fetch remaining pages in parallel
@@ -77,10 +81,10 @@ export async function getAllProjects() {
     )
   );
 
-  return firstPage.concat(...remaining);
+  return firstPage.concat(...remaining).map(normalizeProject);
 }
 
-export async function getProjectBySlug(slug) {
+export async function getProjectBySlug(slug: string): Promise<Project | null> {
   const response = await fetch(API_URL + '/projects?slug=' + slug + '&_embed');
 
   if (!response.ok) {
@@ -88,30 +92,27 @@ export async function getProjectBySlug(slug) {
   }
 
   const data = await response.json();
-  return data.length > 0 ? data[0] : null;
+  return data.length > 0 ? normalizeProject(data[0]) : null;
 }
 
-export async function getMediaUrl(mediaId) {
+export async function getMediaUrl(mediaId?: number): Promise<ProjectImage | null> {
   if (!mediaId) return null;
   try {
     const response = await fetch(`${API_URL}/media/${mediaId}`);
     if (!response.ok) return null;
     const media = await response.json();
-    return { url: media.source_url, alt: media.alt_text || '' };
+    return safeImage(media.source_url, media.alt_text);
   } catch {
     return null;
   }
 }
 
-export function getEmbeddedImage(project) {
+export function getEmbeddedImage(project: Project): ProjectImage | null {
   const media = project._embedded?.['wp:featuredmedia']?.[0];
-  if (media?.source_url) {
-    return { url: media.source_url, alt: media.alt_text || '' };
-  }
-  return null;
+  return safeImage(media?.source_url, media?.alt_text);
 }
 
-export async function getProjectImage(project) {
+export async function getProjectImage(project: Project): Promise<ProjectImage | null> {
   const embeddedImage = getEmbeddedImage(project);
   if (embeddedImage?.url) {
     return embeddedImage;

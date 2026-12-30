@@ -30,7 +30,7 @@ if (!project) {
 }
 
 const image = await getProjectImage(project);
-const acf = Array.isArray(project.acf) ? {} : (project.acf ?? {});
+const { acf } = project;
 const technologies = acf.tech_stack
   ? acf.tech_stack.split(',').map((t: string) => t.trim()).filter(Boolean)
   : [];

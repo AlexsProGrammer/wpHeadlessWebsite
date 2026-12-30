@@ -6,9 +6,9 @@ import SlidingBento from '../components/SlidingBento.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import TerminalSection from '../components/TerminalFooter.astro';
 import DecorBreak from '../components/decor/DecorBreak.astro';
-import { getAllProjects, getProjectImage } from '../lib/api';
+import { getAllProjects, getProjectImage, type Project } from '../lib/api';
 
-let projects: any[] = [];
+let projects: Project[] = [];
 try {
   projects = await getAllProjects();
 } catch {
@@ -19,14 +19,13 @@ const isHighlightBEnabled = (value: unknown): boolean => (
   value === true || value === 1 || value === '1' || value === 'true'
 );
 
-const highlightedProjects = projects.filter((project: any) => {
-  const acf = Array.isArray(project.acf) ? {} : (project.acf ?? {});
-  return isHighlightBEnabled(acf.highlighted_b);
-});
+const highlightedProjects = projects.filter((project) => (
+  isHighlightBEnabled(project.acf.highlighted_b)
+));
 
 const projectsWithImages = await Promise.all(
-  highlightedProjects.map(async (project: any) => {
-    const acf = Array.isArray(project.acf) ? {} : (project.acf ?? {});
+  highlightedProjects.map(async (project) => {
+    const { acf } = project;
     const image = await getProjectImage(project);
 
     return { project, acf, image };
@@ -56,13 +55,13 @@ const contactEmail = import.meta.env.PUBLIC_CONTACT_EMAIL || '';
           <div class="reveal">
           <ProjectCard
             title={project.title.rendered}
-            excerpt={project.excerpt?.rendered ?? project.content?.rendered ?? ''}
+            excerpt={project.excerpt.rendered}
             link={`/projects/${project.slug}`}
             imageUrl={image?.url}
             imageAlt={image?.alt}
             techStack={acf.tech_stack}
-            githubUrl={acf.github_url || undefined}
-            downloadUrl={acf.download_url || undefined}
+            githubUrl={acf.github_url}
+            downloadUrl={acf.download_url}
           />
           </div>
         ))}
@@ -77,7 +76,7 @@ const contactEmail = import.meta.env.PUBLIC_CONTACT_EMAIL || '';
   -->
 
   <!-- Terminal Easter Egg -->
-  <TerminalSection projects={highlightedProjects.map((p: any) => ({ title: p.title.rendered, slug: p.slug }))} />
+  <TerminalSection projects={highlightedProjects.map((p) => ({ title: p.title.rendered, slug: p.slug }))} />
 </MainLayout>
 
 <style>

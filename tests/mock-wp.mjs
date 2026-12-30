@@ -1,7 +1,7 @@
 // Minimal stand-in for the WordPress REST API, used by the build and the tests.
 // Serves two datasets:
 //   /wp-json/wp/v2/...          normal data, including awkward titles and links
-//   /hostile/wp-json/wp/v2/...  same, but the "</script>" project is highlighted
+//   /hostile/wp-json/wp/v2/...  same, but the "</script>" projects are highlighted
 import { createServer } from 'node:http';
 
 const PORT = Number(process.env.MOCK_WP_PORT || 4555);
@@ -20,6 +20,7 @@ const THEMES = [
 const ENTRIES = [
   ['ampersand-apostrophe', 'Tom &amp; Jerry&#8217;s App &#8211; v2', { highlighted_b: true }],
   ['script-title', 'Break </script> Out', {}],
+  ['encoded-script-title', 'Encoded &lt;/script&gt; Title', {}],
   ['unknown-theme', 'Unknown Theme', { theme_layout: 'theme_does_not_exist' }],
   ['javascript-link', 'Unsafe Link', { github_url: 'javascript:alert(1)' }],
   ...THEMES.slice(0, 8).map((theme, i) => [
@@ -36,13 +37,13 @@ function projects(hostile) {
     featured_media: 100 + i,
     title: { rendered: title },
     excerpt: { rendered: `<p>Short description of project ${i + 1}.</p>` },
-    content: { rendered: `<h2>About</h2><p>Body text of project ${i + 1}.</p><ul><li>One</li><li>Two</li></ul>` },
+    content: { rendered: `<h2>About</h2><p>Body text of project ${i + 1}.</p><ul><li>One</li><li>Two</li></ul><img src="${ORIGIN}/image.svg" alt="" onerror="window.__injected = true"><script>window.__injected = true</script>` },
     acf: {
       tech_stack: 'Astro, TypeScript, WordPress',
       github_url: 'https://example.com/repo',
       project_features: 'Fast: loads quickly\nSmall: few bytes',
       ...extra,
-      ...(hostile && slug === 'script-title' ? { highlighted_b: true } : {}),
+      ...(hostile && slug.endsWith('script-title') ? { highlighted_b: true } : {}),
     },
     _embedded: { 'wp:featuredmedia': [{ source_url: `${ORIGIN}/image.svg`, alt_text: title }] },
   }));

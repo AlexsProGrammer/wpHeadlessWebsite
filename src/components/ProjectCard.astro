@@ -28,7 +28,7 @@ const technologies = techStack ? techStack.split(',').map((t: string) => t.trim(
     <a href={link} class="card-title-link">
       <h2>{title}</h2>
     </a>
-    <div class="excerpt" set:html={excerpt} />
+    <p class="excerpt">{excerpt}</p>
     {technologies.length > 0 && (
       <ul class="tech-list">
         {technologies.map((tech: string) => (
@@ -199,11 +199,8 @@ const technologies = techStack ? techStack.split(',').map((t: string) => t.trim(
     font-size: 0.87rem;
     color: var(--text-muted);
     line-height: 1.65;
-    flex: 1;
-  }
-
-  .excerpt :global(p) {
     margin: 0;
+    flex: 1;
   }
 
   /* ── Tech Pills ── */

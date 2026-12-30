@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const SLUGS = [
-  'ampersand-apostrophe', 'script-title', 'unknown-theme', 'javascript-link',
+  'ampersand-apostrophe', 'script-title', 'encoded-script-title', 'unknown-theme', 'javascript-link',
   ...Array.from({ length: 8 }, (_, i) => `project-${i + 1}`),
 ];
 
@@ -103,13 +103,34 @@ test.describe('WordPress data', () => {
   });
 
   test('special characters in titles are decoded', async ({ page }) => {
-    test.fail(true, 'H4: fixed in plan 03');
+    const title = 'Tom & Jerry’s App – v2';
     await page.goto('/projects/ampersand-apostrophe');
-    await expect(page).toHaveTitle(/Tom & Jerry’s App – v2/);
+    await expect(page).toHaveTitle(new RegExp(title));
+    await expect(page.locator('h1:visible')).toContainText(title);
+    await page.goto('/projects');
+    await expect(page.locator('.block-title', { hasText: title })).toBeAttached();
+    await page.goto('/');
+    await expect(page.locator('.proj-title', { hasText: title })).toBeAttached();
+  });
+
+  test('a decoded "<" in a title is shown as text in the terminal', async ({ page }) => {
+    await page.goto('http://127.0.0.1:4602/');
+    const data = await page.locator('#terminal-data').textContent();
+    expect(JSON.parse(data!).projects.map((p: { title: string }) => p.title))
+      .toContain('Encoded </script> Title');
+    const input = page.locator('#terminal-input');
+    await input.fill('projects');
+    await input.press('Enter');
+    await expect(page.locator('#terminal-history')).toContainText('Encoded </script> Title');
+  });
+
+  test('scripts in project content are removed', async ({ page }) => {
+    await page.goto('/projects/project-1');
+    await expect(page.locator('.theme-wrapper [onerror]')).toHaveCount(0);
+    expect(await page.evaluate(() => (window as any).__injected)).toBeUndefined();
   });
 
   test('javascript: links are dropped', async ({ page }) => {
-    test.fail(true, 'M12: fixed in plan 03');
     await page.goto('/projects/javascript-link');
     await expect(page.locator('a[href^="javascript:"]')).toHaveCount(0);
   });
