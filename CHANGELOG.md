@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.0.9] - 2026-12-30
+
+### Security
+- **Dev server** (C2): `pnpm dev` listens on localhost only; use `pnpm dev:lan` for testing on other devices
+- **One lockfile** (M2): pnpm is the only package manager; `package-lock.json`, which pinned a vulnerable Vite, is removed
+
+### Added
+- **Tests and CI** (L8): mock WordPress API, Playwright tests and a GitHub Actions workflow. Findings not fixed yet are marked as expected failures
+- `pnpm check` and `pnpm test` scripts
+- `.env.example`, and a project README in place of the Astro starter text (L7)
+
+### Changed
+- **Dependencies** (M1): latest Astro 6; `@studio-freight/lenis` replaced by `lenis`; `@astrojs/node` removed; type checking tools moved to `devDependencies`
+
+### Fixed
+- The four `astro check` errors (L1)
+- Stray `}` characters left after the stylesheet of the 404 page
+
 ## [0.0.8] - 2026-12-30
 
 ### Fixed
