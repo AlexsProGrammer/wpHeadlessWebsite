@@ -232,3 +232,12 @@ test.describe('discoverability', () => {
     await expect(page.locator('#leistungen h2')).toHaveCount(1);
   });
 });
+
+test('every linked icon and preview image exists', async ({ page, request }) => {
+  await page.goto('/');
+  const links = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]')
+    .evaluateAll((els) => els.map((el) => el.getAttribute('href')!));
+  for (const path of [...links, '/og-image.png']) {
+    expect((await request.get(path)).status(), path).toBe(200);
+  }
+});
