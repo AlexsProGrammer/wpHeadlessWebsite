@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.0.12] - 2026-12-30
+
+Plan 04, without the personal details. **The Impressum and privacy policy still contain placeholders.**
+
+### Changed
+- **Legal references** (C3): § 5 DDG and § 18 Abs. 2 MStV replace TMG and RStV; the liability paragraph now cites the Digital Services Act
+- **Privacy policy** (C3): describes browser storage, images loaded from WordPress and YouTube/Vimeo embeds; no longer mentions a contact form
+- The legal pages are rendered from `translations.ts`, so their text exists only once
+- **Footer** (M11): number of projects, build date and commit hash replace the invented size and latency figures
+- **Contact address** (L4): `PUBLIC_CONTACT_EMAIL` is used everywhere, with `kontakt@pro-grammer.dev` as the default
+
+### Fixed
+- **German texts** (M10): verb forms repaired, written in the first person throughout
+
 ## [0.0.11] - 2026-12-30
 
 ### Security

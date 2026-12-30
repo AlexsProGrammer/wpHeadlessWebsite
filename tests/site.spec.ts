@@ -134,3 +134,28 @@ test.describe('WordPress data', () => {
     await expect(page.locator('a[href^="javascript:"]')).toHaveCount(0);
   });
 });
+
+test.describe('legal pages show the same German text with and without JavaScript', () => {
+  for (const path of ['/impressum', '/datenschutz']) {
+    test(path, async ({ browser, baseURL }) => {
+      const read = async (javaScriptEnabled: boolean) => {
+        const context = await browser.newContext({ baseURL, javaScriptEnabled, locale: 'de-DE' });
+        const page = await context.newPage();
+        await page.goto(path, { waitUntil: 'networkidle' });
+        const text = await page.locator('.legal-page').innerText();
+        await context.close();
+        return text;
+      };
+      const withoutScript = await read(false);
+      expect(withoutScript).not.toMatch(/TMG|RStV/);
+      expect(await read(true)).toBe(withoutScript);
+    });
+  }
+});
+
+test('the footer states facts about the build', async ({ page }) => {
+  await page.goto('/impressum');
+  const footer = page.locator('.status-bar');
+  await expect(footer).toContainText(/\d{4}-\d{2}-\d{2}/);
+  await expect(footer).not.toContainText(/0KB|14ms/);
+});
