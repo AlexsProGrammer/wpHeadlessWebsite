@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.0.11] - 2026-12-30
+
+### Security
+- **Terminal data** (H1): a project title can no longer close the script tag and run code on the home page
+- **Project content** (H1, H4): HTML from WordPress is sanitized at build time. Iframes are kept only for YouTube and Vimeo
+- **Links and images** (M12): only `http:` and `https:` addresses are accepted
+
+### Changed
+- **One data layer** (H4): `src/lib/api.ts` returns typed, cleaned projects; titles and excerpts are plain text. Adds `entities` and `sanitize-html`
+- **API requests** (M6, L5): 15 s timeout and 2 retries; each project list page is requested once per build
+- **The build now fails** if a page of the project list cannot be loaded, if there are no projects (override: `ALLOW_EMPTY_PROJECTS=1`), or if `PUBLIC_WP_API_URL` is missing
+- A project without an excerpt gets one of at most 55 words from its content
+- The README lists the security headers and WordPress settings to apply at the host
+
+### Fixed
+- **Special characters** (H4): titles such as `Tom & Jerry's App – v2` no longer show raw entity codes
+- **Black project page** (H2): an unknown `theme_layout` falls back to a random theme and is named in the build log. The theme list lives in `src/lib/themes.ts`
+
 ## [0.0.10] - 2026-12-30
 
 ### Security

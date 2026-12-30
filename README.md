@@ -20,6 +20,16 @@ No WordPress at hand? Run `node tests/mock-wp.mjs` in one terminal, and in anoth
 PUBLIC_WP_API_URL=http://127.0.0.1:4555/wp-json/wp/v2 pnpm dev
 ```
 
+## WordPress data
+
+Everything from WordPress is cleaned in `src/lib/normalize.ts` before a component sees it:
+
+- Titles and excerpts are plain text. Never pass them to `set:html` or `innerHTML`.
+- Project content is sanitized. Scripts, forms and event handlers are removed. Iframes are kept only for YouTube and Vimeo; add other hosts to `IFRAME_HOSTS`.
+- `github_url` and `download_url` must be `http:` or `https:` addresses.
+
+The build log names what was dropped, in lines starting with `[wp]`. The build fails if the API cannot be reached, if any page of the project list fails, or if there are no projects. For the last case, `ALLOW_EMPTY_PROJECTS=1 pnpm build` publishes anyway.
+
 ## Commands
 
 | Command        | Action |
@@ -45,6 +55,27 @@ pnpm build
 ```
 
 Publish the contents of `dist/` to any static host. The host should serve `404.html` for unknown URLs.
+
+### Security headers
+
+These have to be set at the host, because the build output is only files. Check what is sent already with `curl -I https://your-domain`.
+
+```
+Strict-Transport-Security: max-age=31536000
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+Content-Security-Policy: frame-ancestors 'none'
+```
+
+`frame-ancestors` only works as a real header, not as a `<meta>` tag.
+
+### WordPress hardening
+
+- Close `/wp-json/wp/v2/users` for visitors.
+- Disable `xmlrpc.php`.
+- Use two-factor authentication for admins.
+- Keep WordPress and its plugins updated.
 
 ## 🎨 Project Detail Themes
 
@@ -85,6 +116,6 @@ Each project detail page (`/projects/<slug>`) is rendered with one of several ra
 1. Create `src/components/themes/Theme<Name>.astro` (or `CustomTheme<Name>.astro` for opt-in only).
 2. Import & register it in `src/pages/projects/[slug].astro`:
    - Add a `<div class="theme-wrapper" data-theme-id="theme_<key>">` block.
-   - For random-pool themes, add the key to the `RANDOM_THEMES` array.
-   - For custom themes, do **not** add to `RANDOM_THEMES`.
-3. Add a row to the appropriate table above.
+   - Add its selector to the CSS rule that reveals the active theme.
+3. Add the key to `src/lib/themes.ts`: `RANDOM_THEMES` for the random pool, `CUSTOM_THEMES` for opt-in only.
+4. Add a row to the appropriate table above.
