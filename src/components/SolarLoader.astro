@@ -1,8 +1,28 @@
 ---
-// SolarLoader — fixed fullscreen overlay shown on fresh visit or hard reload.
+// SolarLoader — fixed fullscreen overlay shown on the first visit of a session.
 // Animates a solar system aligning to syzygy, then collapses into a black hole
 // (with accretion disk + event horizon), and fades away to reveal the page.
 ---
+
+<!-- Decides before first paint whether the intro runs. The overlay is hidden
+     unless this adds `show-intro`, and the timeout releases the page even if
+     the main bundle never loads. -->
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    try {
+      if (sessionStorage.getItem('solarIntroPlayed')) return;
+    } catch (e) {
+      return;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    root.classList.add('show-intro');
+    window.__introFailsafe = window.setTimeout(function () {
+      root.classList.remove('show-intro', 'solar-loading');
+      if (document.body) document.body.classList.remove('solar-loading');
+    }, 4000);
+  })();
+</script>
 
 <!-- Intro overlay — fixed, covers the full viewport at z-index 9999 -->
 <div id="solar-loader-overlay" aria-hidden="true">
@@ -66,12 +86,16 @@
       radial-gradient(1px 1px at 20% 5%,  rgba(255,255,255,0.40) 0%, transparent 100%),
       radial-gradient(2px 2px at 80% 75%, rgba(255,255,255,0.18) 0%, transparent 100%),
       radial-gradient(2px 2px at 47% 58%, rgba(255,255,255,0.15) 0%, transparent 100%);
-    display: flex;
+    display: none;
     flex-direction: column;
     justify-content: center;
     align-items: center;
     gap: 2.5rem;
     overflow: hidden;
+  }
+
+  :global(html.show-intro) #solar-loader-overlay {
+    display: flex;
   }
 
   /* Solar system container — fades in gently on load */
@@ -279,40 +303,33 @@
   import { gsap } from "gsap";
   import { shouldRestoreScroll, readScrollPosition } from "../lib/scroll";
 
-  // Show intro on: fresh visit (new tab / closed browser) OR hard reload.
-  // Skip intro on: soft reload (F5, served from cache) OR in-session navigation.
-  const navEntry     = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming;
-  const navType      = navEntry?.type ?? "navigate";
-  const transferSize = navEntry?.transferSize ?? 0;
+  // The inline script above already decided. If its failsafe fired before this
+  // bundle arrived, the class is gone and the intro is not started late.
+  const shouldShow = document.documentElement.classList.contains("show-intro");
+  window.clearTimeout((window as any).__introFailsafe);
 
-  const hasSeenIntro = !!sessionStorage.getItem("solarIntroPlayed");
-  const isHardReload = navType === "reload" && transferSize > 1000;
-  const isFreshVisit = !hasSeenIntro;
-  const shouldShow   = isFreshVisit || isHardReload;
-
-  // Hard reload (Ctrl+Shift+R): clear all cached navigation state so the
-  // site returns to its default position — bento resets to step 0 and all
-  // stored scroll coordinates are wiped.
-  if (isHardReload) {
-    sessionStorage.removeItem("sb-active-step");
-    const scrollKeys: string[] = [];
-    for (let i = 0; i < sessionStorage.length; i++) {
-      const key = sessionStorage.key(i);
-      if (key?.startsWith("scroll-pos-")) scrollKeys.push(key);
-    }
-    scrollKeys.forEach(k => sessionStorage.removeItem(k));
+  // Reload: reset cached navigation state so the site returns to its default
+  // position (bento on step 0, no stored scroll coordinates).
+  const navEntry = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  if (navEntry?.type === "reload") {
+    try {
+      sessionStorage.removeItem("sb-active-step");
+      Object.keys(sessionStorage)
+        .filter(key => key.startsWith("scroll-pos-"))
+        .forEach(key => sessionStorage.removeItem(key));
+    } catch { /* storage unavailable */ }
   }
 
   const lockScroll = (): void => {
     document.documentElement.classList.add("solar-loading");
     document.body.classList.add("solar-loading");
-    sessionStorage.setItem("solarLoaderActive", "true");
+    try { sessionStorage.setItem("solarLoaderActive", "true"); } catch { /* storage unavailable */ }
     (window as any).__lenis?.stop();
   };
   const unlockScroll = (): void => {
     document.documentElement.classList.remove("solar-loading");
     document.body.classList.remove("solar-loading");
-    sessionStorage.removeItem("solarLoaderActive");
+    try { sessionStorage.removeItem("solarLoaderActive"); } catch { /* storage unavailable */ }
     // start() is intentionally NOT called here.
     // finishLoader() calls it inside a requestAnimationFrame AFTER the browser
     // has repainted without overflow:hidden, so Lenis can measure the correct
@@ -356,6 +373,7 @@
       overlay.style.opacity = "0";
       overlay.style.pointerEvents = "none";
     }
+    document.documentElement.classList.remove("show-intro");
 
     unlockScroll();
 
@@ -391,7 +409,7 @@
   fallbackTimer = window.setTimeout(() => finishLoader("timeout"), 7000);
 
   if (shouldShow) {
-    if (isFreshVisit) sessionStorage.setItem("solarIntroPlayed", "true");
+    try { sessionStorage.setItem("solarIntroPlayed", "true"); } catch { /* storage unavailable */ }
 
     // Lock page scroll while the loader is visible.
     lockScroll();

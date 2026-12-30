@@ -29,6 +29,14 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <title>{fullTitle}</title>
+    <!-- `js` gates the hidden .reveal state. It is withdrawn again if the
+         reveal observer never starts (bundle blocked or failed). -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      window.setTimeout(function () {
+        if (!window.__revealReady) document.documentElement.classList.remove('js');
+      }, 4000);
+    </script>
   </head>
   <body>
     <div class="scroll-edge scroll-edge-top" aria-hidden="true"></div>
@@ -195,9 +203,13 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
   }
 
   /* ── Scroll-reveal utility ── */
-  .reveal {
+  /* :where() keeps the specificity of a plain .reveal selector. */
+  :where(html.js) .reveal {
     opacity: 0;
     transform: translateY(28px);
+  }
+
+  .reveal {
     transition:
       opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
       transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
@@ -319,6 +331,7 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
   }
 
   observeReveals();
+  (window as any).__revealReady = true;
 
   // Re-observe after Astro page transitions (View Transitions)
   document.addEventListener('astro:page-load', observeReveals);
