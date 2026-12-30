@@ -2,11 +2,13 @@
   "name": "wpheadlesswebsite",
   "type": "module",
   "version": "0.0.8",
+  "packageManager": "pnpm@12.14.0",
   "engines": {
     "node": ">=22.12.0"
   },
   "scripts": {
     "dev": "astro dev",
+    "dev:lan": "astro dev --host",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"

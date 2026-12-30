@@ -4,7 +4,7 @@
 - **Framework**: Astro 6.x (TypeScript)
 - **Language**: TypeScript (strict mode)
 - **Runtime**: Node.js ≥22.12.0
-- **Package Manager**: npm
+- **Package Manager**: pnpm (do not use npm; commit `pnpm-lock.yaml`)
 - **Project Type**: Headless CMS website (WordPress backend)
 
 ## Coding Standards
@@ -31,9 +31,9 @@
 
 ## Verification Commands
 ```bash
-npm run build      # Type-check and build
-npm run dev        # Local dev with HMR
-astro check        # TypeScript validation
+pnpm check         # TypeScript validation
+pnpm build         # Static build
+pnpm dev           # Local dev with HMR (localhost only)
 ```
 
 ## Agent Routing
