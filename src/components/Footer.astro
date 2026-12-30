@@ -1,6 +1,10 @@
 ---
 import LangToggle from './LangToggle.astro';
+import { getAllProjects } from '../lib/api';
+import { buildDate, commitHash } from '../lib/build-info';
 const currentYear = new Date().getFullYear();
+// Hidden rather than guessed if unavailable. A build still fails on the pages that list projects.
+const projectCount = await getAllProjects().then((projects) => projects.length, () => null);
 ---
 
 <footer class="status-bar reveal">
@@ -8,10 +12,20 @@ const currentYear = new Date().getFullYear();
     <div class="status-inner">
       <div class="status-left">
         <span class="status-item"><span data-i18n="footer.engine">Engine:</span> <strong data-i18n="footer.engineVal">Astro SSG</strong></span>
+        {projectCount !== null && (
+          <>
+            <span class="status-sep">|</span>
+            <span class="status-item"><span data-i18n="footer.projects">Projekte:</span> <strong>{projectCount}</strong></span>
+          </>
+        )}
         <span class="status-sep">|</span>
-        <span class="status-item"><span data-i18n="footer.weight">Weight:</span> <strong data-i18n="footer.weightVal">0KB JS Shipped</strong></span>
-        <span class="status-sep">|</span>
-        <span class="status-item"><span data-i18n="footer.ping">Ping:</span> <strong data-i18n="footer.pingVal">14ms API Latency</strong></span>
+        <span class="status-item"><span data-i18n="footer.built">Stand:</span> <strong>{buildDate}</strong></span>
+        {commitHash && (
+          <>
+            <span class="status-sep">|</span>
+            <span class="status-item"><span data-i18n="footer.commit">Commit:</span> <strong>{commitHash}</strong></span>
+          </>
+        )}
       </div>
       <div class="status-right">
         <span class="status-nominal" data-i18n="footer.status">SYSTEM NOMINAL</span>

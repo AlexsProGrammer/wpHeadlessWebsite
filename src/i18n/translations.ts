@@ -84,11 +84,10 @@ export const translations: Record<string, Translations> = {
 
     // Footer
     'footer.engine': 'Engine:',
-    'footer.weight': 'Gewicht:',
-    'footer.ping': 'Ping:',
+    'footer.projects': 'Projekte:',
+    'footer.built': 'Stand:',
+    'footer.commit': 'Commit:',
     'footer.engineVal': 'Astro SSG',
-    'footer.weightVal': '0KB JS Shipped',
-    'footer.pingVal': '14ms API Latency',
     'footer.status': 'SYSTEM NOMINAL',
     'footer.impressum': 'Impressum',
     'footer.datenschutz': 'Datenschutz',
@@ -315,11 +314,10 @@ export const translations: Record<string, Translations> = {
 
     // Footer
     'footer.engine': 'Engine:',
-    'footer.weight': 'Weight:',
-    'footer.ping': 'Ping:',
+    'footer.projects': 'Projects:',
+    'footer.built': 'Built:',
+    'footer.commit': 'Commit:',
     'footer.engineVal': 'Astro SSG',
-    'footer.weightVal': '0KB JS Shipped',
-    'footer.pingVal': '14ms API Latency',
     'footer.status': 'SYSTEM NOMINAL',
     'footer.impressum': 'Legal Notice',
     'footer.datenschutz': 'Privacy Policy',
