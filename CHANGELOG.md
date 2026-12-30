@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.0.10] - 2026-12-30
+
+### Security
+- **Astro 7** (C2, M1): upgraded from 6.4.8 to 7.5.4, which closes the critical AVIF image-optimization code execution advisory and the `sharp` advisories
+- Remaining advisories: `domutils` and `css-what` come in through `svgo`, which only processes this repo's own SVGs at build time; the `esbuild` one affects the dev server on Windows only
+
+### Changed
+- **Node.js 22.23.4 or newer** is now required
+- `compressHTML: true` keeps the Astro 6 whitespace rules, and `vite.build.cssTarget` keeps vendor prefixes for older browsers
+- The test preview servers run with `--ignore-lock`, so they stay in the foreground
+
 ## [0.0.9] - 2026-12-30
 
 ### Security

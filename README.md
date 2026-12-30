@@ -4,7 +4,7 @@ A portfolio website built as a static [Astro](https://astro.build) site. Project
 
 ## Setup
 
-You need Node.js 22.12 or newer and [pnpm](https://pnpm.io) (the version is pinned in `package.json`). Do not use npm: `pnpm-lock.yaml` is the only lockfile.
+You need Node.js 22.23.4 or newer and [pnpm](https://pnpm.io) (the version is pinned in `package.json`). Do not use npm: `pnpm-lock.yaml` is the only lockfile.
 
 ```sh
 pnpm install

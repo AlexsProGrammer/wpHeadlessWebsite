@@ -3,8 +3,9 @@ import { defineConfig } from '@playwright/test';
 const MOCK = 'http://127.0.0.1:4555';
 
 // Each site is built against the mock WordPress API and served statically.
+// --ignore-lock keeps the preview server in the foreground, where Playwright can stop it.
 const site = (name: string, port: number, apiPath: string) => ({
-  command: `pnpm exec astro build --outDir dist-test/${name} && pnpm exec astro preview --outDir dist-test/${name} --host 127.0.0.1 --port ${port}`,
+  command: `pnpm exec astro build --outDir dist-test/${name} && pnpm exec astro preview --outDir dist-test/${name} --host 127.0.0.1 --port ${port} --ignore-lock`,
   url: `http://127.0.0.1:${port}`,
   env: { PUBLIC_WP_API_URL: `${MOCK}${apiPath}` },
   reuseExistingServer: false,

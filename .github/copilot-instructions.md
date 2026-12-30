@@ -1,9 +1,9 @@
 # Copilot Instructions
 
 ## Tech Stack
-- **Framework**: Astro 6.x (TypeScript)
+- **Framework**: Astro 7.x (TypeScript)
 - **Language**: TypeScript (strict mode)
-- **Runtime**: Node.js ≥22.12.0
+- **Runtime**: Node.js ≥22.23.4
 - **Package Manager**: pnpm (do not use npm; commit `pnpm-lock.yaml`)
 - **Project Type**: Headless CMS website (WordPress backend)
 
