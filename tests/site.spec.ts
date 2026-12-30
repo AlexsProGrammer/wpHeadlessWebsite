@@ -64,7 +64,6 @@ test.describe('bento tabs keep the scroll position', () => {
 test.describe('each project shows exactly one theme', () => {
   for (const slug of SLUGS) {
     test(slug, async ({ page }) => {
-      test.fail(slug === 'unknown-theme', 'H2: fixed in plan 03');
       await page.goto(`/projects/${slug}`);
       await expect(page.locator('.theme-wrapper:visible')).toHaveCount(1);
     });

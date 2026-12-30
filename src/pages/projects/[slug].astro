@@ -1,6 +1,7 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import { getProjectBySlug, getProjectImage, getAllProjects } from '../../lib/api';
+import { RANDOM_THEMES, pinnedTheme } from '../../lib/themes';
 
 import ThemeAppleSpatial from '../../components/themes/ThemeAppleSpatial.astro';
 import ThemeTerminalDark from '../../components/themes/ThemeTerminalDark.astro';
@@ -35,25 +36,8 @@ const technologies = acf.tech_stack
   ? acf.tech_stack.split(',').map((t: string) => t.trim()).filter(Boolean)
   : [];
 
-// Random pool — only `theme_*` keys (NEVER `custom_*`).
-const RANDOM_THEMES = [
-  'theme_apple_spatial',
-  'theme_terminal_dark',
-  'theme_minimal_grid',
-  'theme_split_screen',
-  'theme_orbital_flow',
-  'theme_blueprint_schematic',
-  'theme_hud_telemetry',
-  'theme_glass_cascade',
-  'theme_data_pipeline',
-  'theme_neon_cyber',
-  'theme_editorial_zine',
-  'theme_void',
-  'theme_horror_crt',
-];
-
 // ACF can pin any specific theme (including custom_*).
-const forceTheme: string | null = acf.theme_layout && acf.theme_layout !== 'random' ? acf.theme_layout : null;
+const forceTheme = pinnedTheme(acf.theme_layout, project.slug);
 ---
 
 <MainLayout title={project.title.rendered}>
