@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.0.8] - 2026-12-30
+
+### Fixed
+- **Bento scroll jump** (C1): switching bento tabs no longer resets the page to the top; removed the `height: 100%` rule on `html, body` that collapsed the document while GSAP Flip set `overflow: hidden`
+- **Scroll restoration** (H6): the saved position is restored only on back/forward; links open at the top. The position is written once on `pagehide` instead of on every scroll event, and the related storage access is guarded
+- **Loader fail-safe** (H3): the intro overlay is hidden unless an inline script enables it, and it releases itself after 4 s even if the main bundle never loads
+- **Content without JavaScript** (H3): `.reveal` elements are hidden only while `html.js` is set, which is withdrawn if the reveal observer has not started after 4 s
+- **Project back links** (L6): all 14 themes and the script fallback point to `/projects`
+
+### Changed
+- **Shorter intro** (U9): about 2 s instead of 3.8 s; click, key press, wheel or touch swipe skips it
+- The intro is no longer replayed on hard reload; any reload still resets the bento step and saved scroll positions
+- Visitors with reduced motion enabled no longer see the intro
+
 ## [0.0.7] - 2026-05-27
 
 ### Added
