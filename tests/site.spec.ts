@@ -177,3 +177,31 @@ test.describe('hero', () => {
     });
   }
 });
+
+test.describe('metadata', () => {
+  const meta = (page: Page, name: string) =>
+    page.locator(`meta[name="${name}"], meta[property="${name}"]`).getAttribute('content');
+
+  for (const path of ['/', '/projects/', '/impressum/', '/datenschutz/']) {
+    test(path, async ({ page }) => {
+      await page.goto(path);
+      const description = (await meta(page, 'description'))!;
+      expect(description.length).toBeGreaterThanOrEqual(140);
+      expect(description.length).toBeLessThanOrEqual(160);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://pro-grammer.dev${path}`);
+      expect(await meta(page, 'og:image')).toBe('https://pro-grammer.dev/og-image.png');
+      await expect(page.locator('meta[name="generator"]')).toHaveCount(0);
+    });
+  }
+
+  test('a project uses its own text and image', async ({ page }) => {
+    await page.goto('/projects/project-1/');
+    expect(await meta(page, 'og:description')).toBe('Short description of project 6.');
+    expect(await meta(page, 'og:image')).toContain('/image.svg');
+  });
+
+  test('the 404 page is not indexed', async ({ page }) => {
+    await page.goto('/does-not-exist');
+    expect(await meta(page, 'robots')).toBe('noindex');
+  });
+});

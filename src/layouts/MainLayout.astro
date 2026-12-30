@@ -5,13 +5,23 @@ import CosmicDecor from '../components/decor/CosmicDecor.astro';
 import '../components/decor/decor.css';
 
 interface Props {
-  title: string;
+  /** Page name, shown in front of the site name. Leave out on the home page. */
+  title?: string;
+  /** 140 to 160 characters, for search results and link previews. */
+  description: string;
+  /** Preview image, absolute or relative to the site. */
+  image?: string;
+  /** Keeps the page out of search results. */
+  noindex?: boolean;
   decorTheme?: 'default' | 'legal' | 'minimal';
 }
 
-const { title, decorTheme } = Astro.props;
+const { title, description, image = '/og-image.png', noindex = false, decorTheme } = Astro.props;
 const siteName = import.meta.env.PUBLIC_SITE_NAME || 'Pro-Grammer';
-const fullTitle = `${siteName} - ${title}`;
+const fullTitle = title ? `${title} – ${siteName}` : `${siteName} – Webentwicklung aus München`;
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = new URL(image, Astro.site).href;
 
 // Auto-select decor theme from pathname when not explicitly overridden.
 const pathname = Astro.url.pathname || '/';
@@ -27,8 +37,22 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="generator" content={Astro.generator} />
     <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0c0a1a" />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <link rel="canonical" href={canonical} />
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={imageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- `js` gates the hidden .reveal state. It is withdrawn again if the
          reveal observer never starts (bundle blocked or failed). -->
     <script is:inline>

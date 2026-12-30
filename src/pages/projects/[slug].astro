@@ -2,6 +2,7 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import { getAllProjects, getProjectImage, type Project } from '../../lib/api';
 import { RANDOM_THEMES, pinnedTheme } from '../../lib/themes';
+import { getDescShort } from '../../components/themes/types';
 
 import ThemeAppleSpatial from '../../components/themes/ThemeAppleSpatial.astro';
 import ThemeTerminalDark from '../../components/themes/ThemeTerminalDark.astro';
@@ -32,11 +33,15 @@ const technologies = acf.tech_stack
   ? acf.tech_stack.split(',').map((t: string) => t.trim()).filter(Boolean)
   : [];
 
+// Cut at a word boundary to the length search results show.
+const summary = getDescShort(project, acf) || `${project.title.rendered}: ein Projekt von Pro-Grammer.`;
+const description = summary.length > 160 ? `${summary.slice(0, 159).replace(/\s+\S*$/, '')}…` : summary;
+
 // ACF can pin any specific theme (including custom_*).
 const forceTheme = pinnedTheme(acf.theme_layout, project.slug);
 ---
 
-<MainLayout title={project.title.rendered}>
+<MainLayout title={project.title.rendered} description={description} image={image?.url}>
 
   <!-- Inline FOUC-prevention: pick theme BEFORE first paint -->
   <script is:inline define:vars={{ slug, forceTheme, RANDOM_THEMES }}>
