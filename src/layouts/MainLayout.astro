@@ -227,17 +227,19 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
   import Lenis from "@studio-freight/lenis";
   import { gsap } from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { shouldRestoreScroll, saveScrollPosition, readScrollPosition } from "../lib/scroll";
 
   gsap.registerPlugin(ScrollTrigger);
 
   const lenis = new Lenis();
 
-  // Keep ScrollTrigger in sync with Lenis scroll position and record the
-  // current viewport offset so it can be restored on back/forward navigation.
+  // Keep ScrollTrigger in sync with Lenis scroll position.
   lenis.on("scroll", () => {
     ScrollTrigger.update();
-    sessionStorage.setItem(`scroll-pos-${window.location.pathname}`, String(lenis.scroll));
   });
+
+  // Record the offset once, when leaving, for back/forward restoration.
+  window.addEventListener("pagehide", () => saveScrollPosition(window.scrollY));
 
   // Drive Lenis via GSAP ticker for precise frame timing
   gsap.ticker.add((time: number) => {
@@ -249,14 +251,18 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
   // Expose globally so child components (hero, bento) can call .scrollTo()
   (window as any).__lenis = lenis;
 
-  // Restore the saved scroll position for navigations that bypassed the
-  // SolarLoader (i.e. in-session link clicks and back/forward). Skip when
-  // the loader is still active — it owns the final scroll target in that case.
-  if (!sessionStorage.getItem("solarLoaderActive")) {
-    const historicalPos = sessionStorage.getItem(`scroll-pos-${window.location.pathname}`);
-    if (historicalPos) {
+  // Restore the saved scroll position on back/forward only. Skip while the
+  // SolarLoader is active, because it owns the final scroll target then.
+  let loaderActive = false;
+  try {
+    loaderActive = !!sessionStorage.getItem("solarLoaderActive");
+  } catch { /* storage unavailable */ }
+
+  if (!loaderActive && shouldRestoreScroll()) {
+    const historicalPos = readScrollPosition();
+    if (historicalPos !== null) {
       requestAnimationFrame(() => {
-        lenis.scrollTo(parseFloat(historicalPos), { immediate: true });
+        lenis.scrollTo(historicalPos, { immediate: true });
       });
     }
   }

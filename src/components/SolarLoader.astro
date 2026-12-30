@@ -277,6 +277,7 @@
 
 <script>
   import { gsap } from "gsap";
+  import { shouldRestoreScroll, readScrollPosition } from "../lib/scroll";
 
   // Show intro on: fresh visit (new tab / closed browser) OR hard reload.
   // Skip intro on: soft reload (F5, served from cache) OR in-session navigation.
@@ -368,10 +369,10 @@
         lenis.start?.();   // ensure Lenis is running (no-op if already started)
         if (shouldShow) {
           lenis.scrollTo(0, { immediate: true });
-        } else {
-          const savedScroll = sessionStorage.getItem(`scroll-pos-${window.location.pathname}`);
-          if (savedScroll) {
-            lenis.scrollTo(parseFloat(savedScroll), { immediate: true });
+        } else if (shouldRestoreScroll()) {
+          const savedScroll = readScrollPosition();
+          if (savedScroll !== null) {
+            lenis.scrollTo(savedScroll, { immediate: true });
           }
         }
       }
