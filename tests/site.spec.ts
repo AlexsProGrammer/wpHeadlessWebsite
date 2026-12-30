@@ -97,7 +97,6 @@ test.describe('no page is wider than a 390 px screen', () => {
 // Known findings. Remove `test.fail` in the plan that fixes each one.
 test.describe('WordPress data', () => {
   test('a title containing </script> does not break the terminal', async ({ page }) => {
-    test.fail(true, 'H1: fixed in plan 03');
     const errors = collectErrors(page);
     await page.goto('http://127.0.0.1:4602/', { waitUntil: 'networkidle' });
     expect(errors).toEqual([]);

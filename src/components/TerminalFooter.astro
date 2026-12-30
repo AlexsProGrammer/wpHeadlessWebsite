@@ -70,11 +70,12 @@ const termData = {
     </div>
   </div>
 
-  <!-- Pass env data + translations to client-side script -->
+  <!-- Pass env data + translations to client-side script.
+       "<" is escaped so that no title can close the script tag. -->
   <script
     id="terminal-data"
     type="application/json"
-    set:html={JSON.stringify(termData)}
+    set:html={JSON.stringify(termData).replace(/</g, '\\u003c')}
   />
 </section>
 
