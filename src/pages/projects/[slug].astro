@@ -138,7 +138,7 @@ const forceTheme: string | null = acf.theme_layout && acf.theme_layout !== 'rand
   // - Same-origin referrer (in-session navigation): use browser history.back()
   //   so the user returns to exactly where they came from (e.g. /projects/).
   // - No referrer or external referrer (direct link, Google, typed URL):
-  //   fall back to the home page for a safe landing.
+  //   fall back to the projects list for a safe landing.
   document.querySelectorAll<HTMLAnchorElement>('[data-i18n="project.back"]').forEach(btn => {
     btn.addEventListener('click', (e: MouseEvent) => {
       e.preventDefault();
@@ -147,10 +147,10 @@ const forceTheme: string | null = acf.theme_layout && acf.theme_layout !== 'rand
         if (ref && new URL(ref).origin === window.location.origin) {
           history.back();
         } else {
-          window.location.href = '/';
+          window.location.href = '/projects';
         }
       } catch {
-        window.location.href = '/';
+        window.location.href = '/projects';
       }
     });
   });
