@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.0.13] - 2026-12-31
+
+Plan 05.
+
+### Added
+- **Hero message** (H5): name and city, headline, offer line and buttons for projects and contact. The text fades out before the explosion
+- **Link previews and search** (H5): description, canonical link, Open Graph and Twitter tags, `theme-color` and a 1200 × 630 preview image; project pages use their own text and image
+- **Discoverability**: sitemap, `robots.txt`, JSON-LD on home and project pages, and a heading for the bento section
+- **Icons** (L3): `favicon.ico` and `apple-touch-icon.png`
+
+### Changed
+- Page titles read "Page – Pro-Grammer"; the home page is "Pro-Grammer – Webentwicklung aus München"
+- The "CODE" constellation sits higher, above the hero text
+- The site address is set to `https://pro-grammer.dev` in `astro.config.mjs`
+- The 404 page is marked `noindex`
+
+### Fixed
+- The scroll hint is German on German pages
+- The `generator` meta tag no longer publishes the Astro version
+
 ## [0.0.12] - 2026-12-30
 
 Plan 04, without the personal details. **The Impressum and privacy policy still contain placeholders.**

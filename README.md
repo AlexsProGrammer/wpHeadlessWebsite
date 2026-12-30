@@ -56,6 +56,8 @@ pnpm build
 
 Publish the contents of `dist/` to any static host. The host should serve `404.html` for unknown URLs.
 
+The production address is `https://pro-grammer.dev`. For another domain, change `site` in `astro.config.mjs` and the sitemap line in `public/robots.txt`.
+
 ### Security headers
 
 These have to be set at the host, because the build output is only files. Check what is sent already with `curl -I https://your-domain`.
