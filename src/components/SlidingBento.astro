@@ -3455,7 +3455,8 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     }
 
     /* Restore breathing room on the category pill */
-    .category-row {
+    /* Two classes, to outrank the scoped base rule. */
+    .bento-section .category-row {
       flex-wrap: nowrap;
       justify-content: safe center;
       max-width: calc(100% - 2rem);
