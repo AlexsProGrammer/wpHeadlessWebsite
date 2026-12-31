@@ -1,6 +1,7 @@
 ---
 import { translations } from '../i18n/translations';
 import { contactEmail as email } from '../lib/contact';
+import { stack } from '../lib/stack';
 
 interface Props {
   projects?: Array<{ title: string; slug: string }>;
@@ -26,6 +27,7 @@ function terminalKeys(lang: string): Record<string, string> {
 const termData = {
   email, github, linkedin, twitter, discord,
   projects,
+  stack,
   i18n: { de: terminalKeys('de'), en: terminalKeys('en') },
 };
 ---
@@ -505,12 +507,12 @@ const termData = {
       case "skills":
         appendOutput(
           `<strong>${t('terminal.skills.heading')}</strong>\n\n` +
-          `<em>${t('terminal.skills.languages')}</em>    TypeScript · C++ · Python\n` +
-          `<em>${t('terminal.skills.frontend')}</em>     React · Next.js · Astro\n` +
-          `<em>${t('terminal.skills.backend')}</em>      Node.js · Express · REST\n` +
-          `<em>${t('terminal.skills.data')}</em>         PostgreSQL · MySQL · Redis\n` +
-          `<em>${t('terminal.skills.devops')}</em>       Docker · CI/CD\n` +
-          `<em>${t('terminal.skills.cms')}</em>          WordPress · Headless`
+          `<em>${t('terminal.skills.languages')}</em>    ${data.stack.languages.join(' · ')}\n` +
+          `<em>${t('terminal.skills.frontend')}</em>     ${data.stack.frontend.join(' · ')}\n` +
+          `<em>${t('terminal.skills.backend')}</em>      ${data.stack.backend.join(' · ')}\n` +
+          `<em>${t('terminal.skills.data')}</em>         ${data.stack.data.join(' · ')}\n` +
+          `<em>${t('terminal.skills.devops')}</em>       ${data.stack.devops.join(' · ')}\n` +
+          `<em>${t('terminal.skills.cms')}</em>          ${data.stack.cms.join(' · ')}`
         );
         break;
 

@@ -132,6 +132,15 @@ export const translations: Record<string, Translations> = {
     'bento.about.w.location': 'München, DE',
     'bento.about.w.github': 'GitHub',
     'bento.about.w.email': 'Kontakt',
+    'bento.about.n.fact1': 'Erste Zeile Code',
+    'bento.about.n.fact2': 'Projekte',
+    'bento.about.n.fact3': 'Bei Werbeagentur Gerer',
+    'bento.about.e.frontend': 'Schnelle, zugängliche Oberflächen',
+    'bento.about.e.backend': 'APIs und Datenbanken',
+    'bento.about.e.infra': 'Deployment und Betrieb',
+    'bento.about.w.line': 'Hi, ich bin Alex. Ich baue Websites von der Idee bis zum Deployment.',
+    'bento.about.w.nowLabel': 'Gerade in Arbeit',
+    'bento.about.w.now': 'Diese Website',
 
     // Bento — Origin (topic 1)
     'bento.origin.n.label': '01 // DER ANFANG',
@@ -371,6 +380,15 @@ export const translations: Record<string, Translations> = {
     'bento.about.w.location': 'Munich, DE',
     'bento.about.w.github': 'GitHub',
     'bento.about.w.email': 'Contact',
+    'bento.about.n.fact1': 'First line of code',
+    'bento.about.n.fact2': 'Projects',
+    'bento.about.n.fact3': 'At Werbeagentur Gerer',
+    'bento.about.e.frontend': 'Fast, accessible interfaces',
+    'bento.about.e.backend': 'APIs and databases',
+    'bento.about.e.infra': 'Deployment and operations',
+    'bento.about.w.line': "Hi, I'm Alex. I build websites from the idea to deployment.",
+    'bento.about.w.nowLabel': 'Currently building',
+    'bento.about.w.now': 'This website',
 
     // Bento — Origin (topic 1)
     'bento.origin.n.label': '01 // THE GENESIS',
