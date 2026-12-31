@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const SLUGS = [
@@ -304,6 +305,32 @@ test.describe('reduced motion', () => {
       const endless = await page.evaluate(() => document.getAnimations()
         .filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations === Infinity).length);
       expect(endless, path).toBe(0);
+    }
+  });
+});
+
+test.describe('axe finds no contrast or name errors', () => {
+  // Reduced motion shows everything at once, without half-faded elements.
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+  const check = async (page: Page) => {
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    return violations.flatMap((v) => v.nodes.map((n) => `${v.id} | ${n.target.join(' ')} | ${n.any[0]?.message ?? ''}`));
+  };
+
+  for (const path of ['/', '/projects', '/projects/project-1']) {
+    test(path, async ({ page }) => {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      expect(await check(page)).toEqual([]);
+    });
+  }
+
+  test('every bento tab', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    for (const step of [1, 2, 3]) {
+      await page.locator(`#sb-cat-${step}`).click();
+      await settle(page);
+      expect(await check(page), `tab ${step}`).toEqual([]);
     }
   });
 });

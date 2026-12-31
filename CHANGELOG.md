@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.0.14] - 2026-12-31
+
+Plan 06.
+
+### Added
+- **Reduced motion** (H9): the hero is a still picture that fades out, the bento switches with a short fade, project cards stay in place, smooth scrolling is off and no animation loops. Changes to the setting apply without a reload
+- **Keyboard** (H10): the bento tabs work with Left, Right, Home and End, the arrows are buttons, a skip link leads to the content and focus is always visible
+- **Checks**: axe tests for contrast and names on home, the project list and one project
+
+### Changed
+- **Readability** (H10): higher contrast for tabs, step numbers, arrows, hints and terminal text; bento text is at least 0.7rem
+- Tap targets on phones are at least 44 px high (tabs, hero buttons, language button, legal links)
+
+### Fixed
+- Two project themes no longer nest a second `main` element
+- Terminal output is announced by screen readers
+
 ## [0.0.13] - 2026-12-31
 
 Plan 05.
