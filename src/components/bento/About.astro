@@ -1,0 +1,114 @@
+---
+import { asLang, useTranslations } from '../../i18n';
+import { contactEmail } from '../../lib/contact';
+import { stack } from '../../lib/stack';
+import type { TranslationKey } from '../../i18n';
+
+interface Props {
+  /** Which of the four orbiting cards this is. */
+  orbit: number;
+  projectCountLabel: string;
+}
+
+const { orbit, projectCountLabel } = Astro.props;
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
+const stackGroups = [
+  { key: 'frontend', name: 'Frontend', items: ['TypeScript', ...stack.frontend] },
+  { key: 'backend', name: 'Backend', items: [...stack.backend, stack.data[0]] },
+  { key: 'infra', name: t('bento.about.e.infraName'), items: [...stack.devops, stack.cms[0]] },
+];
+---
+
+<!-- About me: one face per orbit card; the card moves to another position with every topic. -->
+{orbit === 0 && (
+  <div class="topic-content is-active" data-step="0" data-pos="0">
+    <div class="card-bg card-bg--dots"></div>
+    <div class="constellation"></div>
+    <div class="hero-glow"></div>
+    <span class="card-display-num">01</span>
+    <div class="card-content">
+      <span class="proj-badge proj-badge--purple">{t('bento.about.n.label')}</span>
+      <span class="status-pill">
+        <span class="status-pill-dot"></span>
+        <span>{t('bento.about.n.badge')}</span>
+      </span>
+      <h3 class="hero-title">
+        <span>{t('bento.about.n.title')}</span>
+        <span class="typing-cursor"></span>
+      </h3>
+      <p class="hero-sub clamp-2">{t('bento.about.n.desc')}</p>
+      <ul class="fact-row">
+        <li><strong>2018</strong><span>{t('bento.about.n.fact1')}</span></li>
+        <li><strong>{projectCountLabel}</strong><span>{t('bento.about.n.fact2')}</span></li>
+        <li><strong>2025</strong><span>{t('bento.about.n.fact3')}</span></li>
+      </ul>
+    </div>
+  </div>
+)}
+{orbit === 1 && (
+  <div class="topic-content is-active" data-step="0" data-pos="1">
+    <div class="card-bg card-bg--grid"></div>
+    <div class="hero-glow hero-glow--cyan"></div>
+    <span class="card-display-num card-display-num--cyan">02</span>
+    <div class="card-content">
+      <span class="proj-badge proj-badge--cyan">{t('bento.about.e.label')}</span>
+      <h3 class="hero-title hero-title--cyan hero-title--s120">{t('bento.about.e.title')}</h3>
+      <dl class="stack-groups">
+        {stackGroups.map((group) => (
+          <div class="stack-group">
+            <dt>{group.name}</dt>
+            <dd class="stack-note">{t(`bento.about.e.${group.key}` as TranslationKey)}</dd>
+            <dd class="proj-tech">{group.items.map((item) => <span>{item}</span>)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+)}
+{orbit === 2 && (
+  <div class="topic-content is-active" data-step="0" data-pos="2">
+    <div class="card-bg card-bg--grid"></div>
+    <div class="card-content card-content--center gap-15">
+      <span class="proj-badge proj-badge--cyan">{t('bento.about.s.label')}</span>
+      <div class="radar"><span class="radar-blip"></span></div>
+      <span class="pulse-badge-text">{t('bento.about.s.title')}</span>
+      <span class="big-metric-sub">{t('bento.about.s.subtitle')}</span>
+    </div>
+  </div>
+)}
+{orbit === 3 && (
+  <div class="topic-content is-active" data-step="0" data-pos="3">
+    <div class="card-bg card-bg--diagonal"></div>
+    <div class="hero-glow"></div>
+    <div class="card-content card-content--centered">
+      <span class="proj-badge proj-badge--purple">{t('bento.about.w.label')}</span>
+      <div class="avatar-orbit">
+        <div class="avatar-orbit-ring avatar-orbit-ring--outer"></div>
+        <div class="avatar-orbit-ring"></div>
+        <div class="avatar-orbit-core">&lt;/&gt;</div>
+      </div>
+      <span class="profile-role">{t('bento.about.w.role')}</span>
+      <span class="profile-location">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>{t('bento.about.w.location')}</span>
+      </span>
+      <p class="profile-line">{t('bento.about.w.line')}</p>
+      <p class="profile-now">
+        <span>{t('bento.about.w.nowLabel')}</span>
+        <strong>{t('bento.about.w.now')}</strong>
+      </p>
+      <div class="link-row">
+        <a class="link-chip" href="https://github.com/AlexsProGrammer" target="_blank" rel="noopener">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          <span>{t('bento.about.w.github')}</span>
+        </a>
+        <a class="link-chip" href={`mailto:${contactEmail}`}>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span>{t('bento.about.w.email')}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+)}

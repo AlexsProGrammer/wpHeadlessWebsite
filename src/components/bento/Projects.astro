@@ -1,0 +1,56 @@
+---
+import { asLang, localizePath, useTranslations } from '../../i18n';
+import BentoProjectCard, { type BentoProject } from './BentoProjectCard.astro';
+
+interface Props {
+  /** Which of the four orbiting cards this is. */
+  orbit: number;
+  projects: BentoProject[];
+  projectCountLabel: string;
+}
+
+const { orbit, projects, projectCountLabel } = Astro.props;
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
+---
+
+<!-- Projects: three highlighted projects and a card that leads to all of them. -->
+{orbit === 0 && (
+  <div class="topic-content" data-step="3" data-pos="3">
+    <a class="card-link" href={localizePath('/projects', lang)} aria-label={t('bento.projects.viewall.cta')}></a>
+    <div class="card-bg card-bg--dots"></div>
+    <div class="hero-glow"></div>
+    <span class="card-display-num">04</span>
+    <div class="card-content">
+      <span class="proj-badge proj-badge--purple">{t('bento.projects.viewall.label')}</span>
+      <div class="big-metric">
+        <span class="big-metric-value">{projectCountLabel}</span>
+        <span class="big-metric-sub">{t('bento.projects.viewall.count')}</span>
+      </div>
+      <div class="bento-viewall-grid bento-viewall-grid--animated bento-viewall-grid--fill">
+        <span></span><span class="viewall-grid--tall"></span>
+        <span class="viewall-grid--wide"></span><span></span>
+      </div>
+      {lang === 'en' && <p class="hero-sub">{t('bento.projects.germanOnly')}</p>}
+      <a href={localizePath('/projects', lang)} class="proj-cta">
+        <span>{t('bento.projects.viewall.cta')}</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    </div>
+  </div>
+)}
+{orbit === 1 && (
+  <div class="topic-content" data-step="3" data-pos="0">
+    <BentoProjectCard project={projects[0]} index={0} />
+  </div>
+)}
+{orbit === 2 && (
+  <div class="topic-content" data-step="3" data-pos="1">
+    <BentoProjectCard project={projects[1]} index={1} />
+  </div>
+)}
+{orbit === 3 && (
+  <div class="topic-content" data-step="3" data-pos="2">
+    <BentoProjectCard project={projects[2]} index={2} />
+  </div>
+)}

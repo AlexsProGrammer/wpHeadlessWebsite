@@ -135,7 +135,7 @@ The theme is chosen at build time and only that theme is part of the page.
 ### Adding a new theme
 
 1. Create `src/components/themes/Theme<Name>.astro` (or `CustomTheme<Name>.astro` for opt-in only).
-2. Import & register it in `src/pages/projects/[slug].astro`:
+2. Import & register it in `src/components/pages/ProjectPage.astro`:
    - Add an entry `theme_<key>: Theme<Name>` to the `THEMES` map.
 3. Add the key to `src/lib/themes.ts`: `RANDOM_THEMES` for the random pool, `CUSTOM_THEMES` for opt-in only.
 4. Add a row to the appropriate table above.

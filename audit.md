@@ -4,6 +4,8 @@ Date: 2026-12-30 · Commit: `b71ebb1` · No application code was changed.
 
 ## Summary
 
+✅ marks findings confirmed as fixed on 2026-12-31 (version 0.0.20) by the type check, the browser tests or the code. An unmarked finding was not re-checked.
+
 The visual concept is strong: the constellation hero, the solar loader and the project themes are memorable. The problems are mostly in the layer around it: one bug in the main navigation, fragile handling of WordPress data, and animations that run when they shouldn't.
 
 | Severity | Count | Meaning |
@@ -31,7 +33,7 @@ Findings are marked **[measured]** (reproduced in the browser or build) or **[co
 
 ## 1. Critical
 
-### C1. Clicking a bento tab can throw the visitor back to the top of the page [measured]
+### C1. Clicking a bento tab can throw the visitor back to the top of the page [measured] ✅ Done
 
 **Where:** `src/layouts/MainLayout.astro:103-107`, triggered from `src/components/SlidingBento.astro:3665`
 
@@ -41,7 +43,7 @@ On desktop, clicking "Projekte" moved the page from scroll position 1980 to 0. I
 
 **Fix:** remove the `html, body { height: 100%; min-height: 100% }` rule. `body` already has `min-height: 100dvh`. In a test build this alone fixed the jump. Downgrading GSAP to 3.15.0 or removing `absolute: true` did not.
 
-### C2. The committed npm lockfile installs a dev server with a remote code execution hole [measured]
+### C2. The committed npm lockfile installs a dev server with a remote code execution hole [measured] ✅ Done
 
 **Where:** `astro.config.mjs:9-11`, `package-lock.json`
 
@@ -63,7 +65,7 @@ The legal references are also outdated: § 5 TMG is now **§ 5 DDG**, and § 55 
 
 ## 2. High
 
-### H1. A project title can inject JavaScript into the home page [measured]
+### H1. A project title can inject JavaScript into the home page [measured] ✅ Done
 
 **Where:** `src/components/TerminalFooter.astro:73-78`
 
@@ -77,7 +79,7 @@ set:html={JSON.stringify(termData).replace(/</g, '\\u003c')}
 
 Project content is also rendered as raw HTML (`set:html={project.content.rendered}`) in all 14 themes. That is normal for headless WordPress, but it means WordPress is fully trusted. Sanitize it at build time (for example with `sanitize-html`) and add a CSP (M5).
 
-### H2. An unknown theme name produces a completely black project page [measured]
+### H2. An unknown theme name produces a completely black project page [measured] ✅ Done
 
 **Where:** `src/pages/projects/[slug].astro:56-71`
 
@@ -96,7 +98,7 @@ If the ACF field `theme_layout` has a typo or an old value, every theme stays hi
 
 **Fix:** hide the overlay by default. Show it from a small inline script in `<head>` that checks `sessionStorage`. Only apply the hidden `.reveal` state under an `html.js` class.
 
-### H4. WordPress special characters appear as raw code [measured]
+### H4. WordPress special characters appear as raw code [measured] ✅ Done
 
 **Where:** theme titles, `SlidingBento.astro:31-39`, `TetrisBento.astro:24-26`, page `<title>`
 
@@ -139,7 +141,7 @@ Each frame creates about **383 gradients** and takes about 2.6 to 3 ms of script
 3. Limit the pixel ratio to 1.5.
 4. Stop the loop completely when the hero is off-screen or the tab is hidden. Drawing already stops, but the loop keeps running. The terminal has a second permanent loop (`TerminalFooter.astro:540-544`).
 
-### H8. The star field can reshuffle while scrolling on phones [measured in simulation]
+### H8. The star field can reshuffle while scrolling on phones [measured in simulation] ✅ Done
 
 **Where:** `src/components/SupernovaHero.astro:908-914`
 
@@ -147,7 +149,7 @@ Every resize regenerates all stars at random positions. Mobile browsers can fire
 
 **Fix:** ignore height-only changes on touch devices, or store star positions as percentages and rescale them.
 
-### H9. The reduced-motion setting is mostly ignored [measured]
+### H9. The reduced-motion setting is mostly ignored [measured] ✅ Done
 
 **Where:** loader, hero, bento, tetris grid, most themes
 
@@ -155,7 +157,7 @@ With "reduce motion" enabled, the loader still plays and the canvas still animat
 
 **Fix:** use `gsap.matchMedia()` for the GSAP animations, draw one static hero frame, skip the loader, and add a global CSS rule for the rest.
 
-### H10. The main navigation is unusable by keyboard and hard to read [measured]
+### H10. The main navigation is unusable by keyboard and hard to read [measured] ✅ Done
 
 **Where:** `src/components/SlidingBento.astro:56-61, 511-531`
 
@@ -189,11 +191,11 @@ With "reduce motion" enabled, the loader still plays and the canvas still animat
 
 **Fix:** remove the unused adapter, move to `lenis`, update within Astro 6, then plan the Astro 7 upgrade as a separate step.
 
-### M2. Two package managers with different versions [measured]
+### M2. Two package managers with different versions [measured] ✅ Done
 
 The committed npm lockfile has Astro 6.1.2, while your untracked pnpm lockfile has 6.4.8. `pnpm-workspace.yaml` still contains the placeholder text `set this to true or false`. Pick one, delete the other lockfile, and set `packageManager` in `package.json`.
 
-### M3. Every project page ships all 14 themes [measured]
+### M3. Every project page ships all 14 themes [measured] ✅ Done
 
 **Where:** `src/pages/projects/[slug].astro:90-133`
 
@@ -201,7 +203,7 @@ Each page has about 97 KB of HTML, 104 KB of CSS and 975 elements, and only one 
 
 **Fix:** choose the theme at build time from a hash of the slug and render only that one. Each project then has its own stable look. If you want to keep the per-visit surprise, generate the variants as separate pages.
 
-### M4. Images are not optimized [code]
+### M4. Images are not optimized [code] ✅ Done
 
 They load at full size directly from WordPress, without `width`/`height` (layout shift), responsive sizes or modern formats. Theme hero images also lack `fetchpriority`. In addition, every visitor's browser contacts your WordPress host.
 
@@ -211,7 +213,7 @@ They load at full size directly from WordPress, without `width`/`height` (layout
 
 I found no CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy` or frame protection. They may exist at your host, so check there first. On the WordPress side, also check that `/wp-json/wp/v2/users` is closed, `xmlrpc.php` is off, and admin login uses 2FA.
 
-### M6. WordPress problems can publish an empty or incomplete site [measured / code]
+### M6. WordPress problems can publish an empty or incomplete site [measured / code] ✅ Done
 
 **Where:** `src/lib/api.js:55-92`, `src/pages/index.astro:12-16`
 
@@ -230,7 +232,7 @@ Only Inter 400 is loaded, but the design uses 500 to 800. The browser fakes the 
 
 **Fix:** use `@fontsource-variable/inter` and preload the Latin file. Consider bundling JetBrains Mono, which is referenced but never loaded.
 
-### M8. The glass effect is broken in three places [measured]
+### M8. The glass effect is broken in three places [measured] ✅ Done
 
 **Where:** `Footer.astro:42-43`, `LangToggle.astro:21-22`, `404.astro:37-38`
 
@@ -254,11 +256,11 @@ At 390 px, the page becomes 396 to 401 px wide, which can cause sideways wobble.
 
 The footer says "0KB JS Shipped", but the home page loads about **88 KB of compressed JavaScript**. "14ms API Latency" is a fixed text. Technical customers check this. Show real values instead, for example the build date, commit hash or page weight computed at build time.
 
-### M12. Links from WordPress are not validated [measured]
+### M12. Links from WordPress are not validated [measured] ✅ Done
 
 `github_url` and `download_url` go straight into `href`. A `javascript:` address was output unchanged. **Fix:** allow only `https:` and `http:`.
 
-### M13. English exists only in the browser [code]
+### M13. English exists only in the browser [code] ✅ Done
 
 The HTML is always German and gets swapped by JavaScript, so search engines only index German and English visitors can see German first. The 404 page and page titles are never translated. **Fix:** use Astro's i18n routing with `/en/` pages and `hreflang`.
 
@@ -266,14 +268,14 @@ The HTML is always German and gets swapped by JavaScript, so search engines only
 
 ## 4. Low
 
-- **L1. Type errors:** `astro check` reports 4 errors, including a stray `</style>` in `404.astro` and an unknown `smoothTouch` option in the terminal. Add the check to CI.
-- **L2. Dead code:** about 80 unused CSS classes in `SlidingBento.astro` (4,031 lines), almost all CSS and the typewriter script in `index.astro`, and 30 unused translation keys. Split the bento into smaller files.
-- **L3. Missing `favicon.ico`:** it is linked but does not exist, so it returns a 404.
+- ✅ **L1. Type errors:** `astro check` reports 4 errors, including a stray `</style>` in `404.astro` and an unknown `smoothTouch` option in the terminal. Add the check to CI.
+- ✅ **L2. Dead code:** about 80 unused CSS classes in `SlidingBento.astro` (4,031 lines), almost all CSS and the typewriter script in `index.astro`, and 30 unused translation keys. Split the bento into smaller files.
+- ✅ **L3. Missing `favicon.ico`:** it is linked but does not exist, so it returns a 404.
 - **L4. Two contact addresses:** `hello@pro-grammer.dev` in the bento, `kontakt@pro-grammer.dev` as the terminal default. Check that both work, or use one.
 - **L5. Repeated API calls:** each project is fetched again by slug although the list already contains it. Pass it through `getStaticPaths` props.
 - **L6. Dead anchor:** theme back links point to `/#projects`, which no longer exists. JavaScript hides this in normal use.
-- **L7. README:** still starts with the Astro starter text and does not list the required environment variables. Add an `.env.example`.
-- **L8. No tests or CI:** a small Playwright test (home, tab click, one project, 404) would have caught C1 and H2.
+- ✅ **L7. README:** still starts with the Astro starter text and does not list the required environment variables. Add an `.env.example`.
+- ✅ **L8. No tests or CI:** a small Playwright test (home, tab click, one project, 404) would have caught C1 and H2.
 
 ---
 

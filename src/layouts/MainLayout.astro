@@ -363,6 +363,7 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
 
 <script>
   import Lenis from "lenis";
+  import { setSmoothScroll } from '../lib/smooth-scroll';
   import { gsap } from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
   import { prefersReducedMotion, onMotionChange } from "../lib/motion";
@@ -371,10 +372,10 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
   gsap.registerPlugin(ScrollTrigger);
 
   // Smooth scrolling. With reduced motion there is no instance, so
-  // `window.__lenis` is undefined and the page scrolls natively.
+  // none is shared and the page scrolls natively.
   let lenis: Lenis | undefined;
 
-  function setSmoothScroll(enabled: boolean): void {
+  function toggleSmoothScroll(enabled: boolean): void {
     lenis?.destroy();
     lenis = undefined;
     if (enabled) {
@@ -382,12 +383,12 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
       // Keep ScrollTrigger in sync with Lenis scroll position.
       lenis.on("scroll", () => ScrollTrigger.update());
     }
-    // Expose globally so child components (hero, bento) can call .scrollTo()
-    (window as any).__lenis = lenis;
+    // Shared with the intro and the terminal, which pause and drive it.
+    setSmoothScroll(lenis);
   }
 
-  setSmoothScroll(!prefersReducedMotion());
-  onMotionChange((reduced) => setSmoothScroll(!reduced));
+  toggleSmoothScroll(!prefersReducedMotion());
+  onMotionChange((reduced) => toggleSmoothScroll(!reduced));
 
   // Record the offset once, when leaving, for back/forward restoration.
   window.addEventListener("pagehide", () => saveScrollPosition(window.scrollY));
@@ -469,7 +470,4 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
 
   observeReveals();
   (window as any).__revealReady = true;
-
-  // Re-observe after Astro page transitions (View Transitions)
-  document.addEventListener('astro:page-load', observeReveals);
 </script>
