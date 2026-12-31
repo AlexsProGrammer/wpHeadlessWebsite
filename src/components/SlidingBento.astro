@@ -975,6 +975,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     position: relative;
     width: 180px;
     height: 48px;
+    flex-shrink: 0;
     border-radius: 999px;
     background: rgba(8, 6, 18, 0.6);
     border: 1px solid rgba(138, 43, 226, 0.18);
@@ -3084,7 +3085,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     background: rgba(0, 220, 255, 0.9);
     box-shadow: 0 0 8px rgba(0, 220, 255, 0.7);
   }
-  .bento-section .card-center > * { position: relative; z-index: 1; }
+  .bento-section .card-center > *:not(.center-ambient-ring) { position: relative; z-index: 1; }
 
   /* ════════════════════════════════════════════════════════
      v3 — Refinements: badges, clamping, split, clickable
@@ -3291,13 +3292,14 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   .bento-section .card-center {
     position: relative;
     justify-content: center;
+    overflow: hidden; /* the rings are larger than the card */
   }
   /* Slider-anchor: rings are centered on the toggle thumb row,
      which sits in the lower half of the card flex column. */
   .bento-section .center-ambient-ring {
     top: auto;
     bottom: -5%;
-    left: auto;
+    left: 50%;
     transform: translate(-50%, 50%);
     width: 160px;
     height: 160px;
@@ -3392,7 +3394,15 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
 
     /* Restore breathing room on the category pill */
     .category-row {
-      margin: 0 1.5rem;
+      flex-wrap: nowrap;
+      justify-content: safe center;
+      max-width: calc(100% - 2rem);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .cat-label {
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
     /* Step 1.2 — horizontal scroll-snap carousel, full viewport width */
@@ -3627,6 +3637,16 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   /* ─────────────────────────────────────────────────────────
      LABELS
   ───────────────────────────────────────────────────────── */
+  /** Scrolls the tab row, never the page, so that the tab is in view. */
+  function revealTab(tab: HTMLElement | undefined): void {
+    const row = tab?.parentElement;
+    if (!tab || !row || row.scrollWidth <= row.clientWidth) return;
+    const rowBox = row.getBoundingClientRect();
+    const tabBox = tab.getBoundingClientRect();
+    const offset = tabBox.left + tabBox.width / 2 - (rowBox.left + rowBox.width / 2);
+    row.scrollBy({ left: offset, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }
+
   function updateLabels(targetStep?: number, lang?: "de" | "en") {
     const s = targetStep ?? step;
     const l = lang ?? getCurrentLang();
@@ -3637,6 +3657,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
       el.tabIndex = i === s ? 0 : -1;
     });
     container?.setAttribute("aria-labelledby", `sb-cat-${s}`);
+    revealTab(catEls[s]);
     if (centerTopic) centerTopic.textContent = t(`bento.center.step${s}`, l);
     if (centerHint)  centerHint.textContent  = t('bento.center.hint', l);
 
