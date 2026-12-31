@@ -3,6 +3,7 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/jetbrains-mono';
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import Footer from '../components/Footer.astro';
+import LanguageHint from '../components/LanguageHint.astro';
 import CosmicDecor from '../components/decor/CosmicDecor.astro';
 import '../components/decor/decor.css';
 import { asLang, basePath, pickTexts, useTranslations } from '../i18n';
@@ -83,6 +84,7 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
   </head>
   <body>
     <a class="skip-link" href="#inhalt">{t('skip')}</a>
+    <LanguageHint />
     <div class="scroll-edge scroll-edge-top" aria-hidden="true"></div>
     <div class="scroll-edge scroll-edge-bottom" aria-hidden="true"></div>
     <div class="overscroll-wrapper" id="overscroll-wrapper">
@@ -348,10 +350,6 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
   .reveal-stagger > .reveal:nth-child(6) { transition-delay: 400ms; }
   .reveal-stagger > .reveal:nth-child(n+7) { transition-delay: 480ms; }
 </style>
-
-<script>
-  import '../i18n/client';
-</script>
 
 <script>
   import Lenis from "lenis";

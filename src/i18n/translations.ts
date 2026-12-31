@@ -236,7 +236,7 @@ const de = {
   'datenschutz.4.li.ip': 'IP-Adresse',
   'datenschutz.4.p.server.legal': 'Eine Zusammenführung dieser Daten mit anderen Datenquellen wird nicht vorgenommen. Die Erfassung dieser Daten erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Der Websitebetreiber hat ein berechtigtes Interesse an der technisch fehlerfreien Darstellung und der Optimierung seiner Website - hierzu müssen die Server-Log-Dateien erfasst werden.',
   'datenschutz.4.h.storage': 'Speicherung in Ihrem Browser',
-  'datenschutz.4.p.storage': 'Diese Website legt einige Einstellungen im Speicher Ihres Browsers ab. Die Daten bleiben auf Ihrem Gerät und werden nicht an mich übertragen. Im <em>localStorage</em> werden die gewählte Sprache und ein Vermerk, dass Sie diese Website schon einmal besucht haben, gespeichert, bis Sie die Websitedaten in Ihrem Browser löschen. Im <em>sessionStorage</em> werden folgende Angaben gespeichert, bis Sie den Tab schließen: ob das Intro bereits lief, Ihre Scrollposition, der zuletzt gewählte Bereich der Startseite, das Design einer Projektseite, ob Sie schon früher hier waren und welche kleinen Animationen bereits gezeigt wurden. Der Besuchsvermerk dient nur dazu, Sie bei Ihrer Rückkehr im Terminal zu begrüßen. Die Speicherung dient nur der Darstellung der Website (§ 25 Abs. 2 Nr. 2 TDDDG).',
+  'datenschutz.4.p.storage': 'Diese Website legt einige Einstellungen im Speicher Ihres Browsers ab. Die Daten bleiben auf Ihrem Gerät und werden nicht an mich übertragen. Im <em>localStorage</em> werden die gewählte Sprache, ob Sie den Sprachhinweis geschlossen haben, und ein Vermerk, dass Sie diese Website schon einmal besucht haben, gespeichert, bis Sie die Websitedaten in Ihrem Browser löschen. Im <em>sessionStorage</em> werden folgende Angaben gespeichert, bis Sie den Tab schließen: ob das Intro bereits lief, Ihre Scrollposition, der zuletzt gewählte Bereich der Startseite, das Design einer Projektseite, ob Sie schon früher hier waren und welche kleinen Animationen bereits gezeigt wurden. Der Besuchsvermerk dient nur dazu, Sie bei Ihrer Rückkehr im Terminal zu begrüßen. Die Speicherung dient nur der Darstellung der Website (§ 25 Abs. 2 Nr. 2 TDDDG).',
   'datenschutz.4.h.email': 'Anfrage per E-Mail',
   'datenschutz.4.p.email': 'Wenn Sie mich per E-Mail kontaktieren, wird Ihre Anfrage inklusive aller daraus hervorgehenden personenbezogenen Daten (Name, Anfrage) zum Zwecke der Bearbeitung Ihres Anliegens bei mir gespeichert und verarbeitet. Diese Daten gebe ich nicht ohne Ihre Einwilligung weiter. Die Verarbeitung dieser Daten erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b DSGVO.',
   'datenschutz.5.title': '5. Externe Dienste und Schriftarten',
@@ -339,6 +339,10 @@ const de = {
   'theme.ss.notes': 'Projektnotizen',
   'project.germanOnly': 'Die Projekttexte gibt es bisher nur auf Deutsch.',
   'bento.projects.germanOnly': 'Projekttexte auf Deutsch',
+  'lang.switch': 'Diese Seite auf Deutsch lesen',
+  'lang.hint.label': 'Sprachhinweis',
+  'lang.hint.text': 'Diese Seite gibt es auch auf Deutsch',
+  'lang.hint.close': 'Hinweis schließen',
 };
 
 export type TranslationKey = keyof typeof de;
@@ -581,7 +585,7 @@ const en: Record<TranslationKey, string> = {
   'datenschutz.4.li.ip': 'IP address',
   'datenschutz.4.p.server.legal': 'This data is not merged with other data sources. This data is collected on the basis of Art. 6(1)(f) GDPR. The website operator has a legitimate interest in the technically error-free presentation and optimization of their website - for this purpose, the server log files must be collected.',
   'datenschutz.4.h.storage': 'Storage in Your Browser',
-  'datenschutz.4.p.storage': 'This website keeps a few settings in your browser storage. The data stays on your device and is not sent to me. <em>localStorage</em> holds the language you chose and a note that you have visited this website before, until you delete the website data in your browser. <em>sessionStorage</em> holds the following until you close the tab: whether the intro has already played, your scroll position, the section you last selected on the home page, the design of a project page, whether you have been here before, and which small animations have already been shown. The visit note is only used to greet you in the terminal when you return. This storage only serves to display the website (§ 25 (2) no. 2 TDDDG).',
+  'datenschutz.4.p.storage': 'This website keeps a few settings in your browser storage. The data stays on your device and is not sent to me. <em>localStorage</em> holds the language you chose, whether you closed the language hint, and a note that you have visited this website before, until you delete the website data in your browser. <em>sessionStorage</em> holds the following until you close the tab: whether the intro has already played, your scroll position, the section you last selected on the home page, the design of a project page, whether you have been here before, and which small animations have already been shown. The visit note is only used to greet you in the terminal when you return. This storage only serves to display the website (§ 25 (2) no. 2 TDDDG).',
   'datenschutz.4.h.email': 'Inquiry by Email',
   'datenschutz.4.p.email': 'If you contact me by email, your inquiry including all resulting personal data (name, inquiry) will be stored and processed by me for the purpose of processing your request. I do not pass on this data without your consent. Processing of this data is based on Art. 6(1)(b) GDPR.',
   'datenschutz.5.title': '5. External Services and Fonts',
@@ -684,7 +688,10 @@ const en: Record<TranslationKey, string> = {
   'theme.ss.notes': 'Case Notes',
   'project.germanOnly': 'The project texts are only available in German for now.',
   'bento.projects.germanOnly': 'Project texts are in German',
+  'lang.switch': 'Read this page in English',
+  'lang.hint.label': 'Language hint',
+  'lang.hint.text': 'This page is also available in English',
+  'lang.hint.close': 'Close this hint',
 };
 
-export const translations: Record<string, Record<string, string>> = { de, en };
-export const dictionaries: Record<'de' | 'en', Record<TranslationKey, string>> = { de, en };
+export const translations: Record<'de' | 'en', Record<TranslationKey, string>> = { de, en };

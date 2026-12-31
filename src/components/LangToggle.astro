@@ -1,10 +1,25 @@
 ---
+// Link to the same page in the other language. Works without JavaScript;
+// the script of LanguageHint.astro remembers the choice.
+import { asLang, localizePath, useTranslations } from '../i18n';
+
+const other = asLang(Astro.currentLocale) === 'de' ? 'en' : 'de';
 ---
 
-<div class="lang-toggle" id="lang-toggle" title="Toggle language">
-  <button type="button" class="lang-btn" id="lang-btn" aria-label="Switch language">
-    <span class="lang-label" id="lang-label">DE</span>
-  </button>
+<div class="lang-toggle" id="lang-toggle">
+  {/* In the target language, because it is meant for its readers. */}
+  <a
+    class="lang-btn"
+    id="lang-btn"
+    href={localizePath(Astro.url.pathname, other)}
+    hreflang={other}
+    lang={other}
+    data-set-lang={other}
+    aria-label={useTranslations(other)('lang.switch')}
+    title={useTranslations(other)('lang.switch')}
+  >
+    <span class="lang-label">{other.toUpperCase()}</span>
+  </a>
 </div>
 
 <style>
@@ -26,6 +41,7 @@
     font-weight: 700;
     letter-spacing: 0.04em;
     cursor: pointer;
+    text-decoration: none;
     display: grid;
     place-items: center;
     transition: color 0.3s var(--transition-spring),

@@ -1,0 +1,83 @@
+---
+// Offers the other language to visitors whose browser (or earlier choice) asks
+// for it. There is no automatic redirect. Hidden without JavaScript.
+import { asLang, localizePath, useTranslations } from '../i18n';
+
+const other = asLang(Astro.currentLocale) === 'de' ? 'en' : 'de';
+const t = useTranslations(other);
+---
+
+<aside class="lang-hint" id="lang-hint" lang={other} aria-label={t('lang.hint.label')} data-lang={other} hidden>
+  <a href={localizePath(Astro.url.pathname, other)} hreflang={other} data-set-lang={other}>{t('lang.hint.text')}</a>
+  <button type="button" id="lang-hint-close" aria-label={t('lang.hint.close')}>×</button>
+</aside>
+
+<script>
+  const DISMISSED = 'lang-hint-dismissed';
+
+  const read = (key: string): string | null => {
+    try { return localStorage.getItem(key); } catch { return null; }
+  };
+  const write = (key: string, value: string): void => {
+    try { localStorage.setItem(key, value); } catch { /* storage unavailable */ }
+  };
+
+  document.querySelectorAll<HTMLAnchorElement>('a[data-set-lang]').forEach((link) => {
+    link.addEventListener('click', () => {
+      write('lang', link.dataset.setLang!);
+      link.hash = window.location.hash;
+      link.search = window.location.search;
+    });
+  });
+
+  const hint = document.getElementById('lang-hint');
+  if (hint) {
+    const stored = read('lang');
+    const wanted = stored === 'de' || stored === 'en' ? stored
+      : navigator.language.toLowerCase().startsWith('de') ? 'de' : 'en';
+    if (wanted === hint.dataset.lang && !read(DISMISSED)) hint.hidden = false;
+    document.getElementById('lang-hint-close')?.addEventListener('click', () => {
+      write(DISMISSED, '1');
+      hint.hidden = true;
+    });
+  }
+</script>
+
+<style>
+  .lang-hint {
+    position: fixed;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 96;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    max-width: calc(100vw - 1.5rem);
+    padding: 0.15rem 0.25rem 0.15rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border-hover);
+    background: #16132b;
+    box-shadow: var(--glass-shadow);
+    font-size: 0.85rem;
+  }
+
+  .lang-hint[hidden] {
+    display: none;
+  }
+
+  a {
+    color: var(--text-main);
+  }
+
+  button {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-main);
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+</style>

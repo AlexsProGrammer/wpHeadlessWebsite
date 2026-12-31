@@ -1,5 +1,5 @@
 ---
-import { dictionaries } from '../i18n/translations';
+import { translations } from '../i18n/translations';
 import { contactEmail as email } from '../lib/contact';
 import { stack } from '../lib/stack';
 import { asLang, localizePath, pickTexts, useTranslations, type TranslationKey } from '../i18n';
@@ -19,7 +19,7 @@ const twitter = import.meta.env.PUBLIC_TWITTER_URL || '';
 const discord = import.meta.env.PUBLIC_DISCORD_URL || '';
 
 // Only the texts the terminal prints are sent to the browser.
-const texts = pickTexts(lang, (Object.keys(dictionaries[lang]) as TranslationKey[])
+const texts = pickTexts(lang, (Object.keys(translations[lang]) as TranslationKey[])
   .filter((key) => key.startsWith('terminal.') || key.startsWith('greeting.')));
 
 const termData = {
