@@ -107,6 +107,17 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
 
     --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
+    /* ── Colour roles ── */
+    --color-base: var(--neon-purple); /* surfaces, ambient glow */
+    --color-interaction: var(--neon-blue); /* links, focus, active state */
+    --color-human: #ffd9a0; /* greetings, contact, core star */
+    --color-rare: var(--neon-pink); /* single highlights and events */
+
+    /* ── Shape and depth ── */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+
     /* ── Glass design tokens ── */
     --glass-bg: linear-gradient(
       135deg,
@@ -116,11 +127,11 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
     );
     --glass-border: rgba(255, 255, 255, 0.08);
     --glass-border-hover: rgba(255, 255, 255, 0.14);
-    --glass-blur: blur(40px) saturate(1.6);
+    --glass-blur: blur(18px) saturate(1.6);
     --glass-shadow: 0 4px 24px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     --glass-shadow-hover: 0 20px 60px rgba(0, 0, 0, 0.35), 0 0 40px rgba(0, 240, 255, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    --glass-radius: 20px;
-    --glass-radius-sm: 12px;
+    --glass-radius: var(--radius-lg);
+    --glass-radius-sm: var(--radius-md);
     --transition-spring: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
@@ -263,7 +274,7 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
 
   /* ── Keyboard focus ── */
   :focus-visible {
-    outline: 2px solid var(--neon-blue);
+    outline: 2px solid var(--color-interaction);
     outline-offset: 3px;
   }
 

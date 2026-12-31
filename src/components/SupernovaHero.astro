@@ -152,6 +152,11 @@ const de = translations.de;
     .hero-btn { min-height: 44px; }
   }
 
+  .hero-btn[href^="mailto:"] {
+    border-color: color-mix(in srgb, var(--color-human) 55%, transparent);
+    color: var(--color-human);
+  }
+
   .hero-btn--primary {
     background: rgba(255, 255, 255, 0.92);
     color: var(--bg-dark);
@@ -909,9 +914,8 @@ const de = translations.de;
       }
 
       if (isCore) {
-        // SUPERNOVA CORE STAR — slow color cycling like a real supernova
-        const coreHueCycle = (time * 0.008) % 360;
-        const coreHue      = coreHueCycle;
+        // SUPERNOVA CORE STAR — warm gold that slowly shimmers
+        const coreHue      = 35 + Math.sin(time * 0.0006) * 6;
         const coreGlowR    = n.radius * (8 + pulse * 10 + scrollIntensity * 40);
 
         // Outer glow

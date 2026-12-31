@@ -81,11 +81,11 @@
   background: rgba(12, 10, 26, 0.85);
   border: 1px solid color-mix(in srgb, var(--decor-accent, #00f0ff) 50%, rgba(255,255,255,0.1));
   padding: 4px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   opacity: 0;
   pointer-events: none;
   transition: opacity 180ms ease, transform 220ms var(--transition-spring, ease);
-  backdrop-filter: blur(8px);
+  backdrop-filter: var(--glass-blur);
   z-index: 3;
   will-change: transform;
   backface-visibility: hidden;

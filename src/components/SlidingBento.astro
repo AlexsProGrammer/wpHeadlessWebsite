@@ -598,8 +598,6 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.05);
     padding: 0.35rem 0.5rem;
-    backdrop-filter: blur(20px) saturate(1.4);
-    -webkit-backdrop-filter: blur(20px) saturate(1.4);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.04),
       0 4px 20px rgba(0, 0, 0, 0.2);
@@ -654,13 +652,8 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
       rgba(8, 8, 16, 0.78) 100%
     );
     border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 20px;
-    backdrop-filter: blur(60px) saturate(1.8);
-    -webkit-backdrop-filter: blur(60px) saturate(1.8);
-    box-shadow:
-      0 2px 8px rgba(0, 0, 0, 0.4),
-      0 8px 32px rgba(0, 0, 0, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--glass-shadow);
     overflow: hidden;
     position: relative;
   }
@@ -670,7 +663,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     opacity: 0.035;
     mix-blend-mode: overlay;
     pointer-events: none;
@@ -693,7 +686,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     content: '';
     position: absolute;
     inset: -1px;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     opacity: 0;
     z-index: -1;
     background: conic-gradient(
@@ -785,7 +778,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     position: absolute;
     inset: 0;
     transform-style: preserve-3d;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     will-change: transform;
   }
 
@@ -794,7 +787,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     position: absolute;
     inset: 0;
     overflow: hidden;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     z-index: 2;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
@@ -815,7 +808,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     flex-direction: column;
     gap: 0.2rem;
     overflow: hidden;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
   }
 
   .topic-content.is-active {
@@ -908,15 +901,8 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
       rgba(10, 8, 22, 0.84) 100%
     );
     border: 1px solid rgba(138, 43, 226, 0.14);
-    border-radius: 20px;
-    backdrop-filter: blur(80px) saturate(2);
-    -webkit-backdrop-filter: blur(80px) saturate(2);
-    box-shadow:
-      0 0 30px rgba(138, 43, 226, 0.15),
-      0 2px 8px rgba(0, 0, 0, 0.5),
-      0 8px 32px rgba(0, 0, 0, 0.35),
-      inset 0 1px 0 rgba(255, 255, 255, 0.07),
-      inset 0 -1px 0 rgba(138, 43, 226, 0.08);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--glass-shadow);
     gap: 0.5rem;
     user-select: none;
     -webkit-user-select: none;
@@ -925,12 +911,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
 
   .card-center:hover {
     border-color: rgba(138, 43, 226, 0.3);
-    box-shadow:
-      0 0 45px rgba(138, 43, 226, 0.25),
-      0 2px 8px rgba(0, 0, 0, 0.5),
-      0 8px 32px rgba(0, 0, 0, 0.35),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1),
-      inset 0 -1px 0 rgba(138, 43, 226, 0.15);
+    box-shadow: var(--glass-shadow-hover);
   }
 
   /* ── Step indicator — Step 2.5 crisp pipeline nodes ──── */
@@ -948,7 +929,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     letter-spacing: 0.12em;
     color: rgba(255, 255, 255, 0.6);
     padding: 0.15rem 0.3rem;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     transition: color 0.35s ease, text-shadow 0.35s ease, background 0.35s ease;
     cursor: pointer;
   }
@@ -996,8 +977,6 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     border-radius: 999px;
     background: rgba(8, 6, 18, 0.6);
     border: 1px solid rgba(138, 43, 226, 0.18);
-    backdrop-filter: blur(32px) saturate(1.8);
-    -webkit-backdrop-filter: blur(32px) saturate(1.8);
     box-shadow:
       inset 0 3px 14px rgba(0, 0, 0, 0.5),
       inset 0 1px 0 rgba(255, 255, 255, 0.05),
@@ -1316,8 +1295,6 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.08);
     color: rgba(255, 255, 255, 0.55);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     transition: border-color 0.3s, color 0.3s;
   }
 
@@ -1441,7 +1418,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .bento-viewall-grid span {
-    border-radius: 5px;
+    border-radius: var(--radius-sm);
     border: 1px solid rgba(255, 255, 255, 0.08);
     background: rgba(255, 255, 255, 0.03);
     transition: border-color 0.3s, background 0.3s;
@@ -1930,7 +1907,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     color: rgba(120, 60, 255, 0.65);
     background: rgba(0, 0, 0, 0.22);
     padding: 0.4rem 0.6rem;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     border-left: 2px solid rgba(120, 60, 255, 0.35);
     margin-top: 0.35rem;
     line-height: 1.6;
@@ -2291,7 +2268,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     position: relative;
     width: 100%;
     height: 48px;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     overflow: hidden;
     flex-shrink: 0;
   }
@@ -2351,7 +2328,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     z-index: 0;
     pointer-events: none;
     overflow: hidden;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
   }
   .card-bg--dots {
     background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
@@ -2572,7 +2549,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   .tech-tile {
     position: relative;
     aspect-ratio: 1;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     background: linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
     border: 1px solid rgba(255, 255, 255, 0.07);
     display: flex;
@@ -2677,7 +2654,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     align-items: center;
     gap: 0.3rem;
     padding: 5px 9px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.08);
     font-size: 0.7rem;
@@ -2686,6 +2663,11 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     text-decoration: none;
     transition: all 0.3s ease;
   }
+  .link-chip[href^="mailto:"] {
+    color: var(--color-human);
+    border-color: color-mix(in srgb, var(--color-human) 35%, transparent);
+  }
+
   .link-chip:hover {
     background: rgba(120, 60, 255, 0.15);
     border-color: rgba(120, 60, 255, 0.4);
@@ -2877,7 +2859,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     position: relative;
     background: rgba(0, 0, 0, 0.48);
     border: 1px solid rgba(0, 220, 255, 0.14);
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     padding: 0.45rem 0.7rem 0.55rem;
     font-family: var(--font-mono);
     font-size: 0.7rem;
@@ -2966,7 +2948,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     flex-shrink: 0;
     width: 24px;
     height: 24px;
-    border-radius: 7px;
+    border-radius: var(--radius-sm);
     background: linear-gradient(135deg, rgba(120, 60, 255, 0.3), rgba(0, 200, 255, 0.18));
     border: 1px solid rgba(120, 60, 255, 0.45);
     display: flex;
@@ -3018,7 +3000,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     position: relative;
     height: 52%;
     min-height: 90px;
-    border-radius: 14px;
+    border-radius: var(--radius-md);
     margin: 0 0 0.55rem;
     overflow: hidden;
     background-size: cover;
@@ -3040,10 +3022,8 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     top: 8px;
     left: 10px;
     padding: 3px 8px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     font-family: var(--font-mono);
     font-size: 0.7rem;
     font-weight: 700;
@@ -3115,7 +3095,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     align-items: center;
     align-self: flex-start;
     padding: 4px 10px 4px 10px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     font-family: var(--font-mono);
     font-size: 0.7rem;
     font-weight: 800;
@@ -3125,8 +3105,6 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     background: linear-gradient(90deg, rgba(0, 220, 255, 0.28) 0%, rgba(120, 60, 255, 0.22) 55%, rgba(255, 0, 160, 0.22) 100%);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 10px rgba(0, 0, 0, 0.25);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
     z-index: 2;
     white-space: nowrap;
     overflow: hidden;
@@ -3175,7 +3153,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
   .proj-split-cover {
     position: relative;
-    border-radius: 14px;
+    border-radius: var(--radius-md);
     overflow: hidden;
     background-size: cover;
     background-position: center;
@@ -3262,7 +3240,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     font-size: 0.7rem;
     font-family: var(--font-mono);
     padding: 2px 7px;
-    border-radius: 5px;
+    border-radius: var(--radius-sm);
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.08);
     color: rgba(220, 228, 240, 0.72);
@@ -3291,7 +3269,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     position: absolute;
     inset: 0;
     z-index: 5;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     text-indent: -9999px;
     overflow: hidden;
   }
@@ -3557,13 +3535,6 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
       font-size: 1.8rem;
     }
 
-    /* ── Phase 4 · Step 1.2: drop composite filter stacks on mobile ── */
-    .bento-card,
-    .card-center {
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-    }
-
     /* ── Phase 4 · Step 1.3: stable opaque fallback background ── */
     .bento-card,
     .card-center {
@@ -3594,7 +3565,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
       width: 100% !important;
       height: 48% !important;
       min-height: 110px !important;
-      border-radius: 12px;
+      border-radius: var(--radius-md);
     }
     .proj-split-body {
       padding-top: 0 !important;
