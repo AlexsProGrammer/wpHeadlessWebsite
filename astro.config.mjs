@@ -19,7 +19,12 @@ export default defineConfig({
   output: 'static',
   // Production address, used for canonical links, link previews and the sitemap.
   site: 'https://pro-grammer.dev',
-  integrations: [sitemap()],
+  // German at `/`, English at `/en/`.
+  i18n: { defaultLocale: 'de', locales: ['de', 'en'], routing: { prefixDefaultLocale: false } },
+  integrations: [
+    // Lists every page with its counterpart in the other language.
+    sitemap({ i18n: { defaultLocale: 'de', locales: { de: 'de', en: 'en' } } }),
+  ],
   image: { remotePatterns: wordPressPattern() },
   // Astro 7 defaults to JSX whitespace rules, which would join adjacent inline elements.
   compressHTML: true,

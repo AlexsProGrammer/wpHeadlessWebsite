@@ -2,11 +2,16 @@
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
 import { imageAttrs } from '../../lib/image';
+import { asLang, localizePath, useTranslations } from '../../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const contentLang = lang === 'en' ? 'de' : undefined;
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
 const year = getYear(project, acf);
-const owner = getOwner(acf);
+const owner = getOwner(acf, t('theme.personal'));
 const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
@@ -34,7 +39,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
 
 <article class="gc-detail">
 
-  <a href="/projects" class="gc-back" data-i18n="project.back">&larr; Zurück</a>
+  <a href={localizePath('/projects', lang)} class="gc-back" data-back>{t('project.back')}</a>
 
   <!-- Subtle starfield ambient -->
   <div class="gc-stars" aria-hidden="true">
@@ -51,14 +56,14 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
             <div class="gc-card-inner gc-card-title">
               <span class="gc-eyebrow">{owner}{year && <> &middot; {year}</>}</span>
               <h1>{project.title.rendered}</h1>
-              <span class="gc-scroll-hint">scroll &darr;</span>
+              <span class="gc-scroll-hint">{t('theme.scroll')} &darr;</span>
             </div>
           )}
 
           {card.kind === 'desc' && (
             <div class="gc-card-inner gc-card-desc">
               <span class="gc-eyebrow">Vision</span>
-              <p>{descShort}</p>
+              <p lang={contentLang}>{descShort}</p>
             </div>
           )}
 
@@ -80,17 +85,17 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
           {card.kind === 'feature' && (
             <div class="gc-card-inner gc-card-feature">
               <span class="gc-eyebrow">0{card.index + 1}</span>
-              <h3>{features[card.index].title}</h3>
-              {features[card.index].description && <p>{features[card.index].description}</p>}
+              <h3 lang={contentLang}>{features[card.index].title}</h3>
+              {features[card.index].description && <p lang={contentLang}>{features[card.index].description}</p>}
             </div>
           )}
 
           {card.kind === 'actions' && (
             <div class="gc-card-inner gc-card-actions">
-              <span class="gc-eyebrow">Take it home</span>
+              <span class="gc-eyebrow">{t('theme.takeHome')}</span>
               <div class="gc-action-row">
                 {acf.github_url && (
-                  <a href={acf.github_url} target="_blank" rel="noopener noreferrer" class="gc-btn">View Source</a>
+                  <a href={acf.github_url} target="_blank" rel="noopener noreferrer" class="gc-btn">{t('theme.viewSource')}</a>
                 )}
                 {acf.download_url && (
                   <a href={acf.download_url} target="_blank" rel="noopener noreferrer" class="gc-btn gc-btn--primary">Download</a>
@@ -106,8 +111,8 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
 
   <!-- Long-form (after the cascade journey) -->
   <section class="gc-aftermath">
-    <span class="gc-eyebrow">Notes</span>
-    <div class="gc-content content" set:html={project.content.rendered} />
+    <span class="gc-eyebrow">{t('theme.notes')}</span>
+    <div class="gc-content content" lang={contentLang} set:html={project.content.rendered} />
   </section>
 
 </article>

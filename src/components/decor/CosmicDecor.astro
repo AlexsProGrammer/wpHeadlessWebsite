@@ -1,4 +1,5 @@
 ---
+import { basePath } from '../../i18n/paths';
 /**
  * CosmicDecor — site-wide decoration frame.
  *
@@ -53,7 +54,7 @@ function mulberry32(seed: number) {
   };
 }
 
-const seed = hashStr(Astro.url.pathname || '/');
+const seed = hashStr(basePath(Astro.url.pathname || '/'));
 const rng = mulberry32(seed);
 
 // Pick with sliding-window-of-2 no-repeat.

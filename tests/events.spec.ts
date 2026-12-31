@@ -32,16 +32,11 @@ test.describe('every event starts with the test switch and cleans up', () => {
   }
 });
 
-test.describe('in German', () => {
-  test.use({ locale: 'de-DE' });
-
-  test('the greeting follows the time of day and the language', async ({ page }) => {
-    await page.goto('/?hour=19');
-    await expect(page.locator('#hero-greeting')).toContainText('Guten Abend');
-    // The footer button sits below the hero.
-    await page.locator('#lang-btn').click();
-    await expect(page.locator('#hero-greeting')).toContainText('Good evening');
-  });
+test('the greeting follows the time of day and the language', async ({ page }) => {
+  await page.goto('/?hour=19');
+  await expect(page.locator('#hero-greeting')).toContainText('Guten Abend');
+  await page.goto('/en/?hour=19');
+  await expect(page.locator('#hero-greeting')).toContainText('Good evening');
 });
 
 test('a returning visitor is welcomed, a new one is not', async ({ page }) => {

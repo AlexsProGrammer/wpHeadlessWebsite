@@ -86,7 +86,8 @@ test.describe('no page is wider than a 390 px screen', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
   const paths = ['/', '/projects', '/impressum', '/datenschutz', '/does-not-exist'];
-  for (const path of [...paths, ...SLUGS.map((slug) => `/projects/${slug}`)]) {
+  const english = ['/en/', '/en/projects', '/en/impressum', '/en/datenschutz', '/en/404/'];
+  for (const path of [...paths, ...english, ...SLUGS.flatMap((slug) => [`/projects/${slug}`, `/en/projects/${slug}`])]) {
     test(path, async ({ page }) => {
       await page.goto(path, { waitUntil: 'networkidle' });
       const width = await page.evaluate(() =>
@@ -245,14 +246,15 @@ test.describe('metadata', () => {
   const meta = (page: Page, name: string) =>
     page.locator(`meta[name="${name}"], meta[property="${name}"]`).getAttribute('content');
 
-  for (const path of ['/', '/projects/', '/impressum/', '/datenschutz/']) {
+  for (const path of ['/', '/projects/', '/impressum/', '/datenschutz/', '/en/', '/en/projects/', '/en/impressum/', '/en/datenschutz/']) {
     test(path, async ({ page }) => {
       await page.goto(path);
       const description = (await meta(page, 'description'))!;
       expect(description.length).toBeGreaterThanOrEqual(140);
       expect(description.length).toBeLessThanOrEqual(160);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://pro-grammer.dev${path}`);
-      expect(await meta(page, 'og:image')).toBe('https://pro-grammer.dev/og-image.png');
+      expect(await meta(page, 'og:image'))
+        .toBe(`https://pro-grammer.dev/og-image${path.startsWith('/en/') ? '-en' : ''}.png`);
       await expect(page.locator('meta[name="generator"]')).toHaveCount(0);
     });
   }
@@ -300,7 +302,7 @@ test('every linked icon and preview image exists', async ({ page, request }) => 
   await page.goto('/');
   const links = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]')
     .evaluateAll((els) => els.map((el) => el.getAttribute('href')!));
-  for (const path of [...links, '/og-image.png']) {
+  for (const path of [...links, '/og-image.png', '/og-image-en.png']) {
     expect((await request.get(path)).status(), path).toBe(200);
   }
 });
@@ -380,7 +382,7 @@ test.describe('axe finds no contrast or name errors', () => {
     return violations.flatMap((v) => v.nodes.map((n) => `${v.id} | ${n.target.join(' ')} | ${n.any[0]?.message ?? ''}`));
   };
 
-  for (const path of ['/', '/projects', '/projects/project-1']) {
+  for (const path of ['/', '/projects', '/projects/project-1', '/en/', '/en/projects', '/en/projects/project-1']) {
     test(path, async ({ page }) => {
       await page.goto(path, { waitUntil: 'networkidle' });
       expect(await check(page)).toEqual([]);

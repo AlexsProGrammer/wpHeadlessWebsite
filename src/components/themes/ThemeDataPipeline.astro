@@ -2,11 +2,16 @@
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
 import { imageAttrs } from '../../lib/image';
+import { asLang, localizePath, useTranslations } from '../../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const contentLang = lang === 'en' ? 'de' : undefined;
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
 const year = getYear(project, acf);
-const owner = getOwner(acf);
+const owner = getOwner(acf, t('theme.personal'));
 const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
@@ -15,15 +20,15 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
 
 <article class="dp-detail">
 
-  <a href="/projects" class="dp-back" data-i18n="project.back">&larr; ../pipeline</a>
+  <a href={localizePath('/projects', lang)} class="dp-back" data-back>&larr; ../pipeline</a>
 
   <!-- ── Header ── -->
   <header class="dp-header">
     <span class="dp-eyebrow">// PIPELINE :: {project.slug}</span>
     <h1 class="dp-title">{project.title.rendered}</h1>
-    {descShort && <p class="dp-desc">{descShort}</p>}
+    {descShort && <p class="dp-desc" lang={contentLang}>{descShort}</p>}
     <div class="dp-meta">
-      {owner && <span><b>OWNER</b> {owner}</span>}
+      {owner && <span><b>{t('theme.owner')}</b> {owner}</span>}
       {year && <span><b>BUILD</b> {year}</span>}
       <span><b>STATUS</b> <em>RUNNING</em></span>
     </div>
@@ -41,7 +46,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
       <div class="dp-card">
         <span class="dp-card-tag">TRIGGER</span>
         <strong>git push origin main</strong>
-        <p>Pipeline initiated</p>
+        <p>{t('theme.dp.started')}</p>
       </div>
     </div>
 
@@ -82,8 +87,8 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
         <span class="dp-node"></span>
         <div class="dp-card">
           <span class="dp-card-tag">STAGE {String(i + 1).padStart(2, '0')}</span>
-          <strong>{f.title}</strong>
-          {f.description && <p>{f.description}</p>}
+          <strong lang={contentLang}>{f.title}</strong>
+          {f.description && <p lang={contentLang}>{f.description}</p>}
         </div>
       </div>
     ))}
@@ -116,7 +121,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
   <!-- ── Long-form ── -->
   <section class="dp-readme">
     <span class="dp-eyebrow">// README.md</span>
-    <div class="dp-content content" set:html={project.content.rendered} />
+    <div class="dp-content content" lang={contentLang} set:html={project.content.rendered} />
   </section>
 
 </article>

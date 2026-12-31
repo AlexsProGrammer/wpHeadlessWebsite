@@ -2,11 +2,16 @@
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
 import { imageAttrs } from '../../lib/image';
+import { asLang, localizePath, useTranslations } from '../../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const contentLang = lang === 'en' ? 'de' : undefined;
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
 const year = getYear(project, acf);
-const owner = getOwner(acf);
+const owner = getOwner(acf, t('theme.personal'));
 const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
@@ -15,7 +20,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
 
 <article class="mg-detail">
 
-  <a href="/projects" class="mg-back" data-i18n="project.back">&larr; Back to index</a>
+  <a href={localizePath('/projects', lang)} class="mg-back" data-back>{t('project.back')}</a>
 
   <div class="mg-grid">
 
@@ -27,9 +32,9 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
 
     <!-- Title -->
     <div class="mg-cell mg-cell--title">
-      <span class="mg-label">// PROJECT</span>
+      <span class="mg-label">{t('theme.mg.project')}</span>
       <h1>{project.title.rendered}</h1>
-      {descShort && <p class="mg-desc">{descShort}</p>}
+      {descShort && <p class="mg-desc" lang={contentLang}>{descShort}</p>}
     </div>
 
     <!-- Image -->
@@ -77,13 +82,13 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
     <!-- Features -->
     {features.length > 0 && (
       <div class="mg-cell mg-cell--features">
-        <span class="mg-label">// FEATURES</span>
+        <span class="mg-label">{t('theme.mg.features')}</span>
         <div class="mg-feature-grid">
           {features.map((f, i) => (
             <article class="mg-feature">
               <span class="mg-feature-num">{String(i + 1).padStart(2, '0')}</span>
-              <h3>{f.title}</h3>
-              {f.description && <p>{f.description}</p>}
+              <h3 lang={contentLang}>{f.title}</h3>
+              {f.description && <p lang={contentLang}>{f.description}</p>}
             </article>
           ))}
         </div>
@@ -92,8 +97,8 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
 
     <!-- Long form content -->
     <div class="mg-cell mg-cell--content">
-      <span class="mg-label">// ABOUT</span>
-      <div class="mg-content content" set:html={project.content.rendered} />
+      <span class="mg-label">{t('theme.mg.about')}</span>
+      <div class="mg-content content" lang={contentLang} set:html={project.content.rendered} />
     </div>
 
   </div>

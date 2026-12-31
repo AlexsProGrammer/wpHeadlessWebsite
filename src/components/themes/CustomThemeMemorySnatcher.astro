@@ -14,11 +14,16 @@
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
 import { imageAttrs } from '../../lib/image';
+import { asLang, localizePath, useTranslations } from '../../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const contentLang = lang === 'en' ? 'de' : undefined;
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
 const year = getYear(project, acf);
-const owner = getOwner(acf);
+const owner = getOwner(acf, t('theme.personal'));
 const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
@@ -27,30 +32,30 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 9
 
 <article class="msa-detail">
 
-  <a href="/projects" class="msa-back" data-i18n="project.back">&larr; Back to projects</a>
+  <a href={localizePath('/projects', lang)} class="msa-back" data-back>{t('project.back')}</a>
 
   <!-- ── Header ── -->
   <header class="msa-header">
     <div class="msa-header__meta">
       <span class="msa-pill msa-pill--accent">
         <span class="msa-led" aria-hidden="true"></span>
-        Local vault
+        {t('theme.vault')}
       </span>
-      <span class="msa-pill msa-pill--soft">{owner || 'Project'}{year && <> · {year}</>}</span>
+      <span class="msa-pill msa-pill--soft">{owner || t('theme.project')}{year && <> · {year}</>}</span>
     </div>
     <h1 class="msa-title">{project.title.rendered}</h1>
-    {descShort && <p class="msa-tagline">{descShort}</p>}
+    {descShort && <p class="msa-tagline" lang={contentLang}>{descShort}</p>}
 
     {(acf.github_url || acf.download_url) && (
       <div class="msa-actions">
         {acf.download_url && (
           <a class="msa-btn msa-btn--primary" href={acf.download_url} target="_blank" rel="noopener noreferrer">
-            <span aria-hidden="true">▶</span> Download installer
+            <span aria-hidden="true">▶</span> {t('theme.installer')}
           </a>
         )}
         {acf.github_url && (
           <a class="msa-btn msa-btn--ghost" href={acf.github_url} target="_blank" rel="noopener noreferrer">
-            <span aria-hidden="true">↗</span> View source
+            <span aria-hidden="true">↗</span> {t('theme.viewSource')}
           </a>
         )}
       </div>
@@ -63,11 +68,11 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 9
       <span class="msa-icon-tile msa-icon-tile--amber" aria-hidden="true">▣</span>
       <div class="msa-card__head-text">
         <h2 class="msa-card__title">
-          Project snapshot
+          {t('theme.snapshot')}
           <span class="msa-pill msa-pill--soft">v{year || '1.0'}</span>
         </h2>
         <p class="msa-card__sub">
-          A look at <strong>{project.title.rendered}</strong> — what it does, what it's built with, and where to get it.
+          {t('theme.lookAt')} <strong>{project.title.rendered}</strong> {t('theme.lookAt.rest')}
         </p>
       </div>
     </div>
@@ -83,21 +88,21 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 9
       <div class="msa-stat">
         <span class="msa-stat__icon" aria-hidden="true">▦</span>
         <div>
-          <p class="msa-stat__label">Features</p>
+          <p class="msa-stat__label">{t('theme.features')}</p>
           <p class="msa-stat__value">{features.length || '—'}</p>
         </div>
       </div>
       <div class="msa-stat">
         <span class="msa-stat__icon" aria-hidden="true">⚙</span>
         <div>
-          <p class="msa-stat__label">Tech stack</p>
+          <p class="msa-stat__label">{t('theme.techStack')}</p>
           <p class="msa-stat__value">{techNodes.length || '—'}</p>
         </div>
       </div>
       <div class="msa-stat">
         <span class="msa-stat__icon" aria-hidden="true">★</span>
         <div>
-          <p class="msa-stat__label">Released</p>
+          <p class="msa-stat__label">{t('theme.released')}</p>
           <p class="msa-stat__value">{year || '—'}</p>
         </div>
       </div>
@@ -105,7 +110,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 9
         <span class="msa-stat__icon" aria-hidden="true">●</span>
         <div>
           <p class="msa-stat__label">Status</p>
-          <p class="msa-stat__value msa-stat__value--ok">Stable</p>
+          <p class="msa-stat__value msa-stat__value--ok">{t('theme.stable')}</p>
         </div>
       </div>
     </div>
@@ -118,10 +123,10 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 9
         <span class="msa-icon-tile msa-icon-tile--mint" aria-hidden="true">▦</span>
         <div class="msa-card__head-text">
           <h2 class="msa-card__title">
-            Features
+            {t('theme.features')}
             <span class="msa-pill msa-pill--soft">{features.length}</span>
           </h2>
-          <p class="msa-card__sub">Highlights from the build.</p>
+          <p class="msa-card__sub">{t('theme.featuresSub')}</p>
         </div>
       </div>
 
@@ -130,8 +135,8 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 9
           <li class="msa-featurelist__row">
             <span class="msa-featurelist__num">#{String(i + 1).padStart(2, '0')}</span>
             <div>
-              <p class="msa-featurelist__name">{f.title}</p>
-              {f.description && <p class="msa-featurelist__desc">{f.description}</p>}
+              <p class="msa-featurelist__name" lang={contentLang}>{f.title}</p>
+              {f.description && <p class="msa-featurelist__desc" lang={contentLang}>{f.description}</p>}
             </div>
             <span class="msa-pill msa-pill--ok">OK</span>
           </li>
@@ -147,10 +152,10 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 9
         <span class="msa-icon-tile msa-icon-tile--violet" aria-hidden="true">⚙</span>
         <div class="msa-card__head-text">
           <h2 class="msa-card__title">
-            Tech stack
+            {t('theme.techStack')}
             <span class="msa-pill msa-pill--soft">{techNodes.length}</span>
           </h2>
-          <p class="msa-card__sub">Built with these tools.</p>
+          <p class="msa-card__sub">{t('theme.toolsSub')}</p>
         </div>
       </div>
 
@@ -166,11 +171,11 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 9
       <div class="msa-card__head">
         <span class="msa-icon-tile msa-icon-tile--amber" aria-hidden="true">&gt;_</span>
         <div class="msa-card__head-text">
-          <h2 class="msa-card__title">Notes</h2>
-          <p class="msa-card__sub">Background, design choices, and lessons learned.</p>
+          <h2 class="msa-card__title">{t('theme.notes')}</h2>
+          <p class="msa-card__sub">{t('theme.notesSub')}</p>
         </div>
       </div>
-      <div class="msa-content content" set:html={project.content.rendered} />
+      <div class="msa-content content" lang={contentLang} set:html={project.content.rendered} />
     </section>
   )}
 

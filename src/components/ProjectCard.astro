@@ -1,4 +1,8 @@
 ---
+import { asLang, useTranslations } from '../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
 interface Props {
   title: string;
   excerpt?: string;
@@ -49,9 +53,7 @@ const technologies = techStack ? techStack.split(',').map((t: string) => t.trim(
           Download
         </a>
       )}
-      <a href={link} class="btn btn-details" data-i18n="card.details">
-        Details &rarr;
-      </a>
+      <a href={link} class="btn btn-details">{t('card.details')}</a>
     </div>
   </div>
 </div>

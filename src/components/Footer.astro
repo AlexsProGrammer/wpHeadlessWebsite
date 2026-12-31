@@ -2,6 +2,10 @@
 import LangToggle from './LangToggle.astro';
 import { getAllProjects } from '../lib/api';
 import { buildDate, commitHash } from '../lib/build-info';
+import { asLang, localizePath, useTranslations } from '../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
 const currentYear = new Date().getFullYear();
 // Hidden rather than guessed if unavailable. A build still fails on the pages that list projects.
 const projectCount = await getAllProjects().then((projects) => projects.length, () => null);
@@ -11,24 +15,24 @@ const projectCount = await getAllProjects().then((projects) => projects.length, 
   <div class="status-shell">
     <div class="status-inner">
       <div class="status-left">
-        <span class="status-item"><span data-i18n="footer.engine">Engine:</span> <strong data-i18n="footer.engineVal">Astro SSG</strong></span>
+        <span class="status-item"><span>{t('footer.engine')}</span> <strong>{t('footer.engineVal')}</strong></span>
         {projectCount !== null && (
           <>
             <span class="status-sep">|</span>
-            <span class="status-item"><span data-i18n="footer.projects">Projekte:</span> <strong>{projectCount}</strong></span>
+            <span class="status-item"><span>{t('footer.projects')}</span> <strong>{projectCount}</strong></span>
           </>
         )}
         <span class="status-sep">|</span>
-        <span class="status-item"><span data-i18n="footer.built">Stand:</span> <strong>{buildDate}</strong></span>
+        <span class="status-item"><span>{t('footer.built')}</span> <strong>{buildDate}</strong></span>
         {commitHash && (
           <>
             <span class="status-sep">|</span>
-            <span class="status-item"><span data-i18n="footer.commit">Commit:</span> <strong>{commitHash}</strong></span>
+            <span class="status-item"><span>{t('footer.commit')}</span> <strong>{commitHash}</strong></span>
           </>
         )}
       </div>
       <div class="status-right">
-        <span class="status-nominal" data-i18n="footer.status">SYSTEM NOMINAL</span>
+        <span class="status-nominal">{t('footer.status')}</span>
         <span class="status-sep" aria-hidden="true">|</span>
         <LangToggle />
       </div>
@@ -36,9 +40,9 @@ const projectCount = await getAllProjects().then((projects) => projects.length, 
 
     <div class="footer-legal">
       <p>&copy; {currentYear} Pro-Grammer.</p>
-      <nav aria-label="Legal">
-        <a href="/impressum" data-i18n="footer.impressum">Impressum</a>
-        <a href="/datenschutz" data-i18n="footer.datenschutz">Datenschutz</a>
+      <nav aria-label={t('footer.legal')}>
+        <a href={localizePath('/impressum', lang)}>{t('footer.impressum')}</a>
+        <a href={localizePath('/datenschutz', lang)}>{t('footer.datenschutz')}</a>
       </nav>
     </div>
   </div>

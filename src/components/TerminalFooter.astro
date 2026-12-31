@@ -2,6 +2,10 @@
 import { translations } from '../i18n/translations';
 import { contactEmail as email } from '../lib/contact';
 import { stack } from '../lib/stack';
+import { asLang, localizePath, pickTexts, useTranslations, type TranslationKey } from '../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
 
 interface Props {
   projects?: Array<{ title: string; slug: string }>;
@@ -14,27 +18,22 @@ const linkedin = import.meta.env.PUBLIC_LINKEDIN_URL || '';
 const twitter = import.meta.env.PUBLIC_TWITTER_URL || '';
 const discord = import.meta.env.PUBLIC_DISCORD_URL || '';
 
-// Extract only terminal.* keys for both languages
-function terminalKeys(lang: string): Record<string, string> {
-  const all = translations[lang] ?? {};
-  const out: Record<string, string> = {};
-  for (const [k, v] of Object.entries(all)) {
-    if (k.startsWith('terminal.') || k.startsWith('greeting.')) out[k] = v;
-  }
-  return out;
-}
+// Only the texts the terminal prints are sent to the browser.
+const texts = pickTexts(lang, (Object.keys(translations[lang]) as TranslationKey[])
+  .filter((key) => key.startsWith('terminal.') || key.startsWith('greeting.')));
 
 const termData = {
   email, github, linkedin, twitter, discord,
   projects,
   stack,
-  i18n: { de: terminalKeys('de'), en: terminalKeys('en') },
+  texts,
+  projectsPath: localizePath('/projects', lang),
 };
 ---
 
 <section class="terminal-section" id="terminal">
-  <h2 class="section-title reveal" data-i18n="terminal.title">Terminal</h2>
-  <p class="section-sub reveal" style="transition-delay: 100ms" data-i18n="terminal.sub" data-i18n-html>Type <code>help</code> to explore - or just scroll down.</p>
+  <h2 class="section-title reveal">{t('terminal.title')}</h2>
+  <p class="section-sub reveal" style="transition-delay: 100ms" set:html={t('terminal.sub')} />
 
   <div class="terminal-window reveal" style="transition-delay: 240ms">
     <div class="terminal-header">
@@ -57,7 +56,7 @@ const termData = {
               id="terminal-input"
               autocomplete="off"
               spellcheck="false"
-              aria-label="Terminal input"
+              aria-label={t('terminal.input')}
             />
           </div>
         </div>
@@ -423,16 +422,8 @@ const termData = {
 
   // ── i18n helper ──
 
-  function getLang(): string {
-    const stored = localStorage.getItem('lang');
-    if (stored === 'de' || stored === 'en') return stored;
-    const nav = navigator.language || (navigator as any).userLanguage || 'de';
-    return nav.startsWith('de') ? 'de' : 'en';
-  }
-
   function t(key: string): string {
-    const lang = getLang();
-    return data.i18n?.[lang]?.[key] ?? data.i18n?.['en']?.[key] ?? key;
+    return data.texts?.[key] ?? key;
   }
 
   function escapeHtml(text: string): string {
@@ -492,15 +483,10 @@ const termData = {
     return `<span class="label">${label}</span> <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(url)}</a>`;
   }
 
-  // The commands whose output is on screen, so that it can be rebuilt.
-  let shownCommands: string[] = [];
-
-  /** `replay` prints again, for example in another language, without side effects. */
-  function runCommand(cmd: string, replay = false): void {
+  function runCommand(cmd: string): void {
     const trimmed = cmd.trim().toLowerCase();
     if (!trimmed) return;
 
-    shownCommands.push(trimmed);
     // Not a command: the greeting for returning visitors.
     if (trimmed === ":welcome") {
       appendOutput(`<em>${t('terminal.welcome')}</em>`);
@@ -540,10 +526,10 @@ const termData = {
           projects.forEach((p, i) => {
             const num = String(i + 1).padStart(2, '0');
             lines.push(
-              `  <em>${num}</em>  <a href="/projects/${escapeHtml(p.slug)}">${escapeHtml(p.title)}</a>`
+              `  <em>${num}</em>  <a href="${data.projectsPath}/${escapeHtml(p.slug)}">${escapeHtml(p.title)}</a>`
             );
           });
-          lines.push(`\n<span class="label">→</span> <a href="/projects">${t('terminal.projects.viewall')}</a>`);
+          lines.push(`\n<span class="label">→</span> <a href="${data.projectsPath}">${t('terminal.projects.viewall')}</a>`);
           appendOutput(lines.join('\n'));
         }
         break;
@@ -581,7 +567,6 @@ const termData = {
         break;
 
       case "clear":
-        shownCommands = [];
         if (history) {
           history.innerHTML = "";
           terminalLenis?.resize();
@@ -601,7 +586,7 @@ const termData = {
 
       case "launch":
         appendOutput(t('terminal.launch'));
-        if (!replay) director.request('launch');
+        director.request('launch');
         break;
 
       case "sudo hire alex":
@@ -609,7 +594,7 @@ const termData = {
           `${t('terminal.hire')}\n` +
           `<a href="mailto:${escapeHtml(data.email)}?subject=${encodeURIComponent(t('terminal.hire.subject'))}">${escapeHtml(data.email)}</a>`
         );
-        if (!replay) history?.querySelector<HTMLAnchorElement>('.cmd-output:last-child a')?.focus({ preventScroll: true });
+        history?.querySelector<HTMLAnchorElement>('.cmd-output:last-child a')?.focus({ preventScroll: true });
         break;
 
       default:
@@ -861,14 +846,6 @@ const termData = {
 
     document.querySelectorAll<HTMLButtonElement>(".terminal-chip").forEach((chip) => {
       chip.addEventListener("click", () => runCommand(chip.dataset.cmd ?? ""));
-    });
-
-    // Print the visible output again in the new language.
-    window.addEventListener("langchange", () => {
-      const commands = shownCommands;
-      shownCommands = [];
-      history.innerHTML = "";
-      commands.forEach((command) => runCommand(command, true));
     });
 
     window.addEventListener("terminal:welcome", () => runCommand(":welcome"));

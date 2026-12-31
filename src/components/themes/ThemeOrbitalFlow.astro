@@ -2,11 +2,16 @@
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
 import { imageAttrs } from '../../lib/image';
+import { asLang, localizePath, useTranslations } from '../../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const contentLang = lang === 'en' ? 'de' : undefined;
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
 const year = getYear(project, acf);
-const owner = getOwner(acf);
+const owner = getOwner(acf, t('theme.personal'));
 const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
@@ -34,16 +39,16 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 7
 
 <article class="of-detail">
 
-  <a href="/projects" class="of-back" data-i18n="project.back">&larr; Zurück</a>
+  <a href={localizePath('/projects', lang)} class="of-back" data-back>{t('project.back')}</a>
 
   <header class="of-header">
     <span class="of-eyebrow">{owner}{year && <> &middot; {year}</>}</span>
     <h1 class="of-title">{project.title.rendered}</h1>
-    {descShort && <p class="of-tagline">{descShort}</p>}
+    {descShort && <p class="of-tagline" lang={contentLang}>{descShort}</p>}
   </header>
 
   <!-- ── Orbital stage ── -->
-  <section class="of-stage" aria-label="Orbital tech map">
+  <section class="of-stage" aria-label={t('theme.of.map')}>
     <div class="of-orbit-bg">
       <span class="of-orbit-ring of-orbit-ring--inner"></span>
       <span class="of-orbit-ring of-orbit-ring--outer"></span>
@@ -100,13 +105,13 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 7
   <!-- ── Feature reveal panel ── -->
   {features.length > 0 && (
     <section class="of-features" aria-live="polite">
-      <span class="of-eyebrow of-eyebrow--center">Klicke einen Satelliten</span>
+      <span class="of-eyebrow of-eyebrow--center">{t('theme.of.hint')}</span>
       <div class="of-feature-stack">
         {features.map((f, i) => (
           <article class="of-feature" data-feature-id={i}>
             <span class="of-feature-num">0{i + 1}</span>
-            <h3>{f.title}</h3>
-            {f.description && <p>{f.description}</p>}
+            <h3 lang={contentLang}>{f.title}</h3>
+            {f.description && <p lang={contentLang}>{f.description}</p>}
           </article>
         ))}
       </div>
@@ -116,7 +121,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 7
   {(acf.github_url || acf.download_url) && (
     <div class="of-actions">
       {acf.github_url && (
-        <a href={acf.github_url} target="_blank" rel="noopener noreferrer" class="of-btn">View Source</a>
+        <a href={acf.github_url} target="_blank" rel="noopener noreferrer" class="of-btn">{t('theme.viewSource')}</a>
       )}
       {acf.download_url && (
         <a href={acf.download_url} target="_blank" rel="noopener noreferrer" class="of-btn of-btn--primary">Download</a>
@@ -124,7 +129,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 7
     </div>
   )}
 
-  <section class="of-content content" set:html={project.content.rendered} />
+  <section class="of-content content" lang={contentLang} set:html={project.content.rendered} />
 
 </article>
 
