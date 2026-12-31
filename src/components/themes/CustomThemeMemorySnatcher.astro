@@ -13,6 +13,7 @@
  */
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
+import { imageAttrs } from '../../lib/image';
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -21,11 +22,12 @@ const owner = getOwner(acf);
 const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
+const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 900px) 100vw, 800px', priority: true }) : null;
 ---
 
 <article class="msa-detail">
 
-  <a href="/#projects" class="msa-back" data-i18n="project.back">&larr; Back to projects</a>
+  <a href="/projects" class="msa-back" data-i18n="project.back">&larr; Back to projects</a>
 
   <!-- ── Header ── -->
   <header class="msa-header">
@@ -72,7 +74,7 @@ const techNodes = getTechNodes(acf, technologies);
 
     {image?.url && (
       <div class="msa-card__shot">
-        <img src={image.url} alt={image.alt || project.title.rendered} loading="lazy" />
+        <img {...picture} alt={image.alt || project.title.rendered} />
       </div>
     )}
 
@@ -200,7 +202,7 @@ const techNodes = getTechNodes(acf, technologies);
     background:
       radial-gradient(ellipse at 50% -10%, rgba(245, 184, 0, 0.08), transparent 55%),
       var(--msa-bg);
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Segoe UI', sans-serif;
     font-size: 14px;
     line-height: 1.55;
   }
@@ -370,7 +372,7 @@ const techNodes = getTechNodes(acf, technologies);
     justify-content: center;
     font-size: 1rem;
     flex-shrink: 0;
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-family: var(--font-mono);
   }
   .msa-icon-tile--amber  { background: rgba(245, 184, 0, 0.18);   color: var(--msa-accent); }
   .msa-icon-tile--mint   { background: rgba(110, 224, 192, 0.15); color: var(--msa-mint); }
@@ -442,7 +444,7 @@ const techNodes = getTechNodes(acf, technologies);
   }
   .msa-featurelist__row:hover { border-color: var(--msa-accent); }
   .msa-featurelist__num {
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-family: var(--font-mono);
     color: var(--msa-accent);
     font-size: 0.78rem;
     font-weight: 700;
@@ -513,7 +515,7 @@ const techNodes = getTechNodes(acf, technologies);
     padding: 0.12rem 0.4rem;
     border-radius: 4px;
     font-size: 0.82rem;
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-family: var(--font-mono);
   }
   .msa-content :global(pre) {
     background: var(--msa-bg-deep);

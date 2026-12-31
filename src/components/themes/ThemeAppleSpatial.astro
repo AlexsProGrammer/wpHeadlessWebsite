@@ -1,6 +1,7 @@
 ---
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
+import { imageAttrs } from '../../lib/image';
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -9,6 +10,7 @@ const owner = getOwner(acf);
 const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
+const picture = image?.url ? await imageAttrs(image.url, { sizes: '100vw', priority: true }) : null;
 ---
 
 <article class="apple-detail">
@@ -17,13 +19,13 @@ const techNodes = getTechNodes(acf, technologies);
   <header class="apple-hero">
     {image?.url && (
       <div class="apple-hero__bg">
-        <img src={image.url} alt={image.alt || project.title.rendered} />
+        <img {...picture} alt={image.alt || project.title.rendered} />
         <div class="apple-hero__veil"></div>
       </div>
     )}
 
     <div class="apple-hero__inner">
-      <a href="/#projects" class="apple-back" data-i18n="project.back">&larr; Zurück</a>
+      <a href="/projects" class="apple-back" data-i18n="project.back">&larr; Zurück</a>
 
       {(owner || year) && (
         <div class="apple-meta">
@@ -311,7 +313,7 @@ const techNodes = getTechNodes(acf, technologies);
     letter-spacing: 0.22em;
     font-weight: 700;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.45);
+    color: rgba(255, 255, 255, 0.55);
     margin-bottom: 0.85rem;
   }
 

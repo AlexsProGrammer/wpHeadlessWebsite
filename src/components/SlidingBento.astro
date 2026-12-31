@@ -4,6 +4,10 @@
 // Sub-cards orbit clockwise on each drag. Content swaps mid-flip.
 // Language face-flip driven by `langchange` CustomEvent.
 
+import { contactEmail } from '../lib/contact';
+import { stack } from '../lib/stack';
+import { imageAttrs } from '../lib/image';
+
 interface HighlightedProject {
   project: any;
   acf: any;
@@ -28,15 +32,15 @@ function getOrbitMatrix(orbitIdx: number, step: number): { topicIndex: number; p
 }
 
 // Normalize highlightedProjects into a flat array for direct SSR use (Phase 2)
-const projects = highlightedProjects.slice(0, 3).map(({ project, acf, image }) => ({
-  title:     (project.title?.rendered ?? '') as string,
-  excerpt:   ((project.excerpt?.rendered ?? project.content?.rendered ?? '') as string)
-               .replace(/<[^>]*>/g, '').trim(),
+const projects = await Promise.all(highlightedProjects.slice(0, 3).map(async ({ project, acf, image }) => ({
+  title:     project.title.rendered as string,
+  excerpt:   project.excerpt.rendered as string,
   slug:      (project.slug ?? '') as string,
-  imageUrl:  (image?.url ?? '') as string,
-  imageAlt:  (image?.alt ?? '') as string,
+  cover:     image?.url
+    ? await imageAttrs(image.url, { sizes: '(max-width: 768px) 90vw, 600px' })
+    : null,
   techStack: (acf?.tech_stack ?? '') as string,
-}));
+})));
 
 // Fallback gradient covers when no project image is available
 const covers = [
@@ -45,23 +49,30 @@ const covers = [
   "linear-gradient(135deg, rgba(120,60,255,0.55) 0%, rgba(0,220,255,0.35) 50%, rgba(0,220,120,0.2) 100%)",
 ] as const;
 
+const stackGroups = [
+  { key: 'frontend', name: 'Frontend', note: 'Schnelle, zugängliche Oberflächen', items: ['TypeScript', ...stack.frontend] },
+  { key: 'backend', name: 'Backend', note: 'APIs und Datenbanken', items: [...stack.backend, stack.data[0]] },
+  { key: 'infra', name: 'Infrastruktur', note: 'Deployment und Betrieb', items: [...stack.devops, stack.cms[0]] },
+];
+
 const totalCount = totalProjectCount > 0 ? totalProjectCount : highlightedProjects.length;
 const baseTens = totalCount >= 10 ? Math.floor(totalCount / 10) * 10 : totalCount;
 const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
 ---
 
 <section class="bento-section" id="leistungen">
+  <h2 class="bento-heading" data-i18n="bento.heading">Über mich, Leistungen und Projekte</h2>
 
   <!-- ── Category labels ────────────────────────────────── -->
-  <div class="category-row reveal" id="sb-category-row">
-    <span class="cat-label cat-label--active" id="sb-cat-0" data-de="Über Mich" data-en="About Me">Über Mich</span>
-    <span class="cat-label" id="sb-cat-1" data-de="Die Geschichte" data-en="The Origin">Die Geschichte</span>
-    <span class="cat-label" id="sb-cat-2" data-de="Leistungen" data-en="Services">Leistungen</span>
-    <span class="cat-label" id="sb-cat-3" data-de="Projekte" data-en="Projects">Projekte</span>
+  <div class="category-row reveal" id="sb-category-row" role="tablist" aria-label="Themen" data-i18n-aria="bento.tabs">
+    <button type="button" role="tab" class="cat-label cat-label--active" id="sb-cat-0" aria-controls="sb-bento-container" aria-selected="true" tabindex="0" data-de="Über mich" data-en="About Me">Über mich</button>
+    <button type="button" role="tab" class="cat-label" id="sb-cat-1" aria-controls="sb-bento-container" aria-selected="false" tabindex="-1" data-de="Die Geschichte" data-en="The Origin">Die Geschichte</button>
+    <button type="button" role="tab" class="cat-label" id="sb-cat-2" aria-controls="sb-bento-container" aria-selected="false" tabindex="-1" data-de="Leistungen" data-en="Services">Leistungen</button>
+    <button type="button" role="tab" class="cat-label" id="sb-cat-3" aria-controls="sb-bento-container" aria-selected="false" tabindex="-1" data-de="Projekte" data-en="Projects">Projekte</button>
   </div>
 
   <!-- ── Bento Grid ──────────────────────────────────────── -->
-  <div class="bento-container layout-0 reveal" id="sb-bento-container" style="transition-delay: 180ms">
+  <div class="bento-container layout-0 reveal" id="sb-bento-container" role="tabpanel" aria-labelledby="sb-cat-0" style="transition-delay: 180ms">
 
     <!-- ═══════════════════════════════════════════════════════════════════
          ORBIT CARD 0
@@ -91,6 +102,11 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
                 <span class="typing-cursor"></span>
               </h3>
               <p class="hero-sub clamp-2" data-i18n="bento.about.n.desc">CS-Student. LMU München. Seit 2018 im Web.</p>
+              <ul class="fact-row">
+                <li><strong>2018</strong><span data-i18n="bento.about.n.fact1">Erste Zeile Code</span></li>
+                <li><strong>{projectCountLabel}</strong><span data-i18n="bento.about.n.fact2">Projekte</span></li>
+                <li><strong>2025</strong><span data-i18n="bento.about.n.fact3">Bei Werbeagentur Gerer</span></li>
+              </ul>
             </div>
           </div>
 
@@ -136,7 +152,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
                 </svg>
                 <span class="ring-value">100%</span>
               </div>
-              <span class="big-metric-sub" style="font-size:0.55rem" data-i18n="bento.services.s.metricLabel">Maßgeschneidert</span>
+              <span class="big-metric-sub" style="font-size:0.7rem" data-i18n="bento.services.s.metricLabel">Maßgeschneidert</span>
             </div>
           </div>
 
@@ -152,7 +168,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
                 <span class="big-metric-value">{projectCountLabel}</span>
                 <span class="big-metric-sub" data-i18n="bento.projects.viewall.count">Projekte</span>
               </div>
-              <div class="bento-viewall-grid bento-viewall-grid--animated" style="margin-top:auto;margin-bottom:0.6rem">
+              <div class="bento-viewall-grid bento-viewall-grid--animated bento-viewall-grid--fill">
                 <span></span><span class="viewall-grid--tall"></span>
                 <span class="viewall-grid--wide"></span><span></span>
               </div>
@@ -164,7 +180,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
           </div>
 
         </div>
-        <div class="card-face card-face-back"></div>
+        <div class="card-face card-face-back" inert></div>
       </div>
     </div>
 
@@ -187,14 +203,15 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
             <div class="card-content">
               <span class="proj-badge proj-badge--cyan" data-i18n="bento.about.e.label">02 // STACK</span>
               <h3 class="hero-title hero-title--cyan" style="font-size:1.2rem" data-i18n="bento.about.e.title">Bauen. Liefern. Skalieren.</h3>
-              <div class="tech-grid">
-                <div class="tech-tile tech-tile--cyan"><span>TS</span></div>
-                <div class="tech-tile"><span>Astro</span></div>
-                <div class="tech-tile tech-tile--magenta"><span>Node</span></div>
-                <div class="tech-tile tech-tile--green"><span>SQL</span></div>
-                <div class="tech-tile tech-tile--orange"><span>Docker</span></div>
-                <div class="tech-tile"><span>AWS</span></div>
-              </div>
+              <dl class="stack-groups">
+                {stackGroups.map((group) => (
+                  <div class="stack-group">
+                    <dt>{group.name}</dt>
+                    <dd class="stack-note" data-i18n={`bento.about.e.${group.key}`}>{group.note}</dd>
+                    <dd class="proj-tech">{group.items.map((item) => <span>{item}</span>)}</dd>
+                  </div>
+                ))}
+              </dl>
             </div>
           </div>
 
@@ -205,7 +222,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
               <span class="proj-badge proj-badge--cyan" data-i18n="bento.origin.s.label">03 // AKTUELL</span>
               <div class="pulse-badge"><span class="pulse-badge-text">NOW</span></div>
               <span class="pulse-badge-text" style="font-size:0.7rem" data-i18n="bento.origin.s.title">Werbeagentur Gerer</span>
-              <span class="big-metric-sub" style="font-size:0.5rem" data-i18n="bento.origin.s.subtitle">Seit Juli 2025</span>
+              <span class="big-metric-sub" style="font-size:0.7rem" data-i18n="bento.origin.s.subtitle">Seit Juli 2025</span>
             </div>
           </div>
 
@@ -245,7 +262,8 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
             )}
             {projects[0] ? (
               <div class="proj-split">
-                <div class="proj-split-cover" style={projects[0].imageUrl ? `background-image:url('${projects[0].imageUrl}')` : `background:${covers[0]}`}>
+                <div class="proj-split-cover" style={projects[0].cover ? undefined : `background:${covers[0]}`}>
+                  {projects[0].cover && <img {...projects[0].cover} alt="" class="cover-img" />}
                   <span class="proj-split-index">01</span>
                 </div>
                 <div class="proj-split-body">
@@ -277,7 +295,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
           </div>
 
         </div>
-        <div class="card-face card-face-back"></div>
+        <div class="card-face card-face-back" inert></div>
       </div>
     </div>
 
@@ -299,7 +317,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
               <span class="proj-badge proj-badge--cyan" data-i18n="bento.about.s.label">03 // STATUS</span>
               <div class="radar"><span class="radar-blip"></span></div>
               <span class="pulse-badge-text" data-i18n="bento.about.s.title">Online</span>
-              <span class="big-metric-sub" style="font-size:0.5rem" data-i18n="bento.about.s.subtitle">München, DE</span>
+              <span class="big-metric-sub" style="font-size:0.7rem" data-i18n="bento.about.s.subtitle">München, DE</span>
             </div>
           </div>
 
@@ -353,7 +371,8 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
             )}
             {projects[1] ? (
               <div class="card-content" style="gap:0.45rem">
-                <div class="cover-thumb" style={projects[1].imageUrl ? `background-image:url('${projects[1].imageUrl}');height:48%;min-height:110px` : `background:${covers[1]};height:48%;min-height:110px`}>
+                <div class="cover-thumb" style={`height:48%;min-height:110px${projects[1].cover ? '' : `;background:${covers[1]}`}`}>
+                  {projects[1].cover && <img {...projects[1].cover} alt="" class="cover-img" />}
                   <span class="cover-thumb-index">02</span>
                 </div>
                 <span class="proj-badge proj-badge--magenta">02 // PROJEKT</span>
@@ -383,7 +402,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
           </div>
 
         </div>
-        <div class="card-face card-face-back"></div>
+        <div class="card-face card-face-back" inert></div>
       </div>
     </div>
 
@@ -414,12 +433,17 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
                 <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                 <span data-i18n="bento.about.w.location">München, DE</span>
               </span>
+              <p class="profile-line" data-i18n="bento.about.w.line">Hi, ich bin Alex. Ich baue Websites von der Idee bis zum Deployment.</p>
+              <p class="profile-now">
+                <span data-i18n="bento.about.w.nowLabel">Gerade in Arbeit</span>
+                <strong data-i18n="bento.about.w.now">Diese Website</strong>
+              </p>
               <div class="link-row">
                 <a class="link-chip" href="https://github.com/AlexsProGrammer" target="_blank" rel="noopener">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
                   <span data-i18n="bento.about.w.github">GitHub</span>
                 </a>
-                <a class="link-chip" href="mailto:hello@pro-grammer.dev">
+                <a class="link-chip" href={`mailto:${contactEmail}`}>
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
                   <span data-i18n="bento.about.w.email">Kontakt</span>
                 </a>
@@ -449,10 +473,9 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
               <span class="proj-badge proj-badge--cyan" data-i18n="bento.services.e.label">02 // INFRASTRUKTUR</span>
               <h3 class="hero-title hero-title--cyan" style="font-size:1.2rem" data-i18n="bento.services.e.title">APIs &amp; Daten</h3>
               <div class="tech-grid tech-grid--cols-2">
-                <div class="tech-tile tech-tile--cyan"><span>PostgreSQL</span></div>
-                <div class="tech-tile tech-tile--magenta"><span>GraphQL</span></div>
-                <div class="tech-tile tech-tile--orange"><span>Docker</span></div>
-                <div class="tech-tile"><span>AWS</span></div>
+                {["REST", ...stack.data].map((item, n) => (
+                  <div class:list={["tech-tile", ["tech-tile--cyan", "tech-tile--magenta", "tech-tile--orange", ""][n]]}><span>{item}</span></div>
+                ))}
               </div>
               <div class="mini-term" style="margin-top:auto">
                 <div class="mini-term-bar"><span></span><span></span><span></span></div>
@@ -474,7 +497,8 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
             )}
             {projects[2] ? (
               <div class="card-content" style="gap:0.45rem">
-                <div class="cover-thumb" style={projects[2].imageUrl ? `background-image:url('${projects[2].imageUrl}');height:40%;min-height:72px` : `background:${covers[2]};height:40%;min-height:72px`}>
+                <div class="cover-thumb" style={`height:40%;min-height:72px${projects[2].cover ? '' : `;background:${covers[2]}`}`}>
+                  {projects[2].cover && <img {...projects[2].cover} alt="" class="cover-img" />}
                   <span class="cover-thumb-index">03</span>
                 </div>
                 <span class="proj-badge proj-badge--purple">03 // PROJEKT</span>
@@ -497,7 +521,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
           </div>
 
         </div>
-        <div class="card-face card-face-back"></div>
+        <div class="card-face card-face-back" inert></div>
       </div>
     </div>
 
@@ -505,10 +529,10 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     <div class="card-center" id="sb-center-card">
       <div class="center-ambient-ring center-ambient-ring--outer"></div>
       <div class="center-ambient-ring"></div>
-      <p class="center-topic" id="sb-center-topic">Über Mich</p>
+      <p class="center-topic" id="sb-center-topic">Über mich</p>
 
       <!-- Step indicator -->
-      <div class="step-indicator" id="sb-step-indicator">
+      <div class="step-indicator" id="sb-step-indicator" aria-hidden="true">
         <span class="step-num step-num--active" data-step="0">01</span>
         <span class="step-line"><span class="step-line-fill"></span></span>
         <span class="step-num" data-step="1">02</span>
@@ -519,14 +543,14 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
       </div>
 
       <div class="toggle-track" id="sb-toggle-track">
-        <span class="toggle-arrow toggle-arrow--left" id="sb-arrow-left">←</span>
+        <button type="button" class="toggle-arrow toggle-arrow--left" id="sb-arrow-left" aria-label="Vorheriges Thema" data-i18n-aria="bento.prev">←</button>
         <span class="toggle-divider"></span>
-        <div class="toggle-thumb" id="sb-center-btn">
+        <div class="toggle-thumb" id="sb-center-btn" aria-hidden="true">
           <span class="toggle-thumb-icon">↻</span>
           <div class="toggle-thumb-shine"></div>
         </div>
         <span class="toggle-divider"></span>
-        <span class="toggle-arrow toggle-arrow--right" id="sb-arrow-right">→</span>
+        <button type="button" class="toggle-arrow toggle-arrow--right" id="sb-arrow-right" aria-label="Nächstes Thema" data-i18n-aria="bento.next">→</button>
       </div>
       <p class="center-hint" id="sb-center-hint" data-de="navigieren" data-en="navigate">navigieren</p>
     </div>
@@ -540,6 +564,21 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   toggle). Dynamic renderer content uses the is:global block below.
 -->
 <style>
+  /* Names the section for screen readers and search engines; the tabs show it visually. */
+  .bento-heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 768px) {
+    .cat-label { min-height: 44px; }
+  }
+
   /* ── Section shell ───────────────────────────────────── */
   .bento-section {
     width: 100%;
@@ -564,8 +603,6 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.05);
     padding: 0.35rem 0.5rem;
-    backdrop-filter: blur(20px) saturate(1.4);
-    -webkit-backdrop-filter: blur(20px) saturate(1.4);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.04),
       0 4px 20px rgba(0, 0, 0, 0.2);
@@ -573,11 +610,15 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
 
   /* Step 2.3 — electric neon tab labels */
   .cat-label {
+    border: 0;
+    background: none;
+    font-family: inherit;
+    line-height: inherit;
     font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.22);
+    color: rgba(255, 255, 255, 0.6);
     padding: 0.3rem 0.75rem;
     border-radius: 999px;
     transition: color 0.35s ease, text-shadow 0.35s ease, background 0.35s ease;
@@ -591,7 +632,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .cat-label:not(.cat-label--active):hover {
-    color: rgba(255, 255, 255, 0.55);
+    color: rgba(255, 255, 255, 0.82);
     text-shadow: 0 0 8px rgba(0, 210, 255, 0.3);
   }
 
@@ -616,13 +657,8 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
       rgba(8, 8, 16, 0.78) 100%
     );
     border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 20px;
-    backdrop-filter: blur(60px) saturate(1.8);
-    -webkit-backdrop-filter: blur(60px) saturate(1.8);
-    box-shadow:
-      0 2px 8px rgba(0, 0, 0, 0.4),
-      0 8px 32px rgba(0, 0, 0, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--glass-shadow);
     overflow: hidden;
     position: relative;
   }
@@ -632,7 +668,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     opacity: 0.035;
     mix-blend-mode: overlay;
     pointer-events: none;
@@ -655,7 +691,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     content: '';
     position: absolute;
     inset: -1px;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     opacity: 0;
     z-index: -1;
     background: conic-gradient(
@@ -747,7 +783,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     position: absolute;
     inset: 0;
     transform-style: preserve-3d;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     will-change: transform;
   }
 
@@ -756,7 +792,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     position: absolute;
     inset: 0;
     overflow: hidden;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     z-index: 2;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
@@ -777,7 +813,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     flex-direction: column;
     gap: 0.2rem;
     overflow: hidden;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
   }
 
   .topic-content.is-active {
@@ -817,7 +853,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     font-size: 0.95rem;
   }
   .topic-content[data-pos="2"] .card-label {
-    font-size: 0.5rem;
+    font-size: 0.7rem;
   }
 
   .topic-content[data-pos="3"] {
@@ -870,15 +906,8 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
       rgba(10, 8, 22, 0.84) 100%
     );
     border: 1px solid rgba(138, 43, 226, 0.14);
-    border-radius: 20px;
-    backdrop-filter: blur(80px) saturate(2);
-    -webkit-backdrop-filter: blur(80px) saturate(2);
-    box-shadow:
-      0 0 30px rgba(138, 43, 226, 0.15),
-      0 2px 8px rgba(0, 0, 0, 0.5),
-      0 8px 32px rgba(0, 0, 0, 0.35),
-      inset 0 1px 0 rgba(255, 255, 255, 0.07),
-      inset 0 -1px 0 rgba(138, 43, 226, 0.08);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--glass-shadow);
     gap: 0.5rem;
     user-select: none;
     -webkit-user-select: none;
@@ -887,12 +916,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
 
   .card-center:hover {
     border-color: rgba(138, 43, 226, 0.3);
-    box-shadow:
-      0 0 45px rgba(138, 43, 226, 0.25),
-      0 2px 8px rgba(0, 0, 0, 0.5),
-      0 8px 32px rgba(0, 0, 0, 0.35),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1),
-      inset 0 -1px 0 rgba(138, 43, 226, 0.15);
+    box-shadow: var(--glass-shadow-hover);
   }
 
   /* ── Step indicator — Step 2.5 crisp pipeline nodes ──── */
@@ -904,13 +928,13 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .step-num {
-    font-size: 0.58rem;
+    font-size: 0.7rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.12em;
-    color: rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.6);
     padding: 0.15rem 0.3rem;
-    border-radius: 4px;
+    border-radius: var(--radius-sm);
     transition: color 0.35s ease, text-shadow 0.35s ease, background 0.35s ease;
     cursor: pointer;
   }
@@ -954,11 +978,10 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     position: relative;
     width: 180px;
     height: 48px;
+    flex-shrink: 0;
     border-radius: 999px;
     background: rgba(8, 6, 18, 0.6);
     border: 1px solid rgba(138, 43, 226, 0.18);
-    backdrop-filter: blur(32px) saturate(1.8);
-    -webkit-backdrop-filter: blur(32px) saturate(1.8);
     box-shadow:
       inset 0 3px 14px rgba(0, 0, 0, 0.5),
       inset 0 1px 0 rgba(255, 255, 255, 0.05),
@@ -976,14 +999,19 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     justify-content: center;
     font-size: 1rem;
     font-weight: 300;
-    color: rgba(255, 255, 255, 0.15);
-    pointer-events: none;
+    color: rgba(255, 255, 255, 0.6);
     transition: color 0.3s, text-shadow 0.3s;
     width: 20px;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
   }
 
   .toggle-track:hover .toggle-arrow {
-    color: rgba(255, 255, 255, 0.3);
+    color: rgba(255, 255, 255, 0.85);
   }
 
   .toggle-divider {
@@ -1088,11 +1116,11 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .center-hint {
-    font-size: 0.48rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.25em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.55);
     margin-top: 0.1rem;
   }
 
@@ -1107,7 +1135,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
 
   /* ── Card face typography ────────────────────────────── */
   .card-label {
-    font-size: 0.6rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -1245,7 +1273,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    font-size: 0.6rem;
+    font-size: 0.7rem;
     font-weight: 500;
     color: rgba(255, 255, 255, 0.25);
     letter-spacing: 0.04em;
@@ -1264,7 +1292,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .tech-pills span {
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     padding: 0.22rem 0.55rem;
@@ -1272,8 +1300,6 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.08);
     color: rgba(255, 255, 255, 0.55);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     transition: border-color 0.3s, color 0.3s;
   }
 
@@ -1321,7 +1347,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .bento-project-link {
-    font-size: 0.65rem;
+    font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     color: rgba(120, 60, 255, 0.75);
@@ -1379,7 +1405,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .bento-viewall-count-label {
-    font-size: 0.55rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -1397,7 +1423,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .bento-viewall-grid span {
-    border-radius: 5px;
+    border-radius: var(--radius-sm);
     border: 1px solid rgba(255, 255, 255, 0.08);
     background: rgba(255, 255, 255, 0.03);
     transition: border-color 0.3s, background 0.3s;
@@ -1420,7 +1446,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    font-size: 0.62rem;
+    font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -1503,7 +1529,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .card-metric-label {
-    font-size: 0.55rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.15em;
     text-transform: uppercase;
@@ -1537,8 +1563,8 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .card-terminal span {
-    font-family: 'SF Mono', 'JetBrains Mono', 'Fira Code', monospace;
-    font-size: 0.62rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
     font-weight: 500;
     line-height: 1.7;
     color: rgba(0, 220, 255, 0.65);
@@ -1646,7 +1672,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .skill-bar-label {
-    font-size: 0.58rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -1739,7 +1765,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .signal-subtitle {
-    font-size: 0.55rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.15em;
     text-transform: uppercase;
@@ -1834,7 +1860,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     border-radius: 999px;
     background: rgba(34, 197, 94, 0.08);
     border: 1px solid rgba(34, 197, 94, 0.2);
-    font-size: 0.58rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -1881,12 +1907,12 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
 
   /* ── Code snippet ────────────────────────────────────── */
   .card-code {
-    font-family: 'SF Mono', 'JetBrains Mono', 'Fira Code', monospace;
-    font-size: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
     color: rgba(120, 60, 255, 0.65);
     background: rgba(0, 0, 0, 0.22);
     padding: 0.4rem 0.6rem;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     border-left: 2px solid rgba(120, 60, 255, 0.35);
     margin-top: 0.35rem;
     line-height: 1.6;
@@ -1945,7 +1971,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .card-timeline-year {
-    font-size: 0.62rem;
+    font-size: 0.7rem;
     font-weight: 700;
     color: rgba(168, 85, 247, 0.7);
     font-variant-numeric: tabular-nums;
@@ -1953,7 +1979,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .card-timeline-text {
-    font-size: 0.6rem;
+    font-size: 0.7rem;
     color: rgba(255, 255, 255, 0.4);
     font-weight: 500;
     white-space: nowrap;
@@ -2040,7 +2066,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    font-size: 0.6rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -2074,7 +2100,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     top: 50%;
     right: 1rem;
     transform: translateY(-50%);
-    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-family: var(--font-mono);
     font-size: 3.5rem;
     font-weight: 900;
     color: rgba(255, 255, 255, 0.02);
@@ -2247,7 +2273,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     position: relative;
     width: 100%;
     height: 48px;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     overflow: hidden;
     flex-shrink: 0;
   }
@@ -2307,7 +2333,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     z-index: 0;
     pointer-events: none;
     overflow: hidden;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
   }
   .card-bg--dots {
     background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
@@ -2406,7 +2432,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     position: absolute;
     top: -0.7rem;
     right: 0.4rem;
-    font-family: 'JetBrains Mono', Menlo, Consolas, monospace;
+    font-family: var(--font-mono);
     font-size: 6rem;
     font-weight: 900;
     line-height: 0.8;
@@ -2486,8 +2512,8 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     border-radius: 999px;
     background: rgba(0, 220, 120, 0.1);
     border: 1px solid rgba(0, 220, 120, 0.35);
-    font-family: 'JetBrains Mono', Menlo, monospace;
-    font-size: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
     font-weight: 700;
     color: rgba(0, 240, 170, 1);
     letter-spacing: 0.06em;
@@ -2528,14 +2554,14 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   .tech-tile {
     position: relative;
     aspect-ratio: 1;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     background: linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
     border: 1px solid rgba(255, 255, 255, 0.07);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: 'JetBrains Mono', Menlo, monospace;
-    font-size: 0.62rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
     font-weight: 700;
     color: rgba(255, 255, 255, 0.7);
     letter-spacing: 0.04em;
@@ -2633,15 +2659,20 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     align-items: center;
     gap: 0.3rem;
     padding: 5px 9px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    font-size: 0.66rem;
+    font-size: 0.7rem;
     font-weight: 600;
     color: rgba(255, 255, 255, 0.75);
     text-decoration: none;
     transition: all 0.3s ease;
   }
+  .link-chip[href^="mailto:"] {
+    color: var(--color-human);
+    border-color: color-mix(in srgb, var(--color-human) 35%, transparent);
+  }
+
   .link-chip:hover {
     background: rgba(120, 60, 255, 0.15);
     border-color: rgba(120, 60, 255, 0.4);
@@ -2691,7 +2722,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
 
   /* ── Glitch hero year (Origin N) ────────────────────── */
   .hero-year {
-    font-family: 'JetBrains Mono', Menlo, monospace;
+    font-family: var(--font-mono);
     font-size: 4.4rem;
     font-weight: 900;
     line-height: 0.92;
@@ -2773,8 +2804,8 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     box-shadow: 0 0 0 3px rgba(120, 60, 255, 0.18), 0 0 14px rgba(0, 220, 255, 0.7);
   }
   .v-timeline-year {
-    font-family: 'JetBrains Mono', Menlo, monospace;
-    font-size: 0.62rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
     font-weight: 700;
     color: rgba(160, 120, 255, 0.95);
     letter-spacing: 0.05em;
@@ -2819,7 +2850,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     100% { transform: scale(1.9); opacity: 0; }
   }
   .pulse-badge-text {
-    font-family: 'JetBrains Mono', Menlo, monospace;
+    font-family: var(--font-mono);
     font-size: 0.7rem;
     font-weight: 900;
     color: rgba(0, 220, 255, 1);
@@ -2833,10 +2864,10 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     position: relative;
     background: rgba(0, 0, 0, 0.48);
     border: 1px solid rgba(0, 220, 255, 0.14);
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     padding: 0.45rem 0.7rem 0.55rem;
-    font-family: 'JetBrains Mono', Menlo, monospace;
-    font-size: 0.66rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
     line-height: 1.7;
     color: rgba(180, 230, 255, 0.85);
     overflow: hidden;
@@ -2922,14 +2953,14 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     flex-shrink: 0;
     width: 24px;
     height: 24px;
-    border-radius: 7px;
+    border-radius: var(--radius-sm);
     background: linear-gradient(135deg, rgba(120, 60, 255, 0.3), rgba(0, 200, 255, 0.18));
     border: 1px solid rgba(120, 60, 255, 0.45);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: 'JetBrains Mono', Menlo, monospace;
-    font-size: 0.58rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
     font-weight: 800;
     color: rgba(255, 255, 255, 0.9);
     box-shadow: 0 0 10px rgba(120, 60, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -2950,7 +2981,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     margin-top: 0.35rem;
   }
   .big-metric-value {
-    font-family: 'JetBrains Mono', Menlo, monospace;
+    font-family: var(--font-mono);
     font-size: 3.4rem;
     font-weight: 900;
     letter-spacing: -0.05em;
@@ -2962,7 +2993,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     color: transparent;
   }
   .big-metric-sub {
-    font-size: 0.6rem;
+    font-size: 0.7rem;
     color: rgba(255, 255, 255, 0.38);
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -2974,13 +3005,18 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     position: relative;
     height: 52%;
     min-height: 90px;
-    border-radius: 14px;
+    border-radius: var(--radius-md);
     margin: 0 0 0.55rem;
     overflow: hidden;
-    background-size: cover;
-    background-position: center;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
     flex-shrink: 0;
+  }
+  .cover-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
   .cover-thumb::after {
     content: '';
@@ -2996,12 +3032,10 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     top: 8px;
     left: 10px;
     padding: 3px 8px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    font-family: 'JetBrains Mono', Menlo, monospace;
-    font-size: 0.55rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.12em;
     color: rgba(255, 255, 255, 0.88);
@@ -3012,7 +3046,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     position: absolute;
     bottom: 6px;
     right: 10px;
-    font-family: 'JetBrains Mono', Menlo, monospace;
+    font-family: var(--font-mono);
     font-size: 2.1rem;
     font-weight: 900;
     color: rgba(255, 255, 255, 0.92);
@@ -3058,7 +3092,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     background: rgba(0, 220, 255, 0.9);
     box-shadow: 0 0 8px rgba(0, 220, 255, 0.7);
   }
-  .bento-section .card-center > * { position: relative; z-index: 1; }
+  .bento-section .card-center > *:not(.center-ambient-ring) { position: relative; z-index: 1; }
 
   /* ════════════════════════════════════════════════════════
      v3 — Refinements: badges, clamping, split, clickable
@@ -3071,9 +3105,9 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     align-items: center;
     align-self: flex-start;
     padding: 4px 10px 4px 10px;
-    border-radius: 6px;
-    font-family: 'JetBrains Mono', Menlo, Consolas, monospace;
-    font-size: 0.58rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
     font-weight: 800;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -3081,8 +3115,6 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     background: linear-gradient(90deg, rgba(0, 220, 255, 0.28) 0%, rgba(120, 60, 255, 0.22) 55%, rgba(255, 0, 160, 0.22) 100%);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 10px rgba(0, 0, 0, 0.25);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
     z-index: 2;
     white-space: nowrap;
     overflow: hidden;
@@ -3131,10 +3163,8 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
   .proj-split-cover {
     position: relative;
-    border-radius: 14px;
+    border-radius: var(--radius-md);
     overflow: hidden;
-    background-size: cover;
-    background-position: center;
     min-height: 120px;
     height: 100%;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
@@ -3152,7 +3182,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     position: absolute;
     bottom: 6px;
     right: 10px;
-    font-family: 'JetBrains Mono', Menlo, monospace;
+    font-family: var(--font-mono);
     font-size: 2.4rem;
     font-weight: 900;
     color: rgba(255, 255, 255, 0.95);
@@ -3196,11 +3226,11 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     display: flex;
     align-items: center;
     gap: 0.35rem;
-    font-size: 0.6rem;
+    font-size: 0.7rem;
     color: rgba(160, 180, 210, 0.55);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    font-family: 'JetBrains Mono', Menlo, monospace;
+    font-family: var(--font-mono);
     margin-top: auto;
   }
   .proj-meta-row .dot {
@@ -3215,10 +3245,10 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     gap: 0.3rem;
   }
   .proj-tech span {
-    font-size: 0.58rem;
-    font-family: 'JetBrains Mono', Menlo, monospace;
+    font-size: 0.7rem;
+    font-family: var(--font-mono);
     padding: 2px 7px;
-    border-radius: 5px;
+    border-radius: var(--radius-sm);
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.08);
     color: rgba(220, 228, 240, 0.72);
@@ -3247,7 +3277,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     position: absolute;
     inset: 0;
     z-index: 5;
-    border-radius: 20px;
+    border-radius: var(--radius-lg);
     text-indent: -9999px;
     overflow: hidden;
   }
@@ -3265,13 +3295,14 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   .bento-section .card-center {
     position: relative;
     justify-content: center;
+    overflow: hidden; /* the rings are larger than the card */
   }
   /* Slider-anchor: rings are centered on the toggle thumb row,
      which sits in the lower half of the card flex column. */
   .bento-section .center-ambient-ring {
     top: auto;
     bottom: -5%;
-    left: auto;
+    left: 50%;
     transform: translate(-50%, 50%);
     width: 160px;
     height: 160px;
@@ -3337,7 +3368,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
   .progress-ring-wrap .ring-value {
     position: absolute;
-    font-family: 'JetBrains Mono', Menlo, monospace;
+    font-family: var(--font-mono);
     font-size: 1.6rem;
     font-weight: 900;
     letter-spacing: -0.03em;
@@ -3356,6 +3387,81 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
 
+  /* ── Card fillers ───────────────────────────────────── */
+  .fact-row {
+    list-style: none;
+    margin: auto 0 0;
+    padding: 0.7rem 0 0;
+    display: flex;
+    gap: clamp(1rem, 4vw, 3rem);
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
+  .fact-row li { display: flex; flex-direction: column; }
+  .fact-row strong {
+    font-family: var(--font-mono);
+    font-size: 1.4rem;
+    color: var(--color-human);
+  }
+  .fact-row span,
+  .stack-note,
+  .profile-now span {
+    font-size: 0.72rem;
+    color: rgba(200, 210, 230, 0.65);
+  }
+
+  .stack-groups {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 0.6rem;
+    margin: 0.4rem 0 0;
+  }
+  .stack-group dt {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #fff;
+  }
+  .stack-group dd { margin: 0; }
+  .stack-group .proj-tech { margin-top: 0.35rem; }
+
+  .profile-line {
+    margin: auto 0;
+    max-width: 30ch;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--color-human);
+  }
+  .profile-now {
+    display: flex;
+    flex-direction: column;
+    margin: 0 0 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .v-timeline {
+    flex: 1;
+    justify-content: space-between;
+    max-height: 24rem;
+  }
+
+  .bento-section .bento-viewall-grid--fill {
+    flex: 1;
+    width: 100%;
+    height: auto;
+    min-height: 44px;
+    margin: 0.75rem 0 0.6rem;
+    gap: 8px;
+  }
+  .bento-section .bento-viewall-grid--fill {
+    grid-template-rows: repeat(3, 1fr);
+    grid-template-areas: "a tall" "b tall" "wide wide";
+  }
+  .bento-section .bento-viewall-grid--fill span:nth-child(1) { grid-area: a; }
+  .bento-section .bento-viewall-grid--fill span:nth-child(2) { grid-area: tall; }
+  .bento-section .bento-viewall-grid--fill span:nth-child(3) { grid-area: wide; }
+  .bento-section .bento-viewall-grid--fill span:nth-child(4) { grid-area: b; }
+
   /* ── Responsive ──────────────────────────────────────── */
   @media (max-width: 768px) {
     /* Edge-to-edge: strip horizontal padding from section so bento fills viewport */
@@ -3365,8 +3471,17 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     }
 
     /* Restore breathing room on the category pill */
-    .category-row {
-      margin: 0 1.5rem;
+    /* Two classes, to outrank the scoped base rule. */
+    .bento-section .category-row {
+      flex-wrap: nowrap;
+      justify-content: safe center;
+      max-width: calc(100% - 2rem);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .cat-label {
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
     /* Step 1.2 — horizontal scroll-snap carousel, full viewport width */
@@ -3400,7 +3515,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
       transform: none !important;
       left: auto !important;
       top: auto !important;
-      min-height: 480px !important;
+      min-height: 380px !important;
     }
 
     /* Step 1.4 — hide the center toggle track on mobile */
@@ -3412,8 +3527,12 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     .bento-card {
       min-height: unset;
     }
+    /* Label on top, the rest grouped at the bottom. */
     .card-content {
-      justify-content: space-between;
+      justify-content: flex-end;
+    }
+    .card-content > .proj-badge:first-child {
+      margin-bottom: auto;
     }
     .card-barchart {
       height: 36px;
@@ -3431,13 +3550,6 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     }
     .bento-viewall-count {
       font-size: 1.8rem;
-    }
-
-    /* ── Phase 4 · Step 1.2: drop composite filter stacks on mobile ── */
-    .bento-card,
-    .card-center {
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
     }
 
     /* ── Phase 4 · Step 1.3: stable opaque fallback background ── */
@@ -3470,7 +3582,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
       width: 100% !important;
       height: 48% !important;
       min-height: 110px !important;
-      border-radius: 12px;
+      border-radius: var(--radius-md);
     }
     .proj-split-body {
       padding-top: 0 !important;
@@ -3499,6 +3611,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   import { Draggable } from "gsap/Draggable";
   import { Flip } from "gsap/Flip";
   import { translations } from "../i18n/translations";
+  import { prefersReducedMotion, onMotionChange } from "../lib/motion";
 
   gsap.registerPlugin(Draggable, Flip);
 
@@ -3600,13 +3713,27 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   /* ─────────────────────────────────────────────────────────
      LABELS
   ───────────────────────────────────────────────────────── */
+  /** Scrolls the tab row, never the page, so that the tab is in view. */
+  function revealTab(tab: HTMLElement | undefined): void {
+    const row = tab?.parentElement;
+    if (!tab || !row || row.scrollWidth <= row.clientWidth) return;
+    const rowBox = row.getBoundingClientRect();
+    const tabBox = tab.getBoundingClientRect();
+    const offset = tabBox.left + tabBox.width / 2 - (rowBox.left + rowBox.width / 2);
+    row.scrollBy({ left: offset, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }
+
   function updateLabels(targetStep?: number, lang?: "de" | "en") {
     const s = targetStep ?? step;
     const l = lang ?? getCurrentLang();
     catEls.forEach((el, i) => {
       el.textContent = t(`bento.cat.${i}`, l);
       el.classList.toggle("cat-label--active", i === s);
+      el.setAttribute("aria-selected", String(i === s));
+      el.tabIndex = i === s ? 0 : -1;
     });
+    container?.setAttribute("aria-labelledby", `sb-cat-${s}`);
+    revealTab(catEls[s]);
     if (centerTopic) centerTopic.textContent = t(`bento.center.step${s}`, l);
     if (centerHint)  centerHint.textContent  = t('bento.center.hint', l);
 
@@ -3780,12 +3907,12 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
         // Dynamic arrow glow proportional to drag distance
         if (x < 0 && arrowLeft) {
           const pctLeft = Math.min(Math.abs(x) / travel, 1);
-          gsap.set(arrowLeft, { color: `rgba(255,255,255,${(0.15 + pctLeft * 0.55).toFixed(2)})`, textShadow: `0 0 ${Math.round(pctLeft * 10)}px rgba(168,85,247,${(pctLeft * 0.4).toFixed(2)})` });
-          if (arrowRight) gsap.set(arrowRight, { color: 'rgba(255,255,255,0.15)', textShadow: 'none' });
+          gsap.set(arrowLeft, { color: `rgba(255,255,255,${(0.6 + pctLeft * 0.4).toFixed(2)})`, textShadow: `0 0 ${Math.round(pctLeft * 10)}px rgba(168,85,247,${(pctLeft * 0.4).toFixed(2)})` });
+          if (arrowRight) gsap.set(arrowRight, { color: 'rgba(255,255,255,0.6)', textShadow: 'none' });
         } else if (x > 0 && arrowRight) {
           const pctRight = Math.min(x / travel, 1);
-          gsap.set(arrowRight, { color: `rgba(255,255,255,${(0.15 + pctRight * 0.55).toFixed(2)})`, textShadow: `0 0 ${Math.round(pctRight * 10)}px rgba(168,85,247,${(pctRight * 0.4).toFixed(2)})` });
-          if (arrowLeft) gsap.set(arrowLeft, { color: 'rgba(255,255,255,0.15)', textShadow: 'none' });
+          gsap.set(arrowRight, { color: `rgba(255,255,255,${(0.6 + pctRight * 0.4).toFixed(2)})`, textShadow: `0 0 ${Math.round(pctRight * 10)}px rgba(168,85,247,${(pctRight * 0.4).toFixed(2)})` });
+          if (arrowLeft) gsap.set(arrowLeft, { color: 'rgba(255,255,255,0.6)', textShadow: 'none' });
         }
       },
 
@@ -3794,13 +3921,13 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
         gsap.to(centerBtn, {
           x: 0,
           scale: 1,
-          duration: 0.85,
+          duration: prefersReducedMotion() ? 0 : 0.85,
           ease: "elastic.out(1, 0.28)",
         });
 
         // Reset arrow glow
-        if (arrowLeft)  gsap.to(arrowLeft,  { color: 'rgba(255,255,255,0.15)', textShadow: 'none', duration: 0.4 });
-        if (arrowRight) gsap.to(arrowRight, { color: 'rgba(255,255,255,0.15)', textShadow: 'none', duration: 0.4 });
+        if (arrowLeft)  gsap.to(arrowLeft,  { color: 'rgba(255,255,255,0.6)', textShadow: 'none', duration: 0.4 });
+        if (arrowRight) gsap.to(arrowRight, { color: 'rgba(255,255,255,0.6)', textShadow: 'none', duration: 0.4 });
 
         if (x > THRESHOLD) goToStep(mod(step + 1, STEPS));
         else if (x < -THRESHOLD) goToStep(mod(step - 1, STEPS));
@@ -3812,7 +3939,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
      IDLE WIGGLE CUE — Physics micro-interaction on center knob
   ───────────────────────────────────────────────────────── */
   function initiateSliderIdleCue(): void {
-    if (!centerBtn) return;
+    if (!centerBtn || prefersReducedMotion()) return;
     const section = document.getElementById("leistungen") ?? container;
     if (!section) return;
     idleWiggleObserver = new IntersectionObserver((entries, obs) => {
@@ -3845,7 +3972,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   ───────────────────────────────────────────────────────── */
   function playEntryAnimation() {
     const cards = container?.querySelectorAll<HTMLElement>(".bento-card, .card-center");
-    if (!cards) return;
+    if (!cards || prefersReducedMotion()) return;
     gsap.from(Array.from(cards), {
       opacity: 0,
       y: 18,
@@ -3884,9 +4011,9 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   /* ─────────────────────────────────────────────────────────
-     MOBILE TAB SWITCH — Steps 3.3–3.5
+     FADE SWITCH — mobile, and desktop with reduced motion
   ───────────────────────────────────────────────────────── */
-  function executeMobileTabSwitch(targetStep: number, lang: "de" | "en"): void {
+  function fadeToStep(targetStep: number, lang: "de" | "en"): void {
     if (targetStep === step) return;
 
     // Step 3.3 — update state + navigation pills
@@ -3902,6 +4029,10 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
       opacity: 0,
       duration: 0.15,
       onComplete: () => {
+        // The desktop grid and glows depend on the step, too.
+        LAYOUT_CLASSES.forEach(cls => container?.classList.remove(cls));
+        container?.classList.add(LAYOUT_CLASSES[targetStep]);
+        populateTopicCards(targetStep);
         orbitCards.forEach(card => {
           card.querySelectorAll<HTMLElement>(".topic-content").forEach(tc => {
             tc.classList.toggle("is-active", tc.dataset.step === String(targetStep));
@@ -3916,7 +4047,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
 
     // Step 3.5 — smooth scroll back to card 1
     if (container) {
-      container.scrollTo({ left: 0, behavior: "smooth" });
+      container.scrollTo({ left: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
     }
   }
 
@@ -3993,27 +4124,45 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
       }
     });
 
-    // Click category labels → jump directly to topic
-    // Step 3.2 — route to mobile or desktop handler based on viewport
+    // Tabs and arrows share one way to change the topic. It reports false while
+    // a flip is still running, so focus never moves ahead of the content.
+    const select = (i: number): boolean => {
+      if (isTransitioning) return false;
+      if (mobileQuery.matches || prefersReducedMotion()) fadeToStep(i, getCurrentLang());
+      else goToStep(i);
+      return true;
+    };
+
     catEls.forEach((el, i) => {
-      el.addEventListener("click", () => {
-        const lang = getCurrentLang();
-        if (mobileQuery.matches) {
-          executeMobileTabSwitch(i, lang);
-        } else {
-          if (i === step || isTransitioning) return;
-          goToStep(i);
-        }
+      el.addEventListener("click", () => select(i));
+      el.addEventListener("keydown", (e) => {
+        const target = {
+          ArrowLeft: mod(i - 1, STEPS),
+          ArrowRight: mod(i + 1, STEPS),
+          Home: 0,
+          End: STEPS - 1,
+        }[e.key];
+        if (target === undefined) return;
+        e.preventDefault();
+        if (select(target)) catEls[target].focus();
       });
     });
+
+    document.getElementById("sb-arrow-left")?.addEventListener("click", () => select(mod(step - 1, STEPS)));
+    document.getElementById("sb-arrow-right")?.addEventListener("click", () => select(mod(step + 1, STEPS)));
 
     // Click step indicator numbers → jump to that step
     const stepNums = document.querySelectorAll<HTMLElement>("#sb-step-indicator .step-num");
     stepNums.forEach(el => {
       el.addEventListener("click", () => {
         const idx = parseInt(el.getAttribute("data-step") ?? "-1", 10);
-        if (idx >= 0 && idx < STEPS && idx !== step && !isTransitioning) goToStep(idx);
+        if (idx >= 0 && idx < STEPS) select(idx);
       });
+    });
+
+    onMotionChange((reduced) => {
+      if (reduced) killIdleWiggleCue();
+      else if (!mobileQuery.matches) initiateSliderIdleCue();
     });
 
     window.removeEventListener("langchange", onLangChange);

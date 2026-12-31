@@ -8,16 +8,18 @@
  * never line up in a predictable row.
  */
 import CosmicIcons from './CosmicIcons.astro';
-import { factoids, type IconName } from './decor-icons';
+import { factoids, motionDuration, type IconName } from './decor-icons';
 
 interface Props {
   id: string;
   theme?: 'default' | 'legal';
   /** Hard cap on number of icons (1 or 2). Default: up to 2. */
   max?: 1 | 2;
+  /** Draws this icon first, instead of a random one. */
+  first?: IconName;
 }
 
-const { id, theme = 'default', max = 2 } = Astro.props;
+const { id, theme = 'default', max = 2, first } = Astro.props;
 
 const FULL_POOL: IconName[] = [
   'astronaut', 'iss', 'satellite', 'asteroid', 'planet', 'saturn',
@@ -73,34 +75,40 @@ interface BreakItem {
   accent: string;
   scale: number;
   rotate: number;
-  variant: 0 | 1 | 2;
   motion: string;
+  duration: number;
+  delay: number;
   quadrant: Quadrant;
   jitterX: number;
   jitterY: number;
 }
 
-const items: BreakItem[] = Array.from({ length: count }, (_, i) => ({
-  name: pick(),
-  accent: ACCENTS[Math.floor(rng() * ACCENTS.length)],
-  scale: 0.55 + rng() * 0.55,
-  rotate: 0,
-  variant: (Math.floor(rng() * 3)) as 0 | 1 | 2,
-  motion: MOTIONS[Math.floor(rng() * MOTIONS.length)],
-  quadrant: shuffledQ[i],
-  jitterX: Math.floor(rng() * 100),
-  jitterY: Math.floor(rng() * 100),
-}));
+const items: BreakItem[] = Array.from({ length: count }, (_, i) => {
+  const motion = MOTIONS[Math.floor(rng() * MOTIONS.length)];
+  const duration = motionDuration(motion, rng());
+  return {
+    name: i === 0 && first ? first : pick(),
+    accent: ACCENTS[Math.floor(rng() * ACCENTS.length)],
+    scale: 0.55 + rng() * 0.55,
+    rotate: Math.floor(rng() * 41) - 20,
+    motion,
+    duration,
+    delay: -rng() * duration,
+    quadrant: shuffledQ[i],
+    jitterX: Math.floor(rng() * 100),
+    jitterY: Math.floor(rng() * 100),
+  };
+});
 ---
 
 <div class="decor-break reveal" aria-hidden="true" role="presentation">
   {items.map((it) => (
     <span
       class={`decor decor--inline decor--q-${it.quadrant} ${it.motion}`}
-      style={`--decor-accent:${it.accent}; --decor-scale:${it.scale}; --decor-rot:${it.rotate}deg; --jx:${it.jitterX}%; --jy:${it.jitterY}%;`}
+      style={`--decor-accent:${it.accent}; --decor-scale:${it.scale}; --decor-rot:${it.rotate}deg; --jx:${it.jitterX}%; --jy:${it.jitterY}%; --decor-duration:${it.duration.toFixed(2)}s; --decor-delay:${it.delay.toFixed(2)}s;`}
       data-tip={factoids[it.name]}
     >
-      <CosmicIcons name={it.name} variant={it.variant} />
+      <span class="decor-art"><CosmicIcons name={it.name} /></span>
     </span>
   ))}
 </div>

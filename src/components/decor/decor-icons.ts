@@ -40,3 +40,9 @@ export const factoids: Record<IconName, string> = {
   telescope: 'JWST · L2',
   blackhole: 'Sgr A* · 4M M☉',
 };
+
+/** Length of one cycle in seconds. `random` (0 to 1) keeps neighbours out of step. */
+export function motionDuration(motion: string, random: number): number {
+  const base = motion === 'decor--rotate' ? 24 : motion === 'decor--twinkle' ? 4.5 : 7;
+  return base * (0.85 + random * 0.3);
+}

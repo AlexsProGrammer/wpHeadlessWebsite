@@ -1,6 +1,7 @@
 ---
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
+import { imageAttrs } from '../../lib/image';
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -9,7 +10,7 @@ const owner = getOwner(acf);
 const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
-const titleText = project.title?.rendered ? project.title.rendered.replace(/<[^>]*>/g, '') : '';
+const titleText = project.title.rendered;
 
 // Pre-render the ASCII tree as a plain string to avoid JSX-in-<pre> parsing issues.
 const treeText = techNodes.length
@@ -32,6 +33,7 @@ const featuresJson = features.length
       .join('\n') +
     '\n  ]\n}'
   : '';
+const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1200px) 100vw, 1200px', priority: true }) : null;
 ---
 
 <article class="td-detail">
@@ -44,7 +46,7 @@ const featuresJson = features.length
     <span class="td-stat td-stat--right">~/projects/{project.slug}</span>
   </header>
 
-  <a href="/#projects" class="td-back" data-i18n="project.back">$ cd ..</a>
+  <a href="/projects" class="td-back" data-i18n="project.back">$ cd ..</a>
 
   <!-- ── Headline (typewriter) ── -->
   <section class="td-block td-hero">
@@ -74,7 +76,7 @@ const featuresJson = features.length
       <p class="td-line"><span class="td-prompt">$</span> <span class="td-cmd">open ./screenshot.png</span></p>
       <figure class="td-figure">
         <span class="td-frame-label">screenshot.png</span>
-        <img src={image.url} alt={image.alt || titleText} />
+        <img {...picture} alt={image.alt || titleText} />
       </figure>
     </section>
   )}
@@ -123,7 +125,7 @@ const featuresJson = features.length
     margin: 0;
     padding: 3rem 6vw 5rem;
     color: #c8ffc8;
-    font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Courier New', monospace;
+    font-family: var(--font-mono);
     background: #000;
     min-height: 100vh;
     box-sizing: border-box;

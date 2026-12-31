@@ -18,10 +18,10 @@
     border-radius: 999px;
     border: 1px solid var(--glass-border);
     background: var(--glass-bg);
-    backdrop-filter: blur(var(--glass-blur));
-    -webkit-backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     color: var(--text-muted);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter Variable', sans-serif;
     font-size: 0.65rem;
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -43,6 +43,10 @@
     box-shadow: 0 0 14px rgba(138, 43, 226, 0.25),
                 0 0 4px rgba(0, 240, 255, 0.1);
     transform: scale(1.08);
+  }
+
+  @media (max-width: 768px) {
+    .lang-btn { min-width: 44px; min-height: 44px; }
   }
 
   .lang-btn:active {

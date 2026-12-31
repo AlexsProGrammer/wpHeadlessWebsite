@@ -7,6 +7,7 @@
  */
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
+import { imageAttrs } from '../../lib/image';
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -15,6 +16,7 @@ const owner = getOwner(acf);
 const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
+const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1200px) 100vw, 1200px', priority: true }) : null;
 ---
 
 <article class="hcrt-detail">
@@ -28,7 +30,7 @@ const techNodes = getTechNodes(acf, technologies);
 
   <!-- Top bar -->
   <header class="hcrt-topbar">
-    <a href="/#projects" class="hcrt-back" data-i18n="project.back">&lt;&lt; EXIT TO MAIN MENU</a>
+    <a href="/projects" class="hcrt-back" data-i18n="project.back">&lt;&lt; EXIT TO MAIN MENU</a>
     <div class="hcrt-status">
       <span class="hcrt-led"></span>
       <span>SAVE_STATE: CORRUPTED</span>
@@ -70,7 +72,7 @@ const techNodes = getTechNodes(acf, technologies);
             <span class="hcrt-chrome-dots"><span></span><span></span><span></span></span>
             <span class="hcrt-chrome-label">PREVIEW.MP4 — REC ●</span>
           </div>
-          <img src={image.url} alt={image.alt || project.title.rendered} />
+          <img {...picture} alt={image.alt || project.title.rendered} />
           <span class="hcrt-screen-flicker"></span>
         </div>
       </figure>
@@ -126,7 +128,7 @@ const techNodes = getTechNodes(acf, technologies);
     min-height: 100vh;
     padding: 4rem 6vw 6rem;
     color: #ff6a6a;
-    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-family: var(--font-mono);
     background:
       radial-gradient(ellipse at 50% 20%, rgba(180, 30, 30, 0.18), transparent 60%),
       radial-gradient(ellipse at 80% 90%, rgba(255, 0, 80, 0.08), transparent 60%),
@@ -270,7 +272,7 @@ const techNodes = getTechNodes(acf, technologies);
     font-size: 1rem;
     line-height: 1.6;
     max-width: 50ch;
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
   }
 
   /* Buttons */
@@ -441,7 +443,7 @@ const techNodes = getTechNodes(acf, technologies);
     color: rgba(255, 200, 200, 0.65);
     font-size: 0.85rem;
     line-height: 1.55;
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
   }
 
   /* Content */
@@ -452,7 +454,7 @@ const techNodes = getTechNodes(acf, technologies);
     padding: 1.5rem;
     border: 1px dashed rgba(255, 80, 80, 0.25);
     background: rgba(20, 0, 0, 0.35);
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
   }
   .hcrt-content :global(h2),
   .hcrt-content :global(h3),
@@ -466,7 +468,7 @@ const techNodes = getTechNodes(acf, technologies);
   .hcrt-content :global(a) { color: #ff8a8a; text-decoration: underline; text-underline-offset: 3px; }
   .hcrt-content :global(a:hover) { color: #fff; text-shadow: 0 0 8px rgba(255, 0, 60, 0.5); }
   .hcrt-content :global(code) {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
     background: rgba(255, 0, 60, 0.08);
     border: 1px solid rgba(255, 0, 60, 0.2);
     padding: 0.15rem 0.4rem;

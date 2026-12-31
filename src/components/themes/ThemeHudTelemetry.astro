@@ -1,6 +1,7 @@
 ---
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
+import { imageAttrs } from '../../lib/image';
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -14,6 +15,7 @@ const techNodes = getTechNodes(acf, technologies);
 const lat = (Math.random() * 90).toFixed(4);
 const lon = (Math.random() * 180).toFixed(4);
 const sysId = project.slug.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'SYS-0001';
+const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1200px) 100vw, 1200px', priority: true }) : null;
 ---
 
 <article class="hud-detail">
@@ -54,10 +56,10 @@ const sysId = project.slug.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) |
     <span>SYNC_OK</span>
   </aside>
 
-  <a href="/#projects" class="hud-back" data-i18n="project.back">[ &lt; ABORT MISSION ]</a>
+  <a href="/projects" class="hud-back" data-i18n="project.back">[ &lt; ABORT MISSION ]</a>
 
   <!-- ── Center stage ── -->
-  <main class="hud-center">
+  <div class="hud-center">
 
     <span class="hud-eyebrow">// CLASSIFIED PROJECT FILE :: {year || '----'}</span>
 
@@ -69,7 +71,7 @@ const sysId = project.slug.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) |
       <figure class="hud-figure">
         <span class="hud-frame-label">DIAGNOSTIC FEED</span>
         <span class="hud-figure-grid"></span>
-        <img src={image.url} alt={image.alt || project.title.rendered} />
+        <img {...picture} alt={image.alt || project.title.rendered} />
         <span class="hud-fig-corner hud-fig-corner--tl"></span>
         <span class="hud-fig-corner hud-fig-corner--tr"></span>
         <span class="hud-fig-corner hud-fig-corner--bl"></span>
@@ -131,7 +133,7 @@ const sysId = project.slug.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) |
       <div class="hud-content content" set:html={project.content.rendered} />
     </section>
 
-  </main>
+  </div>
 
   <!-- Bottom strip -->
   <footer class="hud-strip hud-strip--bot">
@@ -163,7 +165,7 @@ const sysId = project.slug.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) |
     margin: 0;
     padding: 4rem 6vw 5rem;
     color: #d4ffe9;
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-family: var(--font-mono);
     background:
       radial-gradient(ellipse at center, rgba(0, 30, 25, 0.4), #02080a 70%),
       #02080a;
@@ -447,7 +449,7 @@ const sysId = project.slug.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) |
 
   /* ── Content ── */
   .hud-content {
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
     line-height: 1.85;
     color: rgba(212, 255, 233, 0.7);
     font-size: 0.98rem;

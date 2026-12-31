@@ -1,6 +1,7 @@
 ---
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes, isHighlighted } from './types';
+import { imageAttrs } from '../../lib/image';
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -10,12 +11,13 @@ const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
 const highlighted = isHighlighted(acf);
-const titleText = project.title?.rendered ? project.title.rendered.replace(/<[^>]*>/g, '') : '';
+const titleText = project.title.rendered;
+const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1200px) 100vw, 1200px', priority: true }) : null;
 ---
 
 <article class={`nc-detail ${highlighted ? 'is-highlighted' : ''}`}>
 
-  <a href="/#projects" class="nc-back" data-i18n="project.back">&lt;&lt; ESCAPE</a>
+  <a href="/projects" class="nc-back" data-i18n="project.back">&lt;&lt; ESCAPE</a>
 
   <header class="nc-header">
     <div class="nc-meta">
@@ -38,9 +40,9 @@ const titleText = project.title?.rendered ? project.title.rendered.replace(/<[^>
 
   {image?.url && (
     <figure class="nc-figure">
-      <img src={image.url} alt={image.alt || titleText} class="nc-img-base" />
-      <img src={image.url} alt="" aria-hidden="true" class="nc-img-r" />
-      <img src={image.url} alt="" aria-hidden="true" class="nc-img-b" />
+      <img {...picture} alt={image.alt || titleText} class="nc-img-base" />
+      <img {...picture} fetchpriority="auto" alt="" aria-hidden="true" class="nc-img-r" />
+      <img {...picture} fetchpriority="auto" alt="" aria-hidden="true" class="nc-img-b" />
       <span class="nc-figure-tag">// VISUAL_FEED.RAW</span>
     </figure>
   )}
@@ -98,7 +100,7 @@ const titleText = project.title?.rendered ? project.title.rendered.replace(/<[^>
     margin: 0;
     padding: 4rem 6vw 6rem;
     color: #f0f0ff;
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-family: var(--font-mono);
     background:
       linear-gradient(180deg, #0a0014 0%, #110028 50%, #050010 100%);
     overflow: hidden;
@@ -178,7 +180,7 @@ const titleText = project.title?.rendered ? project.title.rendered.replace(/<[^>
     color: #fff;
     text-transform: uppercase;
     cursor: default;
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
   }
 
   .nc-title::before,
@@ -221,7 +223,7 @@ const titleText = project.title?.rendered ? project.title.rendered.replace(/<[^>
     font-size: 1rem;
     line-height: 1.6;
     max-width: 60ch;
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
   }
 
   /* ── Figure with chromatic aberration ── */
@@ -374,7 +376,7 @@ const titleText = project.title?.rendered ? project.title.rendered.replace(/<[^>
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.02em;
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
   }
 
   .nc-feature h3::before,
@@ -396,7 +398,7 @@ const titleText = project.title?.rendered ? project.title.rendered.replace(/<[^>
     color: rgba(240, 240, 255, 0.6);
     font-size: 0.85rem;
     line-height: 1.55;
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
   }
 
   /* ── Buttons ── */
@@ -448,7 +450,7 @@ const titleText = project.title?.rendered ? project.title.rendered.replace(/<[^>
     background: rgba(0, 0, 0, 0.4);
     line-height: 1.85;
     color: rgba(240, 240, 255, 0.7);
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
   }
 
   .nc-content :global(h2),
@@ -464,7 +466,7 @@ const titleText = project.title?.rendered ? project.title.rendered.replace(/<[^>
   .nc-content :global(a) { color: #00fff0; text-decoration: none; }
   .nc-content :global(a:hover) { color: #ff00c8; text-shadow: 0 0 8px rgba(255, 0, 200, 0.5); }
   .nc-content :global(code) {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
     background: rgba(255, 0, 200, 0.08);
     border: 1px solid rgba(255, 0, 200, 0.18);
     padding: 0.15rem 0.45rem;

@@ -1,22 +1,11 @@
-export interface ThemeProps {
-  project: any;
-  acf: any;
-  image: any;
-  technologies: string[];
-}
+import { plainText } from '../../lib/normalize';
+import type { Project, ProjectAcf, ProjectImage } from '../../lib/api';
 
-/** Strip HTML tags and decode common entities. */
-export function stripHtml(html: string): string {
-  if (!html) return '';
-  return html
-    .replace(/<[^>]*>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#039;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .trim();
+export interface ThemeProps {
+  project: Project;
+  acf: ProjectAcf;
+  image: ProjectImage | null;
+  technologies: string[];
 }
 
 /** Year string from acf.year or project.date. */
@@ -36,9 +25,8 @@ export function getOwner(acf: any): string {
 
 /** Short description: prefers acf.desc_short, falls back to project excerpt. */
 export function getDescShort(project: any, acf: any): string {
-  if (acf?.desc_short) return stripHtml(String(acf.desc_short));
-  if (project?.excerpt?.rendered) return stripHtml(project.excerpt.rendered);
-  return '';
+  if (acf?.desc_short) return plainText(String(acf.desc_short));
+  return project?.excerpt?.rendered ?? '';
 }
 
 /**
@@ -64,7 +52,7 @@ export function getFeatures(acf: any): Array<{ title: string; description: strin
       const title = entry.title || entry.name || entry.feature || entry.label || entry.heading || '';
       const description = entry.description || entry.desc || entry.text || entry.body || entry.content || '';
       if (!title && !description) return null;
-      return { title: stripHtml(String(title)), description: stripHtml(String(description)) };
+      return { title: plainText(String(title)), description: plainText(String(description)) };
     }
     return null;
   };

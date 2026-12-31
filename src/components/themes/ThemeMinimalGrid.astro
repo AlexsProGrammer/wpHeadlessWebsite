@@ -1,6 +1,7 @@
 ---
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
+import { imageAttrs } from '../../lib/image';
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -9,11 +10,12 @@ const owner = getOwner(acf);
 const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
+const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1200px) 100vw, 1200px', priority: true }) : null;
 ---
 
 <article class="mg-detail">
 
-  <a href="/#projects" class="mg-back" data-i18n="project.back">&larr; Back to index</a>
+  <a href="/projects" class="mg-back" data-i18n="project.back">&larr; Back to index</a>
 
   <div class="mg-grid">
 
@@ -33,7 +35,7 @@ const techNodes = getTechNodes(acf, technologies);
     <!-- Image -->
     {image?.url && (
       <div class="mg-cell mg-cell--image">
-        <img src={image.url} alt={image.alt || project.title.rendered} />
+        <img {...picture} alt={image.alt || project.title.rendered} />
       </div>
     )}
 
@@ -103,7 +105,7 @@ const techNodes = getTechNodes(acf, technologies);
     margin: 0 auto;
     padding: 3rem 2rem 5rem;
     color: rgba(255, 255, 255, 0.85);
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Helvetica Neue', sans-serif;
   }
 
   /* ── Back ── */
@@ -142,7 +144,7 @@ const techNodes = getTechNodes(acf, technologies);
     display: block;
     font-size: 0.65rem;
     font-weight: 700;
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-family: var(--font-mono);
     letter-spacing: 0.18em;
     color: rgba(255, 255, 255, 0.25);
     margin-bottom: 1rem;
@@ -162,7 +164,7 @@ const techNodes = getTechNodes(acf, technologies);
   .mg-meta-line {
     font-size: 0.85rem;
     color: rgba(255, 255, 255, 0.5);
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
     letter-spacing: 0.04em;
   }
 
@@ -282,7 +284,7 @@ const techNodes = getTechNodes(acf, technologies);
 
   .mg-feature-num {
     display: block;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 0.7rem;
     color: rgba(255, 255, 255, 0.3);
     letter-spacing: 0.1em;

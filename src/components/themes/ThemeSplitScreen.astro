@@ -1,6 +1,7 @@
 ---
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
+import { imageAttrs } from '../../lib/image';
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -9,6 +10,7 @@ const owner = getOwner(acf);
 const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
+const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 900px) 100vw, 600px', priority: true }) : null;
 ---
 
 <div class="ss-layout">
@@ -17,7 +19,7 @@ const techNodes = getTechNodes(acf, technologies);
   <aside class="ss-left">
     <div class="ss-left__inner">
 
-      <a href="/#projects" class="ss-back" data-i18n="project.back">&larr; Back</a>
+      <a href="/projects" class="ss-back" data-i18n="project.back">&larr; Back</a>
 
       <div class="ss-meta">
         <span class="ss-meta-label">Case Study</span>
@@ -58,11 +60,11 @@ const techNodes = getTechNodes(acf, technologies);
   </aside>
 
   <!-- ── Right scrolling column ── -->
-  <main class="ss-right">
+  <div class="ss-right">
 
     {image?.url && (
       <figure class="ss-figure ss-figure--lead">
-        <img src={image.url} alt={image.alt || project.title.rendered} />
+        <img {...picture} alt={image.alt || project.title.rendered} />
       </figure>
     )}
 
@@ -86,7 +88,7 @@ const techNodes = getTechNodes(acf, technologies);
       <div class="ss-content content" set:html={project.content.rendered} />
     </section>
 
-  </main>
+  </div>
 
 </div>
 
@@ -119,7 +121,7 @@ const techNodes = getTechNodes(acf, technologies);
     display: flex;
     align-items: flex-start;
     color: rgba(255, 255, 255, 0.85);
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
   }
 
   /* ── Left ── */
@@ -173,7 +175,7 @@ const techNodes = getTechNodes(acf, technologies);
   .ss-meta-row {
     color: rgba(255, 255, 255, 0.7);
     font-size: 0.95rem;
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
   }
   .ss-meta-row em { color: #fff; font-style: normal; font-weight: 600; }
 
@@ -330,7 +332,7 @@ const techNodes = getTechNodes(acf, technologies);
   .ss-feature--alt { padding-left: 2rem; }
 
   .ss-feature-num {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
     font-size: 0.85rem;
     color: rgba(255, 255, 255, 0.35);
     padding-top: 0.4rem;
@@ -345,6 +347,7 @@ const techNodes = getTechNodes(acf, technologies);
   }
 
   .ss-feature p {
+    grid-column: 2;
     margin: 0;
     color: rgba(255, 255, 255, 0.6);
     line-height: 1.7;
@@ -446,5 +449,7 @@ const techNodes = getTechNodes(acf, technologies);
       grid-template-columns: 1fr;
       gap: 0.5rem;
     }
+
+    .ss-feature p { grid-column: 1; }
   }
 </style>

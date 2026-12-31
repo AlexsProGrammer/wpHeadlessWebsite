@@ -6,44 +6,61 @@ import SlidingBento from '../components/SlidingBento.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import TerminalSection from '../components/TerminalFooter.astro';
 import DecorBreak from '../components/decor/DecorBreak.astro';
-import { getAllProjects, getProjectImage } from '../lib/api';
+import { getAllProjects, getProjectImage, type Project } from '../lib/api';
+import { contactEmail } from '../lib/contact';
+import { safeUrl } from '../lib/normalize';
 
-let projects: any[] = [];
+let projects: Project[] = [];
 try {
   projects = await getAllProjects();
-} catch {
-  // API may be unreachable during dev; show empty state
+} catch (error) {
+  // A build must fail. The dev server shows the empty state instead.
+  if (!import.meta.env.DEV) throw error;
+  console.warn(error);
 }
 
 const isHighlightBEnabled = (value: unknown): boolean => (
   value === true || value === 1 || value === '1' || value === 'true'
 );
 
-const highlightedProjects = projects.filter((project: any) => {
-  const acf = Array.isArray(project.acf) ? {} : (project.acf ?? {});
-  return isHighlightBEnabled(acf.highlighted_b);
-});
+const highlightedProjects = projects.filter((project) => (
+  isHighlightBEnabled(project.acf.highlighted_b)
+));
 
 const projectsWithImages = await Promise.all(
-  highlightedProjects.map(async (project: any) => {
-    const acf = Array.isArray(project.acf) ? {} : (project.acf ?? {});
+  highlightedProjects.map(async (project) => {
+    const { acf } = project;
     const image = await getProjectImage(project);
 
     return { project, acf, image };
   })
 );
 
-const contactEmail = import.meta.env.PUBLIC_CONTACT_EMAIL || '';
+const profiles = [
+  import.meta.env.PUBLIC_GITHUB_URL,
+  import.meta.env.PUBLIC_LINKEDIN_URL,
+  import.meta.env.PUBLIC_TWITTER_URL,
+].map(safeUrl).filter(Boolean);
+
+const business = {
+  '@type': 'ProfessionalService',
+  name: import.meta.env.PUBLIC_SITE_NAME || 'Pro-Grammer',
+  url: new URL('/', Astro.site).href,
+  image: new URL('/og-image.png', Astro.site).href,
+  email: contactEmail,
+  address: { '@type': 'PostalAddress', addressLocality: 'München', addressCountry: 'DE' },
+  ...(profiles.length > 0 && { sameAs: profiles }),
+};
 ---
 
-<MainLayout title="Home">
+<MainLayout jsonLd={business} description="Pro-Grammer aus München: Ich entwickle Websites, Web-Apps und APIs für Agenturen und Startups. Projekte ansehen und direkt Kontakt aufnehmen.">
   <SolarLoader />
   <SupernovaHero />
 
   <!-- Sliding Bento (4 topics × 4 orbit sub-cards) -->
   <SlidingBento highlightedProjects={projectsWithImages} totalProjectCount={projects.length} />
 
-  <DecorBreak id="hero-to-projects" max={1} />
+  <DecorBreak id="hero-to-projects" max={1} first="astronaut" />
 
   <!-- Featured Projects -->
   <!--
@@ -56,13 +73,13 @@ const contactEmail = import.meta.env.PUBLIC_CONTACT_EMAIL || '';
           <div class="reveal">
           <ProjectCard
             title={project.title.rendered}
-            excerpt={project.excerpt?.rendered ?? project.content?.rendered ?? ''}
+            excerpt={project.excerpt.rendered}
             link={`/projects/${project.slug}`}
             imageUrl={image?.url}
             imageAlt={image?.alt}
             techStack={acf.tech_stack}
-            githubUrl={acf.github_url || undefined}
-            downloadUrl={acf.download_url || undefined}
+            githubUrl={acf.github_url}
+            downloadUrl={acf.download_url}
           />
           </div>
         ))}
@@ -77,7 +94,7 @@ const contactEmail = import.meta.env.PUBLIC_CONTACT_EMAIL || '';
   -->
 
   <!-- Terminal Easter Egg -->
-  <TerminalSection projects={highlightedProjects.map((p: any) => ({ title: p.title.rendered, slug: p.slug }))} />
+  <TerminalSection projects={highlightedProjects.map((p) => ({ title: p.title.rendered, slug: p.slug }))} />
 </MainLayout>
 
 <style>
@@ -103,7 +120,7 @@ const contactEmail = import.meta.env.PUBLIC_CONTACT_EMAIL || '';
   }
 
   .hero-tag {
-    font-family: 'Menlo', 'Consolas', 'Courier New', monospace;
+    font-family: var(--font-mono);
     font-size: 1rem;
     color: var(--neon-blue);
     margin: 0 0 1.5rem;
@@ -112,8 +129,6 @@ const contactEmail = import.meta.env.PUBLIC_CONTACT_EMAIL || '';
     border: 1px solid rgba(0, 240, 255, 0.12);
     border-radius: 999px;
     padding: 0.45rem 1.2rem;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     text-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
   }
 
@@ -273,8 +288,6 @@ const contactEmail = import.meta.env.PUBLIC_CONTACT_EMAIL || '';
   .glass-card {
     position: relative;
     background: var(--glass-bg);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
     border: 1px solid var(--glass-border);
     border-radius: var(--glass-radius);
     padding: 2rem;
@@ -394,8 +407,6 @@ const contactEmail = import.meta.env.PUBLIC_CONTACT_EMAIL || '';
     border-radius: 999px;
     border: 1px solid var(--glass-border);
     background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
     transition:
       color 0.3s ease,
       border-color 0.3s ease,

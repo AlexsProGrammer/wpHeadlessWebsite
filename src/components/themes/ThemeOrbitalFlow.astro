@@ -1,6 +1,7 @@
 ---
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
+import { imageAttrs } from '../../lib/image';
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -28,11 +29,12 @@ const satellites = techNodes.map((label, i) => {
     idx: i,
   };
 });
+const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 768px) 60vw, 400px', priority: true }) : null;
 ---
 
 <article class="of-detail">
 
-  <a href="/#projects" class="of-back" data-i18n="project.back">&larr; Zurück</a>
+  <a href="/projects" class="of-back" data-i18n="project.back">&larr; Zurück</a>
 
   <header class="of-header">
     <span class="of-eyebrow">{owner}{year && <> &middot; {year}</>}</span>
@@ -51,7 +53,7 @@ const satellites = techNodes.map((label, i) => {
     <!-- Center disc (project image) -->
     <div class="of-core">
       {image?.url ? (
-        <img src={image.url} alt={image.alt || project.title.rendered} />
+        <img {...picture} alt={image.alt || project.title.rendered} />
       ) : (
         <span class="of-core-fallback">{project.title.rendered}</span>
       )}
@@ -158,7 +160,7 @@ const satellites = techNodes.map((label, i) => {
     min-height: 100vh;
     padding: 4rem 6vw 5rem;
     color: rgba(255, 255, 255, 0.85);
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
     text-align: center;
     background:
       radial-gradient(ellipse at 50% 0%, rgba(0, 240, 255, 0.08), transparent 55%),

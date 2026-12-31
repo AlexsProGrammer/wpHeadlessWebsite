@@ -5,7 +5,7 @@ import DecorBreak from '../components/decor/DecorBreak.astro';
 Astro.response.status = 404;
 ---
 
-<MainLayout title="404">
+<MainLayout title="404" description="Diese Seite gibt es nicht." noindex>
   <DecorBreak id="404-top" />
   <section class="not-found reveal">
     <div class="glass-card">
@@ -34,8 +34,6 @@ Astro.response.status = 404;
 
   .glass-card {
     background: var(--glass-bg);
-    backdrop-filter: blur(var(--glass-blur));
-    -webkit-backdrop-filter: blur(var(--glass-blur));
     border: 1px solid var(--glass-border);
     border-radius: var(--glass-radius);
     box-shadow: var(--glass-shadow);
@@ -135,8 +133,6 @@ Astro.response.status = 404;
     border: 1px solid var(--glass-border);
     color: var(--text-main);
     background: var(--glass-bg);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
   }
 
   .btn-secondary:hover {
@@ -159,9 +155,6 @@ Astro.response.status = 404;
 
     .btn {
       width: 100%;
-    }
-  }
-</style>
     }
   }
 </style>

@@ -3,6 +3,8 @@
 // Cards fly in from below as user scrolls and fall back out when scrolling up.
 // 1:1 port of demo tetris-bento.astro, adapted to live WP project data.
 
+import { imageAttrs } from '../lib/image';
+
 interface Image {
   url?: string;
   alt?: string;
@@ -20,16 +22,12 @@ interface Props {
 
 const { projectsWithImages } = Astro.props;
 
-// ── Helpers ───────────────────────────────────────────────────
-function stripHtml(html: string): string {
-  return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
 // ── Rotating accent colors ─────────────────────────────────────
 const COLORS = [
-  "#6366f1", "#06b6d4", "#10b981", "#f59e0b",
-  "#ec4899", "#8b5cf6", "#14b8a6", "#f97316",
-  "#3b82f6", "#a855f7",
+  "#b57bff", // base
+  "#00f0ff", // interaction
+  "#ffd9a0", // human
+  "#ff007f", // rare
 ];
 
 // ── Rotating SVG icon paths (stroke-based, 24×24 viewBox) ─────
@@ -92,13 +90,13 @@ function deriveSizeClass(cs: number, rs: number): string {
 }
 
 // ── Map WP projects → card data ───────────────────────────────
-const cards = projectsWithImages.map(({ project, acf, image }, i) => {
+const cards = await Promise.all(projectsWithImages.map(async ({ project, acf, image }, i) => {
   const techStack: string[] = acf.tech_stack
     ? acf.tech_stack.split(',').map((t: string) => t.trim()).filter(Boolean)
     : [];
   const year = project.date ? String(new Date(project.date).getFullYear()) : '';
-  const desc = stripHtml(project.excerpt?.rendered ?? project.content?.rendered ?? '');
-  const title = stripHtml(project.title?.rendered ?? 'Untitled');
+  const desc = project.excerpt.rendered;
+  const title = project.title.rendered;
   return {
     title,
     desc,
@@ -107,10 +105,12 @@ const cards = projectsWithImages.map(({ project, acf, image }, i) => {
     icon:     ICONS[i % ICONS.length],
     year,
     slug:     project.slug as string,
-    imageUrl: image?.url ?? null,
+    picture: image?.url
+      ? await imageAttrs(image.url, { sizes: '(max-width: 768px) 100vw, 600px' })
+      : null,
     imageAlt: image?.alt ?? title,
   };
-});
+}));
 
 // ── Build bands ───────────────────────────────────────────────
 type CardDatum = typeof cards[number];
@@ -163,14 +163,8 @@ while (cardIdx < cards.length) {
             >
               {/* Image header — real image if available, otherwise SVG icon */}
               <div class="block-img-placeholder" aria-hidden="true">
-                {b.imageUrl ? (
-                  <img
-                    src={b.imageUrl}
-                    alt={b.imageAlt}
-                    class="block-real-img"
-                    loading="lazy"
-                    decoding="async"
-                  />
+                {b.picture ? (
+                  <img {...b.picture} alt={b.imageAlt} class="block-real-img" />
                 ) : (
                   <svg
                     class="block-img-icon"
@@ -269,7 +263,7 @@ while (cardIdx < cards.length) {
   /* ── Base card ───────────────────────────────────────────── */
   .tetris-block {
     position: relative;
-    border-radius: 24px;
+    border-radius: var(--radius-lg);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -283,8 +277,6 @@ while (cardIdx < cards.length) {
     backface-visibility: hidden;
 
     background: rgba(255, 255, 255, 0.02);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-top: 1px solid rgba(255, 255, 255, 0.15);
 
@@ -663,6 +655,7 @@ while (cardIdx < cards.length) {
   /* ═══════════════════════════════════════════════════════════
    * INITIALIZE & GROUP BY ROW
    * ═══════════════════════════════════════════════════════════ */
+  /** Sets up the flying and falling cards. Returns how to take them down again. */
   function init() {
     const blockEls = gsap.utils.toArray<HTMLElement>(".tetris-block");
     if (blockEls.length === 0) return;
@@ -714,11 +707,22 @@ while (cardIdx < cards.length) {
       end: "bottom top",
       onLeaveBack() { controllers.forEach((c) => c.reset()); },
     });
+
+    // Called when the setting changes: stop all tweens and show the cards.
+    return () => {
+      controllers.forEach((c) => c.reset());
+      gsap.set(blockEls, { clearProps: "all" });
+    };
+  }
+
+  // With reduced motion nothing is set up, so the cards stay in place.
+  function setup() {
+    gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => init());
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init, { once: true });
+    document.addEventListener("DOMContentLoaded", setup, { once: true });
   } else {
-    init();
+    setup();
   }
 </script>

@@ -1,6 +1,10 @@
 ---
 import LangToggle from './LangToggle.astro';
+import { getAllProjects } from '../lib/api';
+import { buildDate, commitHash } from '../lib/build-info';
 const currentYear = new Date().getFullYear();
+// Hidden rather than guessed if unavailable. A build still fails on the pages that list projects.
+const projectCount = await getAllProjects().then((projects) => projects.length, () => null);
 ---
 
 <footer class="status-bar reveal">
@@ -8,10 +12,20 @@ const currentYear = new Date().getFullYear();
     <div class="status-inner">
       <div class="status-left">
         <span class="status-item"><span data-i18n="footer.engine">Engine:</span> <strong data-i18n="footer.engineVal">Astro SSG</strong></span>
+        {projectCount !== null && (
+          <>
+            <span class="status-sep">|</span>
+            <span class="status-item"><span data-i18n="footer.projects">Projekte:</span> <strong>{projectCount}</strong></span>
+          </>
+        )}
         <span class="status-sep">|</span>
-        <span class="status-item"><span data-i18n="footer.weight">Weight:</span> <strong data-i18n="footer.weightVal">0KB JS Shipped</strong></span>
-        <span class="status-sep">|</span>
-        <span class="status-item"><span data-i18n="footer.ping">Ping:</span> <strong data-i18n="footer.pingVal">14ms API Latency</strong></span>
+        <span class="status-item"><span data-i18n="footer.built">Stand:</span> <strong>{buildDate}</strong></span>
+        {commitHash && (
+          <>
+            <span class="status-sep">|</span>
+            <span class="status-item"><span data-i18n="footer.commit">Commit:</span> <strong>{commitHash}</strong></span>
+          </>
+        )}
       </div>
       <div class="status-right">
         <span class="status-nominal" data-i18n="footer.status">SYSTEM NOMINAL</span>
@@ -39,9 +53,9 @@ const currentYear = new Date().getFullYear();
     z-index: 2; /* above CosmicDecor (z-index: 1) */
     border-top: 1px solid var(--glass-border);
     background: linear-gradient(180deg, rgba(8, 8, 12, 0.55), rgba(8, 8, 12, 0.8));
-    backdrop-filter: blur(var(--glass-blur));
-    -webkit-backdrop-filter: blur(var(--glass-blur));
-    font-family: 'Menlo', 'Consolas', 'Courier New', monospace;
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    font-family: var(--font-mono);
     font-size: 0.74rem;
     letter-spacing: 0.04em;
   }
@@ -111,7 +125,7 @@ const currentYear = new Date().getFullYear();
     border-color: rgba(40, 200, 64, 0.2);
     background: rgba(40, 200, 64, 0.05);
     color: #28c840;
-    font-family: 'Menlo', 'Consolas', 'Courier New', monospace;
+    font-family: var(--font-mono);
     letter-spacing: 0.06em;
     text-shadow: 0 0 6px rgba(40, 200, 64, 0.4);
   }
@@ -123,6 +137,10 @@ const currentYear = new Date().getFullYear();
     color: #2fd94a;
     text-shadow: 0 0 8px rgba(40, 200, 64, 0.6);
     transform: scale(1.08);
+  }
+
+  @media (max-width: 768px) {
+    .footer-legal a { display: inline-flex; align-items: center; min-height: 44px; }
   }
 
   .footer-legal {
@@ -138,7 +156,7 @@ const currentYear = new Date().getFullYear();
   .footer-legal p {
     margin: 0;
     color: rgba(255, 255, 255, 0.48);
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter Variable', sans-serif;
     font-size: 0.78rem;
   }
 
@@ -151,7 +169,7 @@ const currentYear = new Date().getFullYear();
   .footer-legal a {
     color: rgba(255, 255, 255, 0.68);
     text-decoration: none;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter Variable', sans-serif;
     font-size: 0.78rem;
     transition: color 0.3s ease, text-shadow 0.3s ease;
     position: relative;

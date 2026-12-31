@@ -1,17 +1,33 @@
 ---
-import '@fontsource/inter';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import Footer from '../components/Footer.astro';
 import CosmicDecor from '../components/decor/CosmicDecor.astro';
 import '../components/decor/decor.css';
 
 interface Props {
-  title: string;
+  /** Set on project pages. The theme's styles and the layout read it from `<html>`. */
+  projectTheme?: string;
+  /** Page name, shown in front of the site name. Leave out on the home page. */
+  title?: string;
+  /** 140 to 160 characters, for search results and link previews. */
+  description: string;
+  /** Preview image, absolute or relative to the site. */
+  image?: string;
+  /** Keeps the page out of search results. */
+  noindex?: boolean;
+  /** Structured data for search engines, written as JSON-LD. */
+  jsonLd?: Record<string, unknown>;
   decorTheme?: 'default' | 'legal' | 'minimal';
 }
 
-const { title, decorTheme } = Astro.props;
+const { title, description, image = '/og-image.png', noindex = false, jsonLd, decorTheme, projectTheme } = Astro.props;
 const siteName = import.meta.env.PUBLIC_SITE_NAME || 'Pro-Grammer';
-const fullTitle = `${siteName} - ${title}`;
+const fullTitle = title ? `${title} – ${siteName}` : `${siteName} – Webentwicklung aus München`;
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const imageUrl = new URL(image, Astro.site).href;
 
 // Auto-select decor theme from pathname when not explicitly overridden.
 const pathname = Astro.url.pathname || '/';
@@ -21,21 +37,53 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
   decorTheme ?? (isLegalPath || isProjectPath ? 'minimal' : 'default');
 ---
 
-<html lang="de">
+<html lang="de" class={projectTheme && 'has-project-theme'} data-project-theme={projectTheme}>
   <head>
     <meta charset="utf-8" />
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="generator" content={Astro.generator} />
     <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0c0a1a" />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <link rel="canonical" href={canonical} />
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={imageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify({ '@context': 'https://schema.org', ...jsonLd }).replace(/</g, '\\u003c')}
+      />
+    )}
+    <!-- `js` gates the hidden .reveal state. It is withdrawn again if the
+         reveal observer never starts (bundle blocked or failed). -->
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      window.setTimeout(function () {
+        if (!window.__revealReady) document.documentElement.classList.remove('js');
+      }, 4000);
+    </script>
   </head>
   <body>
+    <a class="skip-link" href="#inhalt" data-i18n="skip">Zum Inhalt springen</a>
     <div class="scroll-edge scroll-edge-top" aria-hidden="true"></div>
     <div class="scroll-edge scroll-edge-bottom" aria-hidden="true"></div>
     <div class="overscroll-wrapper" id="overscroll-wrapper">
       <CosmicDecor theme={resolvedDecorTheme} />
-      <main class="page-content">
+      <main class="page-content" id="inhalt" tabindex="-1">
         <slot />
       </main>
       <Footer />
@@ -44,6 +92,11 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
 </html>
 
 <style is:global>
+  /* `width` and `height` attributes reserve the space; the styles still decide the size. */
+  :where(img[width][height]) {
+    height: auto;
+  }
+
   *,
   *::before,
   *::after {
@@ -59,6 +112,19 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
     --neon-purple: #8a2be2;
     --neon-pink: #ff007f;
 
+    --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+    /* ── Colour roles ── */
+    --color-base: var(--neon-purple); /* surfaces, ambient glow */
+    --color-interaction: var(--neon-blue); /* links, focus, active state */
+    --color-human: #ffd9a0; /* greetings, contact, core star */
+    --color-rare: var(--neon-pink); /* single highlights and events */
+
+    /* ── Shape and depth ── */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+
     /* ── Glass design tokens ── */
     --glass-bg: linear-gradient(
       135deg,
@@ -68,11 +134,11 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
     );
     --glass-border: rgba(255, 255, 255, 0.08);
     --glass-border-hover: rgba(255, 255, 255, 0.14);
-    --glass-blur: blur(40px) saturate(1.6);
+    --glass-blur: blur(18px) saturate(1.6);
     --glass-shadow: 0 4px 24px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     --glass-shadow-hover: 0 20px 60px rgba(0, 0, 0, 0.35), 0 0 40px rgba(0, 240, 255, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    --glass-radius: 20px;
-    --glass-radius-sm: 12px;
+    --glass-radius: var(--radius-lg);
+    --glass-radius-sm: var(--radius-md);
     --transition-spring: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
@@ -100,14 +166,8 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
     display: none !important;
   }
 
-  html,
   body {
-    height: 100%;
-    min-height: 100%;
-  }
-
-  body {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter Variable', sans-serif;
     background-color: var(--bg-dark);
     color: var(--text-main);
     margin: 0;
@@ -200,10 +260,66 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
     50%      { opacity: 0.6; }
   }
 
+  /* ── Reduced motion: no endless animations, no movement on state changes ── */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
+      scroll-behavior: auto !important;
+    }
+
+    html .reveal {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* ── Keyboard focus ── */
+  :focus-visible {
+    outline: 2px solid var(--color-interaction);
+    outline-offset: 3px;
+  }
+
+  /* The skip target is not a control, so it gets no ring. */
+  #inhalt:focus {
+    outline: none;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 10000;
+    padding: 0.75rem 1.25rem;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--bg-dark);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .skip-link:not(:focus) {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   /* ── Scroll-reveal utility ── */
-  .reveal {
+  /* :where() keeps the specificity of a plain .reveal selector. */
+  :where(html.js) .reveal {
     opacity: 0;
     transform: translateY(28px);
+  }
+
+  .reveal {
     transition:
       opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
       transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
@@ -230,39 +346,56 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
 </script>
 
 <script>
-  import Lenis from "@studio-freight/lenis";
+  import Lenis from "lenis";
   import { gsap } from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { prefersReducedMotion, onMotionChange } from "../lib/motion";
+  import { shouldRestoreScroll, saveScrollPosition, readScrollPosition } from "../lib/scroll";
 
   gsap.registerPlugin(ScrollTrigger);
 
-  const lenis = new Lenis();
+  // Smooth scrolling. With reduced motion there is no instance, so
+  // `window.__lenis` is undefined and the page scrolls natively.
+  let lenis: Lenis | undefined;
 
-  // Keep ScrollTrigger in sync with Lenis scroll position and record the
-  // current viewport offset so it can be restored on back/forward navigation.
-  lenis.on("scroll", () => {
-    ScrollTrigger.update();
-    sessionStorage.setItem(`scroll-pos-${window.location.pathname}`, String(lenis.scroll));
-  });
+  function setSmoothScroll(enabled: boolean): void {
+    lenis?.destroy();
+    lenis = undefined;
+    if (enabled) {
+      lenis = new Lenis();
+      // Keep ScrollTrigger in sync with Lenis scroll position.
+      lenis.on("scroll", () => ScrollTrigger.update());
+    }
+    // Expose globally so child components (hero, bento) can call .scrollTo()
+    (window as any).__lenis = lenis;
+  }
+
+  setSmoothScroll(!prefersReducedMotion());
+  onMotionChange((reduced) => setSmoothScroll(!reduced));
+
+  // Record the offset once, when leaving, for back/forward restoration.
+  window.addEventListener("pagehide", () => saveScrollPosition(window.scrollY));
 
   // Drive Lenis via GSAP ticker for precise frame timing
   gsap.ticker.add((time: number) => {
-    lenis.raf(time * 1000);
+    lenis?.raf(time * 1000);
   });
 
   gsap.ticker.lagSmoothing(0);
 
-  // Expose globally so child components (hero, bento) can call .scrollTo()
-  (window as any).__lenis = lenis;
+  // Restore the saved scroll position on back/forward only. Skip while the
+  // SolarLoader is active, because it owns the final scroll target then.
+  let loaderActive = false;
+  try {
+    loaderActive = !!sessionStorage.getItem("solarLoaderActive");
+  } catch { /* storage unavailable */ }
 
-  // Restore the saved scroll position for navigations that bypassed the
-  // SolarLoader (i.e. in-session link clicks and back/forward). Skip when
-  // the loader is still active — it owns the final scroll target in that case.
-  if (!sessionStorage.getItem("solarLoaderActive")) {
-    const historicalPos = sessionStorage.getItem(`scroll-pos-${window.location.pathname}`);
-    if (historicalPos) {
+  if (!loaderActive && shouldRestoreScroll()) {
+    const historicalPos = readScrollPosition();
+    if (historicalPos !== null) {
       requestAnimationFrame(() => {
-        lenis.scrollTo(parseFloat(historicalPos), { immediate: true });
+        if (lenis) lenis.scrollTo(historicalPos, { immediate: true });
+        else window.scrollTo(0, historicalPos);
       });
     }
   }
@@ -319,6 +452,7 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
   }
 
   observeReveals();
+  (window as any).__revealReady = true;
 
   // Re-observe after Astro page transitions (View Transitions)
   document.addEventListener('astro:page-load', observeReveals);

@@ -1,5 +1,7 @@
 ---
 import { translations } from '../i18n/translations';
+import { contactEmail as email } from '../lib/contact';
+import { stack } from '../lib/stack';
 
 interface Props {
   projects?: Array<{ title: string; slug: string }>;
@@ -7,7 +9,6 @@ interface Props {
 
 const { projects = [] } = Astro.props;
 
-const email = import.meta.env.PUBLIC_CONTACT_EMAIL || 'kontakt@pro-grammer.dev';
 const github = import.meta.env.PUBLIC_GITHUB_URL || '';
 const linkedin = import.meta.env.PUBLIC_LINKEDIN_URL || '';
 const twitter = import.meta.env.PUBLIC_TWITTER_URL || '';
@@ -18,7 +19,7 @@ function terminalKeys(lang: string): Record<string, string> {
   const all = translations[lang] ?? {};
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(all)) {
-    if (k.startsWith('terminal.')) out[k] = v;
+    if (k.startsWith('terminal.') || k.startsWith('greeting.')) out[k] = v;
   }
   return out;
 }
@@ -26,6 +27,7 @@ function terminalKeys(lang: string): Record<string, string> {
 const termData = {
   email, github, linkedin, twitter, discord,
   projects,
+  stack,
   i18n: { de: terminalKeys('de'), en: terminalKeys('en') },
 };
 ---
@@ -46,7 +48,7 @@ const termData = {
     <div class="terminal-viewport">
       <div class="terminal-body" id="terminal-body">
         <div id="terminal-content">
-          <div class="terminal-history" id="terminal-history"></div>
+          <div class="terminal-history" id="terminal-history" role="log"></div>
 
           <div class="terminal-input-line">
             <span class="prompt">user@portfolio:~$</span>
@@ -68,13 +70,20 @@ const termData = {
         <div class="term-scrollbar-thumb" id="term-scrollbar-thumb"></div>
       </div>
     </div>
+
+    <div class="terminal-chips">
+      {['help', 'projects', 'contact', 'skills'].map((cmd) => (
+        <button type="button" class="terminal-chip" data-cmd={cmd}>{cmd}</button>
+      ))}
+    </div>
   </div>
 
-  <!-- Pass env data + translations to client-side script -->
+  <!-- Pass env data + translations to client-side script.
+       "<" is escaped so that no title can close the script tag. -->
   <script
     id="terminal-data"
     type="application/json"
-    set:html={JSON.stringify(termData)}
+    set:html={JSON.stringify(termData).replace(/</g, '\\u003c')}
   />
 </section>
 
@@ -82,7 +91,7 @@ const termData = {
   .terminal-section {
     max-width: 1100px;
     margin: 0 auto;
-    margin-bottom: 16.5rem;
+    margin-bottom: 6rem;
     padding: 3.5rem 2rem;
   }
 
@@ -106,11 +115,11 @@ const termData = {
   .section-sub :global(code) {
     display: inline-block;
     padding: 0.18em 0.5em;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     border: 1px solid rgba(255, 255, 255, 0.18);
     background: rgba(255, 255, 255, 0.08);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    font-family: 'Menlo', 'Consolas', 'Courier New', monospace;
+    font-family: var(--font-mono);
     font-size: 0.84em;
     font-weight: 600;
     line-height: 1;
@@ -123,12 +132,10 @@ const termData = {
 
   .terminal-window {
     background: var(--glass-bg);
-    backdrop-filter: blur(var(--glass-blur));
-    -webkit-backdrop-filter: blur(var(--glass-blur));
     border: 1px solid var(--glass-border);
     border-radius: var(--glass-radius);
     overflow: hidden;
-    font-family: 'Menlo', 'Consolas', 'Courier New', monospace;
+    font-family: var(--font-mono);
     font-size: 0.85rem;
     line-height: 1.65;
     overscroll-behavior: none;
@@ -280,7 +287,7 @@ const termData = {
   }
 
   .terminal-history :global(.cmd-output em) {
-    color: var(--neon-purple);
+    color: #b57bff;
     font-style: normal;
   }
 
@@ -291,17 +298,70 @@ const termData = {
   }
 
   .terminal-history :global(.cmd-output a) {
-    color: var(--neon-pink);
+    color: var(--color-interaction);
     text-decoration: none;
     transition: color 0.2s ease, text-shadow 0.2s ease;
   }
 
   .terminal-history :global(.cmd-output a:hover) {
-    color: var(--neon-blue);
+    color: var(--color-interaction);
     text-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
   }
 
+  .terminal-history :global(.cmd-output a[href^="mailto:"]) {
+    color: var(--color-human);
+  }
+
+  /* An address breaks as a whole, never in the middle. */
+  .terminal-history :global(.cmd-output a[href^="mailto:"]) {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    .terminal-history :global(.cmd-output .label) {
+      display: block;
+    }
+  }
+
+  /* ── Command chips ── */
+
+  .terminal-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .terminal-chip {
+    min-height: 32px;
+    padding: 0.25rem 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--color-interaction);
+    font-family: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .terminal-chip:hover {
+    border-color: var(--color-interaction);
+    background: rgba(0, 240, 255, 0.08);
+  }
+
+  @media (max-width: 768px) {
+    .terminal-chip { min-height: 44px; }
+  }
+
   /* ── Input line ── */
+
+  .terminal-input-line:focus-within {
+    outline: 2px solid var(--neon-blue);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
 
   .terminal-input-line {
     display: flex;
@@ -310,8 +370,9 @@ const termData = {
     margin-top: 4px;
   }
 
-  .prompt {
-    color: var(--neon-purple);
+  .prompt,
+  .terminal-history :global(.prompt) {
+    color: #b57bff;
     flex-shrink: 0;
     font-weight: 600;
   }
@@ -337,7 +398,10 @@ const termData = {
 </style>
 
 <script>
-  import Lenis from "@studio-freight/lenis";
+  import Lenis from "lenis";
+  import { prefersReducedMotion, onMotionChange } from "../lib/motion";
+  import { director } from "./decor/event-director";
+  import { greetingKey } from "./decor/events/time";
 
   const dataEl = document.getElementById("terminal-data");
   const data = dataEl ? JSON.parse(dataEl.textContent || "{}") : {};
@@ -428,10 +492,20 @@ const termData = {
     return `<span class="label">${label}</span> <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(url)}</a>`;
   }
 
-  function runCommand(cmd: string): void {
+  // The commands whose output is on screen, so that it can be rebuilt.
+  let shownCommands: string[] = [];
+
+  /** `replay` prints again, for example in another language, without side effects. */
+  function runCommand(cmd: string, replay = false): void {
     const trimmed = cmd.trim().toLowerCase();
     if (!trimmed) return;
 
+    shownCommands.push(trimmed);
+    // Not a command: the greeting for returning visitors.
+    if (trimmed === ":welcome") {
+      appendOutput(`<em>${t('terminal.welcome')}</em>`);
+      return;
+    }
     appendCmd(trimmed);
 
     switch (trimmed) {
@@ -443,7 +517,8 @@ const termData = {
           `  <em>projects</em>  - ${t('terminal.help.projects')}\n` +
           `  <em>contact</em>   - ${t('terminal.help.contact')}\n` +
           `  <em>skills</em>    - ${t('terminal.help.skills')}\n` +
-          `  <em>clear</em>     - ${t('terminal.help.clear')}`
+          `  <em>clear</em>     - ${t('terminal.help.clear')}\n\n` +
+          t('terminal.help.hidden')
         );
         break;
 
@@ -496,16 +571,17 @@ const termData = {
       case "skills":
         appendOutput(
           `<strong>${t('terminal.skills.heading')}</strong>\n\n` +
-          `<em>${t('terminal.skills.languages')}</em>    TypeScript · C++ · Python\n` +
-          `<em>${t('terminal.skills.frontend')}</em>     React · Next.js · Astro\n` +
-          `<em>${t('terminal.skills.backend')}</em>      Node.js · Express · REST\n` +
-          `<em>${t('terminal.skills.data')}</em>         PostgreSQL · MySQL · Redis\n` +
-          `<em>${t('terminal.skills.devops')}</em>       Docker · CI/CD\n` +
-          `<em>${t('terminal.skills.cms')}</em>          WordPress · Headless`
+          `<em>${t('terminal.skills.languages')}</em>    ${data.stack.languages.join(' · ')}\n` +
+          `<em>${t('terminal.skills.frontend')}</em>     ${data.stack.frontend.join(' · ')}\n` +
+          `<em>${t('terminal.skills.backend')}</em>      ${data.stack.backend.join(' · ')}\n` +
+          `<em>${t('terminal.skills.data')}</em>         ${data.stack.data.join(' · ')}\n` +
+          `<em>${t('terminal.skills.devops')}</em>       ${data.stack.devops.join(' · ')}\n` +
+          `<em>${t('terminal.skills.cms')}</em>          ${data.stack.cms.join(' · ')}`
         );
         break;
 
       case "clear":
+        shownCommands = [];
         if (history) {
           history.innerHTML = "";
           terminalLenis?.resize();
@@ -514,6 +590,27 @@ const termData = {
           updateScrollUI(0, 0, 0);
         }
         return;
+
+      case "coffee":
+        appendOutput(`   ) )\n  ( (\n c[___]\n\n${t('terminal.coffee')}`);
+        break;
+
+      case "whoami":
+        appendOutput(`${t('terminal.whoami')} <em>${t(greetingKey())}</em>`);
+        break;
+
+      case "launch":
+        appendOutput(t('terminal.launch'));
+        if (!replay) director.request('launch');
+        break;
+
+      case "sudo hire alex":
+        appendOutput(
+          `${t('terminal.hire')}\n` +
+          `<a href="mailto:${escapeHtml(data.email)}?subject=${encodeURIComponent(t('terminal.hire.subject'))}">${escapeHtml(data.email)}</a>`
+        );
+        if (!replay) history?.querySelector<HTMLAnchorElement>('.cmd-output:last-child a')?.focus({ preventScroll: true });
+        break;
 
       default:
         appendOutput(
@@ -531,17 +628,27 @@ const termData = {
     terminalLenis = new Lenis({
       wrapper: body,
       content,
-      lerp: 0.1,
+      lerp: prefersReducedMotion() ? 1 : 0.1,
       smoothWheel: true,
-      smoothTouch: false,
     });
+    onMotionChange((reduced) => { terminalLenis!.options.lerp = reduced ? 1 : 0.1; });
 
-    // Drive terminal Lenis with its own RAF loop (independent of GSAP ticker).
+    // Drive terminal Lenis with its own RAF loop (independent of GSAP ticker),
+    // but only while the terminal can be seen.
+    let terminalFrame = 0;
     function terminalRaf(time: number): void {
       terminalLenis!.raf(time);
-      requestAnimationFrame(terminalRaf);
+      terminalFrame = requestAnimationFrame(terminalRaf);
     }
-    requestAnimationFrame(terminalRaf);
+    new IntersectionObserver((entries) => {
+      const visible = entries[entries.length - 1].isIntersecting;
+      if (visible && !terminalFrame) {
+        terminalFrame = requestAnimationFrame(terminalRaf);
+      } else if (!visible && terminalFrame) {
+        cancelAnimationFrame(terminalFrame);
+        terminalFrame = 0;
+      }
+    }).observe(body);
 
     // Update scrollbar + edges on every Lenis scroll tick.
     terminalLenis.on('scroll', (e: any) => {
@@ -574,9 +681,9 @@ const termData = {
 
       if (!isScrollable) {
         // No scrollable content: prevent browser trap, forward delta to main Lenis.
-        e.preventDefault();
         const mainLenis = (window as any).__lenis;
         if (mainLenis) {
+          e.preventDefault();
           mainLenis.start(); // un-pause (mouseenter stops it; we drive it manually here)
           mainLenis.scrollTo(mainLenis.scroll + e.deltaY, { immediate: false });
         }
@@ -717,6 +824,8 @@ const termData = {
           mainLenis.start();
           touchMainTarget += deltaY;
           mainLenis.scrollTo(touchMainTarget, { immediate: true });
+        } else {
+          window.scrollBy(0, deltaY);
         }
         return;
       }
@@ -728,7 +837,7 @@ const termData = {
 
       // Rubber-band: accumulate overshoot and apply dampened translate.
       const rawOvershoot = unclamped - touchTermTarget;
-      if (rawOvershoot !== 0) {
+      if (rawOvershoot !== 0 && !prefersReducedMotion()) {
         rubberOvershoot += rawOvershoot;
         body.style.transform = `translateY(${-rubberDamp(rubberOvershoot)}px)`;
       } else if (rubberOvershoot !== 0) {
@@ -749,6 +858,20 @@ const termData = {
       input.value = "";
       runCommand(cmd);
     });
+
+    document.querySelectorAll<HTMLButtonElement>(".terminal-chip").forEach((chip) => {
+      chip.addEventListener("click", () => runCommand(chip.dataset.cmd ?? ""));
+    });
+
+    // Print the visible output again in the new language.
+    window.addEventListener("langchange", () => {
+      const commands = shownCommands;
+      shownCommands = [];
+      history.innerHTML = "";
+      commands.forEach((command) => runCommand(command, true));
+    });
+
+    window.addEventListener("terminal:welcome", () => runCommand(":welcome"));
 
     // Auto-run "contact" on load
     runCommand("contact");

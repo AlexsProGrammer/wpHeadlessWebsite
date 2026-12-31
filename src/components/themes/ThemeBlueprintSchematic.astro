@@ -1,6 +1,7 @@
 ---
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes, isHighlighted } from './types';
+import { imageAttrs } from '../../lib/image';
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -10,11 +11,12 @@ const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
 const highlighted = isHighlighted(acf);
+const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1200px) 100vw, 1200px', priority: true }) : null;
 ---
 
 <article class={`bp-detail ${highlighted ? 'is-highlighted' : ''}`}>
 
-  <a href="/#projects" class="bp-back" data-i18n="project.back">&larr; ../index</a>
+  <a href="/projects" class="bp-back" data-i18n="project.back">&larr; ../index</a>
 
   <!-- ── Drawing Header ── -->
   <header class="bp-frame bp-header">
@@ -42,7 +44,7 @@ const highlighted = isHighlighted(acf);
   {image?.url && (
     <figure class="bp-frame bp-figure">
       <span class="bp-frame-label">FIG. 01 — RENDERING</span>
-      <img src={image.url} alt={image.alt || project.title.rendered} />
+      <img {...picture} alt={image.alt || project.title.rendered} />
     </figure>
   )}
 
@@ -116,7 +118,7 @@ const highlighted = isHighlighted(acf);
     margin: 0;
     padding: 4rem 6vw 6rem;
     color: rgba(180, 220, 255, 0.85);
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-family: var(--font-mono);
     background:
       linear-gradient(rgba(0, 30, 70, 0.85), rgba(0, 30, 70, 0.85)),
       repeating-linear-gradient(0deg, rgba(120, 180, 255, 0.07) 0 1px, transparent 1px 32px),
@@ -352,7 +354,7 @@ const highlighted = isHighlighted(acf);
 
   /* ── Content ── */
   .bp-content {
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
     line-height: 1.85;
     color: rgba(220, 240, 255, 0.7);
     font-size: 0.98rem;
@@ -363,7 +365,7 @@ const highlighted = isHighlighted(acf);
   .bp-content :global(a) { color: #6effff; text-decoration: none; }
   .bp-content :global(a:hover) { text-shadow: 0 0 8px rgba(110, 255, 255, 0.4); }
   .bp-content :global(code) {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
     background: rgba(120, 180, 255, 0.06);
     border: 1px solid rgba(120, 180, 255, 0.15);
     padding: 0.15rem 0.45rem;
