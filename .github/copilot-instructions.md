@@ -26,7 +26,7 @@
 - `/src/pages/` - Astro routes (filesystem-based routing)
 - `/src/components/` - Reusable Astro components
 - `/src/layouts/` - Page layout wrappers
-- `/src/utils/` - Helper functions and utilities
+- `/src/lib/` - Helper functions and utilities
 - `public/` - Static assets (served as-is)
 
 ## Verification Commands

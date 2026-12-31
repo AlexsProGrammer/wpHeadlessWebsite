@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.0.20] - 2026-12-31
+
+Plan 12. The pages look the same.
+
+### Changed
+- The bento is split into one component per topic and one for the project cards (`components/bento/`), with its script in `bento-controller.ts`, its styles in `bento.css` and `bento-cards.css`, and classes instead of inline styles
+- The random generator of the decorations and the smooth scroll instance are shared modules in `lib/`
+- The CSS of the home page shrank from 104 KB to 74 KB
+- The architecture blueprint describes the files that exist. The finished `IMPLEMENTATION.md` moved to `.github/docs/archive/`
+
+### Removed
+- `ProjectCard.astro`, the commented-out projects section and its styles on the home page
+- 84 unused CSS classes and unused code in the bento, 31 unused translation keys and the `astro:page-load` listeners
+
+### Fixed
+- An invalid saved bento topic no longer breaks the layout
+
 ## [0.0.19] - 2026-12-31
 
 Plan 11.
