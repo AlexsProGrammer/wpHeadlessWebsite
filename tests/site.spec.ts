@@ -96,6 +96,27 @@ test.describe('no page is wider than a 390 px screen', () => {
   }
 });
 
+test.describe('stars on a phone', () => {
+  test.use({ viewport: { width: 390, height: 700 }, hasTouch: true, isMobile: true, contextOptions: { reducedMotion: 'reduce' } });
+
+  /** The top 300 rows of the canvas, which a height change at the bottom must not touch. */
+  const sky = (page: Page) => page.locator('#constellation-canvas').evaluate((c: HTMLCanvasElement) => {
+    const data = c.getContext('2d')!.getImageData(0, 0, c.width, 300).data;
+    return data.reduce((hash, value) => (Math.imul(hash, 31) + value) | 0, 0);
+  });
+
+  test('stay in place when the address bar changes the height', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.waitForTimeout(500);
+    const before = await sky(page);
+
+    await page.setViewportSize({ width: 390, height: 756 });
+    await page.waitForTimeout(500);
+    await expect.poll(() => page.locator('#constellation-canvas').evaluate((c) => c.clientHeight)).toBe(756);
+    expect(await sky(page)).toBe(before);
+  });
+});
+
 // Known findings. Remove `test.fail` in the plan that fixes each one.
 test.describe('WordPress data', () => {
   test('a title containing </script> does not break the terminal', async ({ page }) => {

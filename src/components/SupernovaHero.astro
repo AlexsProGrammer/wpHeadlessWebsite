@@ -218,6 +218,8 @@ const de = translations.de;
   import { prefersReducedMotion, onMotionChange } from "../lib/motion";
 
   gsap.registerPlugin(ScrollTrigger);
+  // The address bar of a phone resizes the viewport while scrolling.
+  ScrollTrigger.config({ ignoreMobileResize: true });
 
   // ═══════════════════════════════════════════════════════════════
   //  1. CANVAS SETUP
@@ -240,6 +242,7 @@ const de = translations.de;
 
   const ro = new ResizeObserver(() => {
     resizeCanvas();
+    // A new canvas size clears it: paint at once, so that no empty frame shows.
     redraw();
   });
   ro.observe(canvas);
@@ -394,6 +397,8 @@ const de = translations.de;
   interface CNode {
     x: number; y: number;
     baseX: number; baseY: number;
+    /** Where the star belongs at the current layout size. */
+    place: () => [number, number];
     noiseOffX: number; noiseOffY: number;
     /** Last noise value, -0.5 to 0.5. Unset until the first frame. */
     wanderX?: number; wanderY?: number;
@@ -414,6 +419,8 @@ const de = translations.de;
   }
 
   interface Nebula {
+    /** Position as a fraction of the layout size. Unset for the one behind "CODE". */
+    at?: [number, number];
     x: number; y: number;
     rx: number; ry: number;
     rotation: number;
@@ -431,13 +438,9 @@ const de = translations.de;
   let HIDDEN_COUNT  = 80;
   let coreNodeIndex = -1;
 
-  function updateStarCounts() {
-    const w = window.innerWidth;
-    if (w >= 1024)     { SCATTER_COUNT = 280; HIDDEN_COUNT = 100; }
-    else if (w >= 768) { SCATTER_COUNT = 140; HIDDEN_COUNT = 60;  }
-    else               { SCATTER_COUNT = 80;  HIDDEN_COUNT = 35;  }
-  }
-  updateStarCounts();
+  if (window.innerWidth >= 1024)     { SCATTER_COUNT = 280; HIDDEN_COUNT = 100; }
+  else if (window.innerWidth >= 768) { SCATTER_COUNT = 140; HIDDEN_COUNT = 60;  }
+  else                               { SCATTER_COUNT = 80;  HIDDEN_COUNT = 35;  }
 
   // ═══════════════════════════════════════════════════════════════
   //  8. INIT NODES — Place C, core, D, E + background + scatter
@@ -454,10 +457,38 @@ const de = translations.de;
 
   const heroCopy = document.getElementById("hero-copy")!;
 
+  // Stars are placed for this size. It follows the canvas, except for small height
+  // changes on touch devices, so that nothing moves when the address bar does.
+  let layoutW = cW, layoutH = cH;
+  const ADDRESS_BAR = 120; // px
+  let codeY = 0;
+
   /** Vertical centre of "CODE": halfway between the top edge and the text block. */
   function codeCenterY(): number {
-    const letterHalfHeight = (0.12 * cW * 1.3) / 2;
-    return Math.max(letterHalfHeight + 12, Math.min(cH * 0.5, heroCopy.offsetTop * 0.5));
+    const letterHalfHeight = (0.12 * layoutW * 1.3) / 2;
+    return Math.max(letterHalfHeight + 12, Math.min(layoutH * 0.5, heroCopy.offsetTop * 0.5));
+  }
+
+  /** Converts every star and nebula to the current size. Nothing is generated anew. */
+  function layout() {
+    layoutW = cW;
+    layoutH = cH;
+    codeY = codeCenterY();
+    for (const n of nodes) {
+      [n.x, n.y] = [n.baseX, n.baseY] = n.place();
+    }
+    for (const neb of nebulae) {
+      if (neb.at) {
+        neb.x = neb.at[0] * layoutW;
+        neb.y = neb.at[1] * layoutH;
+      } else {
+        neb.x = layoutW * 0.5;
+        neb.y = codeY;
+        neb.rx = Math.max(layoutW * 0.5, 380);
+        neb.ry = Math.max(layoutH * 0.38, 240);
+      }
+    }
+    nebulaPainted = -Infinity;
   }
 
   function placeLetterOnCanvas(
@@ -467,19 +498,18 @@ const de = translations.de;
     constellationId: number,
     hue: number,
   ) {
-    const letterW = (xEnd - xStart) * cW;
-    const letterH = letterW * 1.3;
-    const centerX = (xStart + xEnd) * 0.5 * cW;
-    const centerY = codeCenterY();
+    const width = xEnd - xStart; // fraction of the layout width
+    const center = (xStart + xEnd) * 0.5;
     const startIdx = nodes.length;
 
     for (let si = 0; si < tmpl.stars.length; si++) {
       const [sx, sy, mag] = tmpl.stars[si];
-      const wx = centerX + (sx - 0.5) * letterW;
-      const wy = centerY + (sy - 0.5) * letterH;
+      const u = center + (sx - 0.5) * width;
+      const v = (sy - 0.5) * width * 1.3; // also in layout widths, to keep the shape
 
       nodes.push({
-        x: wx, y: wy, baseX: wx, baseY: wy,
+        x: 0, y: 0, baseX: 0, baseY: 0,
+        place: () => [u * layoutW, codeY + v * layoutW],
         noiseOffX: Math.random() * 1000,
         noiseOffY: Math.random() * 1000,
         radius: 1.0 + mag * 2.0,
@@ -514,7 +544,7 @@ const de = translations.de;
     // Exclusion zone around the CODE text (central band)
     const excludeLeft   = cW * 0.15;
     const excludeRight  = cW * 0.85;
-    const excludeTop    = codeCenterY() - cH * 0.22;
+    const excludeTop    = codeY - cH * 0.22;
     const excludeBottom = cH * 0.9; // covers the text block too
 
     const placed: { cx: number; cy: number; r: number }[] = [];
@@ -557,11 +587,18 @@ const de = translations.de;
       for (let si = 0; si < tmpl.stars.length; si++) {
         const [sx, sy, mag] = tmpl.stars[si];
         const lx = (sx - 0.5) * scale, ly = (sy - 0.5) * scale;
-        const wx = ox + lx * cosR - ly * sinR;
-        const wy = oy + lx * sinR + ly * cosR;
+        // The pattern keeps its shape: its offsets follow the shorter side only.
+        const short = Math.min(cW, cH);
+        const u = ox / cW, v = oy / cH;
+        const du = (lx * cosR - ly * sinR) / short;
+        const dv = (lx * sinR + ly * cosR) / short;
 
         nodes.push({
-          x: wx, y: wy, baseX: wx, baseY: wy,
+          x: 0, y: 0, baseX: 0, baseY: 0,
+          place: () => {
+            const side = Math.min(layoutW, layoutH);
+            return [u * layoutW + du * side, v * layoutH + dv * side];
+          },
           noiseOffX: Math.random() * 1000, noiseOffY: Math.random() * 1000,
           radius: 1.0 + mag * 2.0,
           pulsePhase: Math.random() * Math.PI * 2,
@@ -587,8 +624,6 @@ const de = translations.de;
     }
   }
 
-  let coreScreenX = 0, coreScreenY = 0;
-
   function initNodes() {
     nodes.length = 0;
     constellationEdges.length = 0;
@@ -597,12 +632,10 @@ const de = translations.de;
     placeLetterOnCanvas(LETTER_C, 0.175, 0.295, 0, 230);
 
     // Supernova Core Star (the "O")
-    coreScreenX = cW * 0.405;
-    coreScreenY = codeCenterY();
     coreNodeIndex = nodes.length;
     nodes.push({
-      x: coreScreenX, y: coreScreenY,
-      baseX: coreScreenX, baseY: coreScreenY,
+      x: 0, y: 0, baseX: 0, baseY: 0,
+      place: () => [0.405 * layoutW, codeY],
       noiseOffX: Math.random() * 1000,
       noiseOffY: Math.random() * 1000,
       radius: 5,
@@ -625,9 +658,10 @@ const de = translations.de;
     // Scatter stars
     for (let i = 0; i < SCATTER_COUNT; i++) {
       const mag = Math.random();
-      const bx = Math.random() * cW, by = Math.random() * cH;
+      const u = Math.random(), v = Math.random();
       nodes.push({
-        x: bx, y: by, baseX: bx, baseY: by,
+        x: 0, y: 0, baseX: 0, baseY: 0,
+        place: () => [u * layoutW, v * layoutH],
         noiseOffX: Math.random() * 1000, noiseOffY: Math.random() * 1000,
         radius: 0.4 + mag * 1.2,
         pulsePhase: Math.random() * Math.PI * 2,
@@ -643,9 +677,10 @@ const de = translations.de;
 
     // Hidden stars (mouse-reveal only)
     for (let i = 0; i < HIDDEN_COUNT; i++) {
-      const bx = Math.random() * cW, by = Math.random() * cH;
+      const u = Math.random(), v = Math.random();
       nodes.push({
-        x: bx, y: by, baseX: bx, baseY: by,
+        x: 0, y: 0, baseX: 0, baseY: 0,
+        place: () => [u * layoutW, v * layoutH],
         noiseOffX: Math.random() * 1000, noiseOffY: Math.random() * 1000,
         radius: 0.6 + Math.random() * 0.8,
         pulsePhase: Math.random() * Math.PI * 2,
@@ -674,13 +709,10 @@ const de = translations.de;
 
   function initNebulae() {
     nebulae.length = 0;
-    nebulaPainted = -Infinity;
 
     // Central hero nebula (behind CODE text)
     nebulae.push({
-      x: cW * 0.50, y: codeCenterY(),
-      rx: Math.max(cW * 0.50, 380),
-      ry: Math.max(cH * 0.38, 240),
+      x: 0, y: 0, rx: 0, ry: 0, // set by layout()
       rotation: 0.18,
       hue: 248, hue2: 278,
       alpha: 0.30,
@@ -691,7 +723,8 @@ const de = translations.de;
     for (let i = 0; i < 7; i++) {
       const hue = 200 + Math.random() * 140;
       nebulae.push({
-        x: Math.random() * cW, y: Math.random() * cH,
+        at: [Math.random(), Math.random()],
+        x: 0, y: 0,
         rx: 200 + Math.random() * 350,
         ry: 120 + Math.random() * 250,
         rotation: Math.random() * Math.PI,
@@ -704,8 +737,9 @@ const de = translations.de;
   }
 
   function paintNebulae(time: number) {
-    nebulaCanvas.width = Math.max(1, Math.round(cW * NEBULA_SCALE));
-    nebulaCanvas.height = Math.max(1, Math.round(cH * NEBULA_SCALE));
+    // Taller than the layout, so that it still covers the canvas when the address bar goes.
+    nebulaCanvas.width = Math.max(1, Math.round(layoutW * NEBULA_SCALE));
+    nebulaCanvas.height = Math.max(1, Math.round((layoutH + ADDRESS_BAR) * NEBULA_SCALE));
     nebulaCtx.setTransform(NEBULA_SCALE, 0, 0, NEBULA_SCALE, 0, 0);
     for (const neb of nebulae) {
       const breathe = 0.88 + 0.12 * Math.sin(time * neb.speed + neb.phase);
@@ -744,7 +778,8 @@ function drawNebulae(time: number) {
       paintNebulae(time);
       nebulaPainted = time;
     }
-    ctx.drawImage(nebulaCanvas, 0, 0, cW, cH);
+    // Never stretched to the canvas: the nebulae must not move with the height.
+    ctx.drawImage(nebulaCanvas, 0, 0, nebulaCanvas.width / NEBULA_SCALE, nebulaCanvas.height / NEBULA_SCALE);
   }
 
   // ═══════════════════════════════════════════════════════════════
@@ -805,8 +840,11 @@ function drawNebulae(time: number) {
   //  10. MAIN RENDER LOOP
   // ═══════════════════════════════════════════════════════════════
 
+  // Generated once. Later size changes only move what is there.
+  codeY = codeCenterY(); // the background patterns keep clear of it
   initNodes();
   initNebulae();
+  layout();
 
   let heroScrollProgress = 0;
 
@@ -832,7 +870,7 @@ function drawNebulae(time: number) {
     drawNebulae(time);
 
     const t = time * DRIFT_SPEED;
-    const parallaxY = progress * cH * 0.15;
+    const parallaxY = progress * layoutH * 0.15;
 
     // Smooth mouse
     if (mouse.active && !still) {
@@ -930,8 +968,8 @@ function drawNebulae(time: number) {
       }
 
       // Vertical wrap
-      if (n.y < -20)     { n.y += cH + 40; n.baseY += cH + 40; }
-      if (n.y > cH + 20) { n.y -= cH + 40; n.baseY -= cH + 40; }
+      if (n.y < -20)          { n.y += layoutH + 40; n.baseY += layoutH + 40; }
+      if (n.y > layoutH + 20) { n.y -= layoutH + 40; n.baseY -= layoutH + 40; }
     }
 
     // Draw edges
@@ -988,7 +1026,7 @@ function drawNebulae(time: number) {
       const alpha          = bright * (0.6 + pulse * 0.4) * visibility * nodeFade;
 
       // Slow hue drift for CODE letter edge stars
-      if (n.constellationId >= 0 && n.constellationId < 10) {
+      if (!still && n.constellationId >= 0 && n.constellationId < 10) {
         n.hue += Math.sin(time * 0.00012 + n.pulsePhase) * 0.08;
       }
 
@@ -1099,13 +1137,17 @@ function drawNebulae(time: number) {
   let frameId = 0;
   let heroOnScreen = true;
 
+  let lastTime = 0;
+
   function loop(time: number) {
     frameId = requestAnimationFrame(loop);
+    lastTime = time;
     drawFrame(time);
   }
 
+  /** Paints outside the loop, after the canvas or the layout changed. */
   function redraw() {
-    if (prefersReducedMotion()) drawFrame(0);
+    drawFrame(prefersReducedMotion() ? 0 : lastTime);
   }
 
   /** Starts or cancels the loop, depending on what can be seen right now. */
@@ -1123,8 +1165,13 @@ function drawNebulae(time: number) {
     canvas.style.opacity = "";
     syncLoop();
     if (prefersReducedMotion()) {
-      initNodes();
-      initNebulae();
+      // Back to the resting picture, without leftovers from the mouse.
+      for (const n of nodes) {
+        n.displaceX = n.displaceY = 0;
+        n.wanderX = undefined;
+        if (n.hidden) n.revealAlpha = 0;
+      }
+      layout();
       redraw();
     }
   }
@@ -1174,21 +1221,30 @@ function drawNebulae(time: number) {
   // ═══════════════════════════════════════════════════════════════
 
   // A language change or the web font can change the height of the text block.
-  let copyTop = heroCopy.offsetTop;
+  let copyHeight = heroCopy.offsetHeight;
   new ResizeObserver(() => {
-    if (heroCopy.offsetTop === copyTop) return;
-    copyTop = heroCopy.offsetTop;
-    initNodes();
-    initNebulae();
+    if (heroCopy.offsetHeight === copyHeight) return;
+    copyHeight = heroCopy.offsetHeight;
+    layout();
     redraw();
   }).observe(heroCopy);
 
+  const touch = window.matchMedia("(pointer: coarse)");
+  const RESIZE_PAUSE = 150; // ms
+  let resizeTimer = 0;
+
   window.addEventListener("resize", () => {
-    resizeCanvas();
-    updateStarCounts();
-    initNodes();
-    initNebulae();
-    redraw();
-    ScrollTrigger.refresh();
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      resizeCanvas();
+      const addressBarOnly = touch.matches
+        && cW === layoutW
+        && Math.abs(cH - layoutH) < ADDRESS_BAR;
+      if (!addressBarOnly) {
+        layout();
+        ScrollTrigger.refresh();
+      }
+      redraw();
+    }, RESIZE_PAUSE);
   });
 </script>
