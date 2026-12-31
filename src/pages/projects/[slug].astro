@@ -1,8 +1,8 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import { getAllProjects, getProjectImage, type Project } from '../../lib/api';
-import { RANDOM_THEMES, pinnedTheme } from '../../lib/themes';
-import { getDescShort } from '../../components/themes/types';
+import { themeFor, type ThemeKey } from '../../lib/themes';
+import { getDescShort, type ThemeProps } from '../../components/themes/types';
 
 import ThemeAppleSpatial from '../../components/themes/ThemeAppleSpatial.astro';
 import ThemeTerminalDark from '../../components/themes/ThemeTerminalDark.astro';
@@ -24,7 +24,6 @@ export async function getStaticPaths() {
   return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
 }
 
-const { slug } = Astro.params;
 const { project } = Astro.props as { project: Project };
 
 const image = await getProjectImage(project);
@@ -47,83 +46,32 @@ const creativeWork = {
   author: { '@type': 'Organization', name: import.meta.env.PUBLIC_SITE_NAME || 'Pro-Grammer' },
 };
 
+const THEMES: Record<ThemeKey, (props: ThemeProps) => any> = {
+  theme_apple_spatial: ThemeAppleSpatial,
+  theme_terminal_dark: ThemeTerminalDark,
+  theme_minimal_grid: ThemeMinimalGrid,
+  theme_split_screen: ThemeSplitScreen,
+  theme_orbital_flow: ThemeOrbitalFlow,
+  theme_blueprint_schematic: ThemeBlueprintSchematic,
+  theme_hud_telemetry: ThemeHudTelemetry,
+  theme_glass_cascade: ThemeGlassCascade,
+  theme_data_pipeline: ThemeDataPipeline,
+  theme_neon_cyber: ThemeNeonCyber,
+  theme_editorial_zine: ThemeEditorialZine,
+  theme_void: ThemeVoid,
+  theme_horror_crt: ThemeHorrorCrt,
+  custom_memorysnatcher: CustomThemeMemorySnatcher,
+};
+
 // ACF can pin any specific theme (including custom_*).
-const forceTheme = pinnedTheme(acf.theme_layout, project.slug);
+const themeKey = themeFor(acf.theme_layout, project.slug);
+const Theme = THEMES[themeKey];
 ---
 
-<MainLayout title={project.title.rendered} description={description} image={image?.url} jsonLd={creativeWork}>
-
-  <!-- Inline FOUC-prevention: pick theme BEFORE first paint -->
-  <script is:inline define:vars={{ slug, forceTheme, RANDOM_THEMES }}>
-    (function () {
-      try {
-        document.documentElement.classList.add('has-project-theme');
-        document.documentElement.setAttribute('data-project-slug', slug);
-
-        if (forceTheme) {
-          document.documentElement.setAttribute('data-project-theme', forceTheme);
-          return;
-        }
-
-        var key = 'theme_seed_' + slug;
-        var picked = null;
-        try { picked = sessionStorage.getItem(key); } catch (e) { /* private mode */ }
-
-        if (!picked || RANDOM_THEMES.indexOf(picked) === -1) {
-          picked = RANDOM_THEMES[Math.floor(Math.random() * RANDOM_THEMES.length)];
-          try { sessionStorage.setItem(key, picked); } catch (e) {}
-        }
-
-        document.documentElement.setAttribute('data-project-theme', picked);
-      } catch (err) {
-        // Fail-safe: never leave the page blank.
-        document.documentElement.setAttribute('data-project-theme', 'theme_apple_spatial');
-      }
-    })();
-  </script>
-
+<MainLayout title={project.title.rendered} description={description} image={image?.url} jsonLd={creativeWork} projectTheme={themeKey}>
   <div class="project-theme-dispatcher">
-    <div class="theme-wrapper" data-theme-id="theme_apple_spatial">
-      <ThemeAppleSpatial project={project} acf={acf} image={image} technologies={technologies} />
-    </div>
-    <div class="theme-wrapper" data-theme-id="theme_terminal_dark">
-      <ThemeTerminalDark project={project} acf={acf} image={image} technologies={technologies} />
-    </div>
-    <div class="theme-wrapper" data-theme-id="theme_minimal_grid">
-      <ThemeMinimalGrid project={project} acf={acf} image={image} technologies={technologies} />
-    </div>
-    <div class="theme-wrapper" data-theme-id="theme_split_screen">
-      <ThemeSplitScreen project={project} acf={acf} image={image} technologies={technologies} />
-    </div>
-    <div class="theme-wrapper" data-theme-id="theme_orbital_flow">
-      <ThemeOrbitalFlow project={project} acf={acf} image={image} technologies={technologies} />
-    </div>
-    <div class="theme-wrapper" data-theme-id="theme_blueprint_schematic">
-      <ThemeBlueprintSchematic project={project} acf={acf} image={image} technologies={technologies} />
-    </div>
-    <div class="theme-wrapper" data-theme-id="theme_hud_telemetry">
-      <ThemeHudTelemetry project={project} acf={acf} image={image} technologies={technologies} />
-    </div>
-    <div class="theme-wrapper" data-theme-id="theme_glass_cascade">
-      <ThemeGlassCascade project={project} acf={acf} image={image} technologies={technologies} />
-    </div>
-    <div class="theme-wrapper" data-theme-id="theme_data_pipeline">
-      <ThemeDataPipeline project={project} acf={acf} image={image} technologies={technologies} />
-    </div>
-    <div class="theme-wrapper" data-theme-id="theme_neon_cyber">
-      <ThemeNeonCyber project={project} acf={acf} image={image} technologies={technologies} />
-    </div>
-    <div class="theme-wrapper" data-theme-id="theme_editorial_zine">
-      <ThemeEditorialZine project={project} acf={acf} image={image} technologies={technologies} />
-    </div>
-    <div class="theme-wrapper" data-theme-id="theme_void">
-      <ThemeVoid project={project} acf={acf} image={image} technologies={technologies} />
-    </div>
-    <div class="theme-wrapper" data-theme-id="theme_horror_crt">
-      <ThemeHorrorCrt project={project} acf={acf} image={image} technologies={technologies} />
-    </div>
-    <div class="theme-wrapper" data-theme-id="custom_memorysnatcher">
-      <CustomThemeMemorySnatcher project={project} acf={acf} image={image} technologies={technologies} />
+    <div class="theme-wrapper" data-theme-id={themeKey}>
+      <Theme project={project} acf={acf} image={image} technologies={technologies} />
     </div>
   </div>
 </MainLayout>
@@ -153,25 +101,7 @@ const forceTheme = pinnedTheme(acf.theme_layout, project.slug);
 
 <!-- ── Global rules: full-bleed project pages, hide site decor ── -->
 <style is:global>
-  /* Hide every theme by default; reveal only the active one. */
-  html.has-project-theme .theme-wrapper { display: none; }
-
-  html[data-project-theme="theme_apple_spatial"]       .theme-wrapper[data-theme-id="theme_apple_spatial"],
-  html[data-project-theme="theme_terminal_dark"]       .theme-wrapper[data-theme-id="theme_terminal_dark"],
-  html[data-project-theme="theme_minimal_grid"]        .theme-wrapper[data-theme-id="theme_minimal_grid"],
-  html[data-project-theme="theme_split_screen"]        .theme-wrapper[data-theme-id="theme_split_screen"],
-  html[data-project-theme="theme_orbital_flow"]        .theme-wrapper[data-theme-id="theme_orbital_flow"],
-  html[data-project-theme="theme_blueprint_schematic"] .theme-wrapper[data-theme-id="theme_blueprint_schematic"],
-  html[data-project-theme="theme_hud_telemetry"]       .theme-wrapper[data-theme-id="theme_hud_telemetry"],
-  html[data-project-theme="theme_glass_cascade"]       .theme-wrapper[data-theme-id="theme_glass_cascade"],
-  html[data-project-theme="theme_data_pipeline"]       .theme-wrapper[data-theme-id="theme_data_pipeline"],
-  html[data-project-theme="theme_neon_cyber"]          .theme-wrapper[data-theme-id="theme_neon_cyber"],
-  html[data-project-theme="theme_editorial_zine"]      .theme-wrapper[data-theme-id="theme_editorial_zine"],
-  html[data-project-theme="theme_void"]                .theme-wrapper[data-theme-id="theme_void"],
-  html[data-project-theme="theme_horror_crt"]          .theme-wrapper[data-theme-id="theme_horror_crt"],
-  html[data-project-theme="custom_memorysnatcher"]     .theme-wrapper[data-theme-id="custom_memorysnatcher"] {
-    display: block;
-    opacity: 1;
+  .project-theme-dispatcher > .theme-wrapper {
     animation: dispatcherFadeIn 0.45s ease-out both;
   }
 

@@ -84,8 +84,10 @@ Content-Security-Policy: frame-ancestors 'none'
 Each project detail page (`/projects/<slug>`) is rendered with one of several radically different layout themes. The active theme is determined as follows:
 
 1. If the WordPress ACF field `theme_layout` on the project is set to a specific theme key, that theme is used.
-2. If `theme_layout` is unset, empty, or `random`, a theme is picked at random from the **random pool** below and persisted in `sessionStorage` per slug for the duration of the session.
-3. Themes prefixed with `custom_` are **never** picked by the random rotation. They can only be assigned explicitly via the ACF field.
+2. If `theme_layout` is unset, empty, `random` or unknown, a theme from the **random pool** below is derived from the slug. A project keeps its theme across visits and builds, until the slug or the pool changes.
+
+The theme is chosen at build time and only that theme is part of the page.
+3. Themes prefixed with `custom_` are **never** picked from the pool. They can only be assigned explicitly via the ACF field.
 
 ### Available `theme_layout` keys
 
@@ -117,7 +119,6 @@ Each project detail page (`/projects/<slug>`) is rendered with one of several ra
 
 1. Create `src/components/themes/Theme<Name>.astro` (or `CustomTheme<Name>.astro` for opt-in only).
 2. Import & register it in `src/pages/projects/[slug].astro`:
-   - Add a `<div class="theme-wrapper" data-theme-id="theme_<key>">` block.
-   - Add its selector to the CSS rule that reveals the active theme.
+   - Add an entry `theme_<key>: Theme<Name>` to the `THEMES` map.
 3. Add the key to `src/lib/themes.ts`: `RANDOM_THEMES` for the random pool, `CUSTOM_THEMES` for opt-in only.
 4. Add a row to the appropriate table above.

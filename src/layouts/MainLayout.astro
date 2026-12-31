@@ -7,6 +7,8 @@ import CosmicDecor from '../components/decor/CosmicDecor.astro';
 import '../components/decor/decor.css';
 
 interface Props {
+  /** Set on project pages. The theme's styles and the layout read it from `<html>`. */
+  projectTheme?: string;
   /** Page name, shown in front of the site name. Leave out on the home page. */
   title?: string;
   /** 140 to 160 characters, for search results and link previews. */
@@ -20,7 +22,7 @@ interface Props {
   decorTheme?: 'default' | 'legal' | 'minimal';
 }
 
-const { title, description, image = '/og-image.png', noindex = false, jsonLd, decorTheme } = Astro.props;
+const { title, description, image = '/og-image.png', noindex = false, jsonLd, decorTheme, projectTheme } = Astro.props;
 const siteName = import.meta.env.PUBLIC_SITE_NAME || 'Pro-Grammer';
 const fullTitle = title ? `${title} – ${siteName}` : `${siteName} – Webentwicklung aus München`;
 
@@ -35,7 +37,7 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
   decorTheme ?? (isLegalPath || isProjectPath ? 'minimal' : 'default');
 ---
 
-<html lang="de">
+<html lang="de" class={projectTheme && 'has-project-theme'} data-project-theme={projectTheme}>
   <head>
     <meta charset="utf-8" />
     <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />

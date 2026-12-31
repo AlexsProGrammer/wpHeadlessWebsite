@@ -66,7 +66,12 @@ test.describe('each project shows exactly one theme', () => {
   for (const slug of SLUGS) {
     test(slug, async ({ page }) => {
       await page.goto(`/projects/${slug}`);
+      // The other themes are not just hidden: they are not part of the page.
+      await expect(page.locator('.theme-wrapper')).toHaveCount(1);
       await expect(page.locator('.theme-wrapper:visible')).toHaveCount(1);
+      await expect(page.locator('h1')).toHaveCount(1);
+      const theme = await page.locator('.theme-wrapper').getAttribute('data-theme-id');
+      await expect(page.locator('html')).toHaveAttribute('data-project-theme', theme!);
     });
   }
 });

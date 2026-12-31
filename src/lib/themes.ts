@@ -1,6 +1,6 @@
-// The list of project themes. Every entry needs a wrapper and a CSS rule in pages/projects/[slug].astro.
+// The list of project themes. Every key needs an entry in the theme map of pages/projects/[slug].astro.
 
-/** Themes picked at random when a project does not pin one. */
+/** Themes a project gets when it does not pin one. */
 export const RANDOM_THEMES = [
   'theme_apple_spatial',
   'theme_terminal_dark',
@@ -15,18 +15,31 @@ export const RANDOM_THEMES = [
   'theme_editorial_zine',
   'theme_void',
   'theme_horror_crt',
-];
+] as const;
 
 /** Themes made for one project. Only used when ACF `theme_layout` names them. */
-export const CUSTOM_THEMES = ['custom_memorysnatcher'];
+export const CUSTOM_THEMES = ['custom_memorysnatcher'] as const;
+
+export type ThemeKey = (typeof RANDOM_THEMES)[number] | (typeof CUSTOM_THEMES)[number];
+
+/** FNV-1a, so that similar slugs still spread over the pool. */
+function hash(text: string): number {
+  let value = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    value = Math.imul(value ^ text.charCodeAt(i), 0x01000193);
+  }
+  return value >>> 0;
+}
 
 /**
- * The theme pinned by ACF `theme_layout`, or `null` for a random one.
- * An unknown value would hide every theme, so it falls back to random.
+ * The theme of a project, chosen at build time: ACF `theme_layout` if it is valid,
+ * otherwise one from the pool that depends only on the slug.
  */
-export function pinnedTheme(value: unknown, slug: string): string | null {
-  if (!value || value === 'random') return null;
-  if (typeof value === 'string' && [...RANDOM_THEMES, ...CUSTOM_THEMES].includes(value)) return value;
-  console.warn(`[wp] ${slug}: unknown theme_layout ${JSON.stringify(value)}, using a random theme`);
-  return null;
+export function themeFor(value: unknown, slug: string): ThemeKey {
+  const known: readonly string[] = [...RANDOM_THEMES, ...CUSTOM_THEMES];
+  if (typeof value === 'string' && known.includes(value)) return value as ThemeKey;
+  if (value && value !== 'random') {
+    console.warn(`[wp] ${slug}: unknown theme_layout ${JSON.stringify(value)}, using the theme of the slug`);
+  }
+  return RANDOM_THEMES[hash(slug) % RANDOM_THEMES.length];
 }
