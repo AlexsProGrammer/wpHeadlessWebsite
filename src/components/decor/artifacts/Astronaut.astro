@@ -1,0 +1,80 @@
+---
+/**
+ * Astronaut — the reference drawing for all artifacts.
+ *
+ * Light from the top left, three suit tones plus gold, no SVG filters.
+ * `.art-detail` is hidden below 40 px. The right arm is its own group with
+ * its pivot at the shoulder, so that it can wave.
+ */
+
+// SVG IDs are global to the page, so each instance needs its own.
+const uid = Math.random().toString(36).slice(2, 8);
+const suit = `url(#suit-${uid})`;
+---
+
+<svg viewBox="0 0 96 96" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id={`suit-${uid}`} gradientUnits="userSpaceOnUse" x1="28" y1="10" x2="72" y2="88">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".5" stop-color="#b8bedd"/>
+      <stop offset="1" stop-color="#565b8c"/>
+    </linearGradient>
+    <radialGradient id={`visor-${uid}`} cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#37357a"/>
+      <stop offset="1" stop-color="#07061a"/>
+    </radialGradient>
+    <radialGradient id={`glow-${uid}`}>
+      <stop offset=".45" stop-color="var(--decor-accent, #00f0ff)" stop-opacity=".22"/>
+      <stop offset="1" stop-color="var(--decor-accent, #00f0ff)" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <circle cx="48" cy="48" r="47" fill={`url(#glow-${uid})`}/>
+
+  {/* tether */}
+  <path class="art-detail" d="M31 57C13 58 7 70 15 77s3 14-8 13" stroke="#8d92bd" stroke-width="1.6" stroke-linecap="round"/>
+  {/* backpack */}
+  <rect x="27" y="38" width="42" height="30" rx="9" fill="#565b8c"/>
+  <rect x="27" y="38" width="42" height="30" rx="9" stroke="#b8bedd" stroke-width="1" opacity=".6"/>
+
+  {/* legs and boots */}
+  <path d="M41 68l-3 14M55 68l5 13" stroke={suit} stroke-width="11" stroke-linecap="round"/>
+  <path d="M38 82l-2 2M60 81l3 2" stroke="#565b8c" stroke-width="11" stroke-linecap="round"/>
+
+  {/* left arm */}
+  <path d="M35 51L24 58l-1 9" stroke={suit} stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="23" cy="69" r="5" fill="#565b8c"/>
+
+  {/* torso */}
+  <path d="M34 52q0-8 8-8h12q8 0 8 8l-2 15q-1 6-7 6H43q-6 0-7-6z" fill={suit}/>
+
+  {/* right arm */}
+  <g class="art-arm">
+    <path d="M61 52l11 1 5-10" stroke={suit} stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="78" cy="40" r="5.5" fill="#565b8c"/>
+    <path class="art-detail" d="M73.500 47.500l6 3" stroke="var(--color-human, #ffd9a0)" stroke-width="2"/>
+  </g>
+
+  {/* chest panel */}
+  <g class="art-detail">
+    <rect x="41" y="55" width="14" height="10" rx="2.500" fill="#2b2d55"/>
+    <path d="M44 62h8" stroke="#b8bedd" stroke-width="1.4" stroke-linecap="round"/>
+    <circle class="art-blink" cx="45" cy="58.500" r="1.6" fill="var(--color-human, #ffd9a0)"/>
+    <circle cx="51" cy="58.500" r="1.6" fill="var(--decor-accent, #00f0ff)"/>
+  </g>
+
+  {/* helmet */}
+  <circle cx="48" cy="28" r="20" fill={suit}/>
+  <ellipse cx="49" cy="29" rx="14.500" ry="13" fill={`url(#visor-${uid})`} stroke="var(--color-human, #ffd9a0)" stroke-width="1.8"/>
+  <path d="M39 27q2-8 11-9" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".75"/>
+  <g class="art-detail" fill="#fff">
+    <circle cx="55" cy="25" r=".9"/>
+    <circle cx="59" cy="31" r=".6"/>
+    <circle cx="51" cy="35" r=".7"/>
+    <circle cx="45" cy="31" r=".5"/>
+    <path d="M55 33.500l.6 1.9 1.9.6-1.9.6-.6 1.9-.6-1.9-1.9-.6 1.9-.6z" fill="var(--color-human, #ffd9a0)"/>
+  </g>
+
+  {/* rim light on the side facing away from the light */}
+  <path d="M67 35a20 20 0 01-13 12M62 58l-2 10" stroke="var(--decor-accent, #00f0ff)" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+</svg>

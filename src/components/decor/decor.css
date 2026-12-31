@@ -56,12 +56,32 @@
 }
 
 /* Start angle and size sit on a wrapper, so the spin on the <svg> runs from 0 to 360°
-   and the layout box (with the ::after tooltip) stays stable. */
+   and the layout box (with the ::after tooltip) stays stable. The size is a real width,
+   not `scale()`, so that the container query below sees what is on screen. */
 .decor-art {
   display: block;
-  width: 100%;
-  height: 100%;
-  transform: rotate(var(--decor-rot, 0deg)) scale(var(--decor-scale, 1));
+  width: calc(100% * var(--decor-scale, 1));
+  height: calc(100% * var(--decor-scale, 1));
+  margin: calc(50% * (1 - var(--decor-scale, 1)));
+  transform: rotate(var(--decor-rot, 0deg));
+  container-type: inline-size;
+}
+
+/* --- moving details of the drawn artifacts --- */
+@keyframes art-blink {
+  0%, 70%, 100% { opacity: 1; }
+  80%           { opacity: 0.15; }
+}
+.art-blink { animation: art-blink 3.2s ease-in-out infinite; }
+
+.art-arm {
+  transform-box: view-box;
+  transform-origin: 61px 52px; /* the right shoulder */
+}
+
+/* Simple version at small sizes. */
+@container (max-width: 39px) {
+  .art-detail { display: none; }
 }
 
 .decor:hover {
@@ -286,6 +306,7 @@
   .decor--drift,
   .decor--rotate svg,
   .decor--twinkle,
+  .art-blink,
   .decor-event--shooting.is-firing::before,
   .decor-event--ufo.is-firing {
     animation: none !important;

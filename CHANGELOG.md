@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.0.17] - 2026-12-31
+
+Plan 09, phase 1 and the reference drawing of phase 2.
+
+### Changed
+- **Astronaut**: redrawn as the reference for all artifacts, with a light from the top left, gold visor, star reflections, tether and a blinking chest light. Details are hidden below 40 px
+- Shooting stars appear on 35% of visits (before: 10%)
+
+### Fixed
+- **Shooting stars** (A1, A2): they start after the intro and point along their path
+- **Floating icons** (A3, A4): they no longer move in step, and rotation no longer jumps once per turn
+- **Parallax** (A5): the icons no longer lag behind the scroll
+- **UFO** (A6): it flies above the footer and no longer covers its text
+- The comet no longer repeats its gradient ID on a page
+
 ## [0.0.16] - 2026-12-31
 
 Plan 08.
