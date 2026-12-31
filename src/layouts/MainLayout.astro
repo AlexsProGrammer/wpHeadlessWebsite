@@ -6,7 +6,7 @@ import Footer from '../components/Footer.astro';
 import LanguageHint from '../components/LanguageHint.astro';
 import CosmicDecor from '../components/decor/CosmicDecor.astro';
 import '../components/decor/decor.css';
-import { asLang, basePath, pickTexts, useTranslations } from '../i18n';
+import { asLang, basePath, localizePath, pickTexts, useTranslations } from '../i18n';
 
 const lang = asLang(Astro.currentLocale);
 const t = useTranslations(lang);
@@ -27,11 +27,17 @@ interface Props {
   decorTheme?: 'default' | 'legal' | 'minimal';
 }
 
-const { title, description, image = '/og-image.png', noindex = false, jsonLd, decorTheme, projectTheme } = Astro.props;
+const { title, description, image = lang === 'en' ? '/og-image-en.png' : '/og-image.png', noindex = false, jsonLd, decorTheme, projectTheme } = Astro.props;
 const siteName = import.meta.env.PUBLIC_SITE_NAME || 'Pro-Grammer';
 const fullTitle = title ? `${title} – ${siteName}` : `${siteName} – ${t('meta.home.title')}`;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
+// Every page exists in both languages. German is the default for everyone else.
+const alternates = (['de', 'en', 'x-default'] as const).map((hreflang) => ({
+  hreflang,
+  href: new URL(localizePath(Astro.url.pathname, asLang(hreflang)), Astro.site).href,
+}));
+const ogLocales = { de: 'de_DE', en: 'en_US' };
 const imageUrl = new URL(image, Astro.site).href;
 
 // Auto-select decor theme from pathname when not explicitly overridden.
@@ -56,11 +62,15 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
     {noindex ? (
       <meta name="robots" content="noindex" />
     ) : (
-      <link rel="canonical" href={canonical} />
+      <>
+        <link rel="canonical" href={canonical} />
+        {alternates.map((alternate) => <link rel="alternate" hreflang={alternate.hreflang} href={alternate.href} />)}
+      </>
     )}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteName} />
-    <meta property="og:locale" content="de_DE" />
+    <meta property="og:locale" content={ogLocales[lang]} />
+    <meta property="og:locale:alternate" content={ogLocales[lang === 'de' ? 'en' : 'de']} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}

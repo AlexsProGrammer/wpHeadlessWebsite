@@ -7,13 +7,11 @@
 // The text block below the constellation carries the message of the page.
 
 import { contactEmail } from '../lib/contact';
-import { translations } from '../i18n/translations';
 import { asLang, localizePath, useTranslations } from '../i18n';
 
 const lang = asLang(Astro.currentLocale);
 const t = useTranslations(lang);
 
-const de = translations.de;
 ---
 
 <!-- ═══════════════════════════════════════════════════════════

@@ -1,13 +1,11 @@
 ---
 import MainLayout from '../../layouts/MainLayout.astro';
 import DecorBreak from '../decor/DecorBreak.astro';
-import { translations } from '../../i18n/translations';
 import { asLang, useTranslations } from '../../i18n';
 
 const lang = asLang(Astro.currentLocale);
 const t = useTranslations(lang);
 
-const de = translations.de;
 ---
 
 <MainLayout

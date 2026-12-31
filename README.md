@@ -60,6 +60,15 @@ pnpm build
 
 Publish the contents of `dist/` to any static host. The host should serve `404.html` for unknown URLs.
 
+## 🌍 Languages
+
+German lives at `/`, English at `/en/`. All texts are in `src/i18n/translations.ts`; a key missing in English is a type error. Project texts come from WordPress in German only, and English pages say so.
+
+The build writes two 404 pages. `404.html` is German with an English line, so it works on every host. `en/404/index.html` is English; serve it for unknown URLs below `/en/` if the host can:
+
+- nginx: `location /en/ { error_page 404 /en/404/index.html; }`
+- Netlify: the line `/en/* /en/404/index.html 404` in `public/_redirects`
+
 The production address is `https://pro-grammer.dev`. For another domain, change `site` in `astro.config.mjs` and the sitemap line in `public/robots.txt`.
 
 ### Security headers
