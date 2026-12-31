@@ -281,7 +281,7 @@ const termData = {
   }
 
   .terminal-history :global(.cmd-output em) {
-    color: var(--neon-purple);
+    color: #b57bff;
     font-style: normal;
   }
 
@@ -311,8 +311,9 @@ const termData = {
     margin-top: 4px;
   }
 
-  .prompt {
-    color: var(--neon-purple);
+  .prompt,
+  .terminal-history :global(.prompt) {
+    color: #b57bff;
     flex-shrink: 0;
     font-weight: 600;
   }

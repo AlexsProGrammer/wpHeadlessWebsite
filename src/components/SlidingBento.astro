@@ -138,7 +138,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
                 </svg>
                 <span class="ring-value">100%</span>
               </div>
-              <span class="big-metric-sub" style="font-size:0.55rem" data-i18n="bento.services.s.metricLabel">Maßgeschneidert</span>
+              <span class="big-metric-sub" style="font-size:0.7rem" data-i18n="bento.services.s.metricLabel">Maßgeschneidert</span>
             </div>
           </div>
 
@@ -207,7 +207,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
               <span class="proj-badge proj-badge--cyan" data-i18n="bento.origin.s.label">03 // AKTUELL</span>
               <div class="pulse-badge"><span class="pulse-badge-text">NOW</span></div>
               <span class="pulse-badge-text" style="font-size:0.7rem" data-i18n="bento.origin.s.title">Werbeagentur Gerer</span>
-              <span class="big-metric-sub" style="font-size:0.5rem" data-i18n="bento.origin.s.subtitle">Seit Juli 2025</span>
+              <span class="big-metric-sub" style="font-size:0.7rem" data-i18n="bento.origin.s.subtitle">Seit Juli 2025</span>
             </div>
           </div>
 
@@ -301,7 +301,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
               <span class="proj-badge proj-badge--cyan" data-i18n="bento.about.s.label">03 // STATUS</span>
               <div class="radar"><span class="radar-blip"></span></div>
               <span class="pulse-badge-text" data-i18n="bento.about.s.title">Online</span>
-              <span class="big-metric-sub" style="font-size:0.5rem" data-i18n="bento.about.s.subtitle">München, DE</span>
+              <span class="big-metric-sub" style="font-size:0.7rem" data-i18n="bento.about.s.subtitle">München, DE</span>
             </div>
           </div>
 
@@ -553,6 +553,10 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     white-space: nowrap;
   }
 
+  @media (max-width: 768px) {
+    .cat-label { min-height: 44px; }
+  }
+
   /* ── Section shell ───────────────────────────────────── */
   .bento-section {
     width: 100%;
@@ -594,7 +598,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.22);
+    color: rgba(255, 255, 255, 0.6);
     padding: 0.3rem 0.75rem;
     border-radius: 999px;
     transition: color 0.35s ease, text-shadow 0.35s ease, background 0.35s ease;
@@ -608,7 +612,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .cat-label:not(.cat-label--active):hover {
-    color: rgba(255, 255, 255, 0.55);
+    color: rgba(255, 255, 255, 0.82);
     text-shadow: 0 0 8px rgba(0, 210, 255, 0.3);
   }
 
@@ -834,7 +838,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     font-size: 0.95rem;
   }
   .topic-content[data-pos="2"] .card-label {
-    font-size: 0.5rem;
+    font-size: 0.7rem;
   }
 
   .topic-content[data-pos="3"] {
@@ -921,11 +925,11 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .step-num {
-    font-size: 0.58rem;
+    font-size: 0.7rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.12em;
-    color: rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.6);
     padding: 0.15rem 0.3rem;
     border-radius: 4px;
     transition: color 0.35s ease, text-shadow 0.35s ease, background 0.35s ease;
@@ -993,7 +997,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     justify-content: center;
     font-size: 1rem;
     font-weight: 300;
-    color: rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.6);
     transition: color 0.3s, text-shadow 0.3s;
     width: 20px;
     height: 100%;
@@ -1005,7 +1009,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .toggle-track:hover .toggle-arrow {
-    color: rgba(255, 255, 255, 0.3);
+    color: rgba(255, 255, 255, 0.85);
   }
 
   .toggle-divider {
@@ -1110,11 +1114,11 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .center-hint {
-    font-size: 0.48rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.25em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.55);
     margin-top: 0.1rem;
   }
 
@@ -1129,7 +1133,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
 
   /* ── Card face typography ────────────────────────────── */
   .card-label {
-    font-size: 0.6rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -1267,7 +1271,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    font-size: 0.6rem;
+    font-size: 0.7rem;
     font-weight: 500;
     color: rgba(255, 255, 255, 0.25);
     letter-spacing: 0.04em;
@@ -1286,7 +1290,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .tech-pills span {
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     padding: 0.22rem 0.55rem;
@@ -1343,7 +1347,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .bento-project-link {
-    font-size: 0.65rem;
+    font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.08em;
     color: rgba(120, 60, 255, 0.75);
@@ -1401,7 +1405,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .bento-viewall-count-label {
-    font-size: 0.55rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -1442,7 +1446,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    font-size: 0.62rem;
+    font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -1525,7 +1529,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .card-metric-label {
-    font-size: 0.55rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.15em;
     text-transform: uppercase;
@@ -1560,7 +1564,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
 
   .card-terminal span {
     font-family: 'SF Mono', 'JetBrains Mono', 'Fira Code', monospace;
-    font-size: 0.62rem;
+    font-size: 0.7rem;
     font-weight: 500;
     line-height: 1.7;
     color: rgba(0, 220, 255, 0.65);
@@ -1668,7 +1672,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .skill-bar-label {
-    font-size: 0.58rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -1761,7 +1765,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .signal-subtitle {
-    font-size: 0.55rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.15em;
     text-transform: uppercase;
@@ -1856,7 +1860,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     border-radius: 999px;
     background: rgba(34, 197, 94, 0.08);
     border: 1px solid rgba(34, 197, 94, 0.2);
-    font-size: 0.58rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -1904,7 +1908,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   /* ── Code snippet ────────────────────────────────────── */
   .card-code {
     font-family: 'SF Mono', 'JetBrains Mono', 'Fira Code', monospace;
-    font-size: 0.6rem;
+    font-size: 0.7rem;
     color: rgba(120, 60, 255, 0.65);
     background: rgba(0, 0, 0, 0.22);
     padding: 0.4rem 0.6rem;
@@ -1967,7 +1971,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .card-timeline-year {
-    font-size: 0.62rem;
+    font-size: 0.7rem;
     font-weight: 700;
     color: rgba(168, 85, 247, 0.7);
     font-variant-numeric: tabular-nums;
@@ -1975,7 +1979,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   .card-timeline-text {
-    font-size: 0.6rem;
+    font-size: 0.7rem;
     color: rgba(255, 255, 255, 0.4);
     font-weight: 500;
     white-space: nowrap;
@@ -2062,7 +2066,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    font-size: 0.6rem;
+    font-size: 0.7rem;
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -2509,7 +2513,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     background: rgba(0, 220, 120, 0.1);
     border: 1px solid rgba(0, 220, 120, 0.35);
     font-family: 'JetBrains Mono', Menlo, monospace;
-    font-size: 0.6rem;
+    font-size: 0.7rem;
     font-weight: 700;
     color: rgba(0, 240, 170, 1);
     letter-spacing: 0.06em;
@@ -2557,7 +2561,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     align-items: center;
     justify-content: center;
     font-family: 'JetBrains Mono', Menlo, monospace;
-    font-size: 0.62rem;
+    font-size: 0.7rem;
     font-weight: 700;
     color: rgba(255, 255, 255, 0.7);
     letter-spacing: 0.04em;
@@ -2658,7 +2662,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     border-radius: 8px;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    font-size: 0.66rem;
+    font-size: 0.7rem;
     font-weight: 600;
     color: rgba(255, 255, 255, 0.75);
     text-decoration: none;
@@ -2796,7 +2800,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
   .v-timeline-year {
     font-family: 'JetBrains Mono', Menlo, monospace;
-    font-size: 0.62rem;
+    font-size: 0.7rem;
     font-weight: 700;
     color: rgba(160, 120, 255, 0.95);
     letter-spacing: 0.05em;
@@ -2858,7 +2862,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     border-radius: 10px;
     padding: 0.45rem 0.7rem 0.55rem;
     font-family: 'JetBrains Mono', Menlo, monospace;
-    font-size: 0.66rem;
+    font-size: 0.7rem;
     line-height: 1.7;
     color: rgba(180, 230, 255, 0.85);
     overflow: hidden;
@@ -2951,7 +2955,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     align-items: center;
     justify-content: center;
     font-family: 'JetBrains Mono', Menlo, monospace;
-    font-size: 0.58rem;
+    font-size: 0.7rem;
     font-weight: 800;
     color: rgba(255, 255, 255, 0.9);
     box-shadow: 0 0 10px rgba(120, 60, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -2984,7 +2988,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     color: transparent;
   }
   .big-metric-sub {
-    font-size: 0.6rem;
+    font-size: 0.7rem;
     color: rgba(255, 255, 255, 0.38);
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -3023,7 +3027,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     font-family: 'JetBrains Mono', Menlo, monospace;
-    font-size: 0.55rem;
+    font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.12em;
     color: rgba(255, 255, 255, 0.88);
@@ -3095,7 +3099,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     padding: 4px 10px 4px 10px;
     border-radius: 6px;
     font-family: 'JetBrains Mono', Menlo, Consolas, monospace;
-    font-size: 0.58rem;
+    font-size: 0.7rem;
     font-weight: 800;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -3218,7 +3222,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     display: flex;
     align-items: center;
     gap: 0.35rem;
-    font-size: 0.6rem;
+    font-size: 0.7rem;
     color: rgba(160, 180, 210, 0.55);
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -3237,7 +3241,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     gap: 0.3rem;
   }
   .proj-tech span {
-    font-size: 0.58rem;
+    font-size: 0.7rem;
     font-family: 'JetBrains Mono', Menlo, monospace;
     padding: 2px 7px;
     border-radius: 5px;
@@ -3805,12 +3809,12 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
         // Dynamic arrow glow proportional to drag distance
         if (x < 0 && arrowLeft) {
           const pctLeft = Math.min(Math.abs(x) / travel, 1);
-          gsap.set(arrowLeft, { color: `rgba(255,255,255,${(0.15 + pctLeft * 0.55).toFixed(2)})`, textShadow: `0 0 ${Math.round(pctLeft * 10)}px rgba(168,85,247,${(pctLeft * 0.4).toFixed(2)})` });
-          if (arrowRight) gsap.set(arrowRight, { color: 'rgba(255,255,255,0.15)', textShadow: 'none' });
+          gsap.set(arrowLeft, { color: `rgba(255,255,255,${(0.6 + pctLeft * 0.4).toFixed(2)})`, textShadow: `0 0 ${Math.round(pctLeft * 10)}px rgba(168,85,247,${(pctLeft * 0.4).toFixed(2)})` });
+          if (arrowRight) gsap.set(arrowRight, { color: 'rgba(255,255,255,0.6)', textShadow: 'none' });
         } else if (x > 0 && arrowRight) {
           const pctRight = Math.min(x / travel, 1);
-          gsap.set(arrowRight, { color: `rgba(255,255,255,${(0.15 + pctRight * 0.55).toFixed(2)})`, textShadow: `0 0 ${Math.round(pctRight * 10)}px rgba(168,85,247,${(pctRight * 0.4).toFixed(2)})` });
-          if (arrowLeft) gsap.set(arrowLeft, { color: 'rgba(255,255,255,0.15)', textShadow: 'none' });
+          gsap.set(arrowRight, { color: `rgba(255,255,255,${(0.6 + pctRight * 0.4).toFixed(2)})`, textShadow: `0 0 ${Math.round(pctRight * 10)}px rgba(168,85,247,${(pctRight * 0.4).toFixed(2)})` });
+          if (arrowLeft) gsap.set(arrowLeft, { color: 'rgba(255,255,255,0.6)', textShadow: 'none' });
         }
       },
 
@@ -3824,8 +3828,8 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
         });
 
         // Reset arrow glow
-        if (arrowLeft)  gsap.to(arrowLeft,  { color: 'rgba(255,255,255,0.15)', textShadow: 'none', duration: 0.4 });
-        if (arrowRight) gsap.to(arrowRight, { color: 'rgba(255,255,255,0.15)', textShadow: 'none', duration: 0.4 });
+        if (arrowLeft)  gsap.to(arrowLeft,  { color: 'rgba(255,255,255,0.6)', textShadow: 'none', duration: 0.4 });
+        if (arrowRight) gsap.to(arrowRight, { color: 'rgba(255,255,255,0.6)', textShadow: 'none', duration: 0.4 });
 
         if (x > THRESHOLD) goToStep(mod(step + 1, STEPS));
         else if (x < -THRESHOLD) goToStep(mod(step - 1, STEPS));
