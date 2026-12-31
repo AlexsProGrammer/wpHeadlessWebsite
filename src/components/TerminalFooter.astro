@@ -603,12 +603,22 @@ const termData = {
     });
     onMotionChange((reduced) => { terminalLenis!.options.lerp = reduced ? 1 : 0.1; });
 
-    // Drive terminal Lenis with its own RAF loop (independent of GSAP ticker).
+    // Drive terminal Lenis with its own RAF loop (independent of GSAP ticker),
+    // but only while the terminal can be seen.
+    let terminalFrame = 0;
     function terminalRaf(time: number): void {
       terminalLenis!.raf(time);
-      requestAnimationFrame(terminalRaf);
+      terminalFrame = requestAnimationFrame(terminalRaf);
     }
-    requestAnimationFrame(terminalRaf);
+    new IntersectionObserver((entries) => {
+      const visible = entries[entries.length - 1].isIntersecting;
+      if (visible && !terminalFrame) {
+        terminalFrame = requestAnimationFrame(terminalRaf);
+      } else if (!visible && terminalFrame) {
+        cancelAnimationFrame(terminalFrame);
+        terminalFrame = 0;
+      }
+    }).observe(body);
 
     // Update scrollbar + edges on every Lenis scroll tick.
     terminalLenis.on('scroll', (e: any) => {
