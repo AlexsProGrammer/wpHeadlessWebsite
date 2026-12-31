@@ -9,6 +9,10 @@ import DecorBreak from '../components/decor/DecorBreak.astro';
 import { getAllProjects, getProjectImage, type Project } from '../lib/api';
 import { contactEmail } from '../lib/contact';
 import { safeUrl } from '../lib/normalize';
+import { asLang, localizePath, useTranslations } from '../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
 
 let projects: Project[] = [];
 try {
@@ -53,7 +57,7 @@ const business = {
 };
 ---
 
-<MainLayout jsonLd={business} description="Pro-Grammer aus München: Ich entwickle Websites, Web-Apps und APIs für Agenturen und Startups. Projekte ansehen und direkt Kontakt aufnehmen.">
+<MainLayout jsonLd={business} description={t('meta.home.description')}>
   <SolarLoader />
   <SupernovaHero />
 
@@ -65,8 +69,8 @@ const business = {
   <!-- Featured Projects -->
   <!--
   <section class="featured-projects" id="projects">
-    <h2 class="section-title reveal" data-i18n="projects.title">Ausgewählte Projekte</h2>
-    <p class="section-sub reveal" style="transition-delay: 80ms" data-i18n="projects.sub">Eine kuratierte Sammlung von Geschwindigkeit und Ästhetik.</p>
+    <h2 class="section-title reveal">{t('projects.title')}</h2>
+    <p class="section-sub reveal" style="transition-delay: 80ms">{t('projects.sub')}</p>
     {projectsWithImages.length > 0 ? (
       <div class="projects-grid reveal-stagger">
         {projectsWithImages.map(({ project, acf, image }) => (
@@ -85,9 +89,9 @@ const business = {
         ))}
       </div>
     ) : (
-      <p class="empty" data-i18n="projects.empty">Keine Projekte gefunden.</p>
+      <p class="empty">{t('projects.empty')}</p>
     )}
-    <a href="/projects" class="view-all reveal" data-i18n="projects.viewAll">Alle Projekte ansehen →</a>
+    <a href={localizePath('/projects', lang)} class="view-all reveal">{t('projects.viewAll')}</a>
   </section>
 
   <DecorBreak id="projects-to-terminal" max={1} />
@@ -442,39 +446,3 @@ const business = {
     }
   }
 </style>
-
-<script>
-  import { translations } from '../i18n/translations';
-
-  function getTypewriterText(): string {
-    const lang = document.documentElement.lang || 'de';
-    return translations[lang]?.['hero.typewriter'] ?? translations.de['hero.typewriter'];
-  }
-
-  function typewrite(text: string): void {
-    const el = document.getElementById("typewriter-text");
-    if (!el) return;
-    el.innerHTML = '';
-    let i = 0;
-    const interval = setInterval(() => {
-      if (i < text.length) {
-        const char = text[i];
-        if (char === "\n") {
-          el.appendChild(document.createElement("br"));
-        } else {
-          el.appendChild(document.createTextNode(char));
-        }
-        i++;
-      } else {
-        clearInterval(interval);
-      }
-    }, 50);
-  }
-
-  typewrite(getTypewriterText());
-
-  window.addEventListener('langchange', () => {
-    typewrite(getTypewriterText());
-  });
-</script>
-

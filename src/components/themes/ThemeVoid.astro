@@ -2,11 +2,15 @@
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
 import { imageAttrs } from '../../lib/image';
+import { asLang, localizePath, useTranslations } from '../../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
 const year = getYear(project, acf);
-const owner = getOwner(acf);
+const owner = getOwner(acf, t('theme.personal'));
 const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
@@ -15,7 +19,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
 
 <article class="vd-detail">
 
-  <a href="/projects" class="vd-back" data-i18n="project.back">← back</a>
+  <a href={localizePath('/projects', lang)} class="vd-back" data-back>{t('project.back.void')}</a>
 
   <!-- ── First viewport: just the tiny center text ── -->
   <section class="vd-stage">
@@ -23,7 +27,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
       <span class="vd-meta">{owner}{year && <> · {year}</>}</span>
       <h1 class="vd-title">{project.title.rendered}</h1>
       {descShort && <p class="vd-desc">{descShort}</p>}
-      <span class="vd-cue" aria-hidden="true">↓ scroll</span>
+      <span class="vd-cue" aria-hidden="true">↓ {t('theme.scroll')}</span>
     </div>
   </section>
 
@@ -60,7 +64,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
     <section class="vd-reveal vd-reveal--actions">
       <div class="vd-actions">
         {acf.github_url && (
-          <a href={acf.github_url} target="_blank" rel="noopener noreferrer" class="vd-link">View Source</a>
+          <a href={acf.github_url} target="_blank" rel="noopener noreferrer" class="vd-link">{t('theme.viewSource')}</a>
         )}
         {acf.download_url && (
           <a href={acf.download_url} target="_blank" rel="noopener noreferrer" class="vd-link vd-link--primary">Download</a>

@@ -2,11 +2,15 @@
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes, isHighlighted } from './types';
 import { imageAttrs } from '../../lib/image';
+import { asLang, localizePath, useTranslations } from '../../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
 const year = getYear(project, acf);
-const owner = getOwner(acf);
+const owner = getOwner(acf, t('theme.personal'));
 const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
@@ -17,7 +21,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
 
 <article class={`nc-detail ${highlighted ? 'is-highlighted' : ''}`}>
 
-  <a href="/projects" class="nc-back" data-i18n="project.back">&lt;&lt; ESCAPE</a>
+  <a href={localizePath('/projects', lang)} class="nc-back" data-back>&lt;&lt; ESCAPE</a>
 
   <header class="nc-header">
     <div class="nc-meta">
@@ -25,7 +29,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
       <span class="nc-meta-val">{owner}</span>
       {year && (
         <>
-          <span class="nc-meta-tag">YEAR</span>
+          <span class="nc-meta-tag">{t('theme.year')}</span>
           <span class="nc-meta-val">{year}</span>
         </>
       )}
@@ -60,7 +64,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
 
   {features.length > 0 && (
     <section class="nc-block">
-      <span class="nc-block-tag">[ MODULES ]</span>
+      <span class="nc-block-tag">{t('theme.nc.modules')}</span>
       <div class="nc-features">
         {features.map((f, i) => (
           <article class="nc-feature">

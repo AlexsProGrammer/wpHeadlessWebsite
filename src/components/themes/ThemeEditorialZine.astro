@@ -2,11 +2,15 @@
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
 import { imageAttrs } from '../../lib/image';
+import { asLang, localizePath, useTranslations } from '../../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
 const year = getYear(project, acf);
-const owner = getOwner(acf);
+const owner = getOwner(acf, t('theme.personal'));
 const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
@@ -16,13 +20,13 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
 
 <article class="ez-detail">
 
-  <a href="/projects" class="ez-back" data-i18n="project.back">← Index</a>
+  <a href={localizePath('/projects', lang)} class="ez-back" data-back>← Index</a>
 
   <!-- ── Issue header ── -->
   <header class="ez-masthead">
-    <span class="ez-issue">Issue Nº {year || '—'}</span>
+    <span class="ez-issue">{t('theme.zine.issue')} {year || '—'}</span>
     <span class="ez-rule"></span>
-    <span class="ez-byline">By {owner}</span>
+    <span class="ez-byline">{t('theme.zine.by')} {owner}</span>
   </header>
 
   <!-- ── Oversized title that bleeds off-canvas ── -->
@@ -58,7 +62,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
   <!-- ── Tech as editorial credits row ── -->
   {techNodes.length > 0 && (
     <section class="ez-credits">
-      <span class="ez-credits-label">Materials</span>
+      <span class="ez-credits-label">{t('theme.zine.materials')}</span>
       <span class="ez-credits-rule"></span>
       <ul>
         {techNodes.map((t: string) => <li>{t}</li>)}
@@ -72,10 +76,10 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
   <!-- ── Footer with actions ── -->
   {(acf.github_url || acf.download_url) && (
     <footer class="ez-footer">
-      <span class="ez-foot-label">— End of Article —</span>
+      <span class="ez-foot-label">{t('theme.zine.end')}</span>
       <div class="ez-actions">
         {acf.github_url && (
-          <a href={acf.github_url} target="_blank" rel="noopener noreferrer" class="ez-link">View Source ↗</a>
+          <a href={acf.github_url} target="_blank" rel="noopener noreferrer" class="ez-link">{t('theme.viewSource')} ↗</a>
         )}
         {acf.download_url && (
           <a href={acf.download_url} target="_blank" rel="noopener noreferrer" class="ez-link ez-link--bold">Download ↓</a>

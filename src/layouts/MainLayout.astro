@@ -5,6 +5,10 @@ import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal
 import Footer from '../components/Footer.astro';
 import CosmicDecor from '../components/decor/CosmicDecor.astro';
 import '../components/decor/decor.css';
+import { asLang, basePath, pickTexts, useTranslations } from '../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
 
 interface Props {
   /** Set on project pages. The theme's styles and the layout read it from `<html>`. */
@@ -24,20 +28,20 @@ interface Props {
 
 const { title, description, image = '/og-image.png', noindex = false, jsonLd, decorTheme, projectTheme } = Astro.props;
 const siteName = import.meta.env.PUBLIC_SITE_NAME || 'Pro-Grammer';
-const fullTitle = title ? `${title} – ${siteName}` : `${siteName} – Webentwicklung aus München`;
+const fullTitle = title ? `${title} – ${siteName}` : `${siteName} – ${t('meta.home.title')}`;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const imageUrl = new URL(image, Astro.site).href;
 
 // Auto-select decor theme from pathname when not explicitly overridden.
-const pathname = Astro.url.pathname || '/';
+const pathname = basePath(Astro.url.pathname || '/');
 const isLegalPath = /\/(impressum|datenschutz)\/?$/.test(pathname);
 const isProjectPath = /^\/projects(\/|$)/.test(pathname);
 const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
   decorTheme ?? (isLegalPath || isProjectPath ? 'minimal' : 'default');
 ---
 
-<html lang="de" class={projectTheme && 'has-project-theme'} data-project-theme={projectTheme}>
+<html lang={lang} class={projectTheme && 'has-project-theme'} data-project-theme={projectTheme}>
   <head>
     <meta charset="utf-8" />
     <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
@@ -78,7 +82,7 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
     </script>
   </head>
   <body>
-    <a class="skip-link" href="#inhalt" data-i18n="skip">Zum Inhalt springen</a>
+    <a class="skip-link" href="#inhalt">{t('skip')}</a>
     <div class="scroll-edge scroll-edge-top" aria-hidden="true"></div>
     <div class="scroll-edge scroll-edge-bottom" aria-hidden="true"></div>
     <div class="overscroll-wrapper" id="overscroll-wrapper">
@@ -88,6 +92,10 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
       </main>
       <Footer />
     </div>
+    <script is:inline type="application/json" id="event-texts" set:html={JSON.stringify(pickTexts(lang, [
+      'greeting.morning', 'greeting.day', 'greeting.evening', 'greeting.night',
+      'footer.thanks', 'footer.status', 'event.astronaut', 'event.wish',
+    ]))} />
   </body>
 </html>
 

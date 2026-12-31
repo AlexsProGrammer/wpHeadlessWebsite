@@ -2,11 +2,15 @@
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes, isHighlighted } from './types';
 import { imageAttrs } from '../../lib/image';
+import { asLang, localizePath, useTranslations } from '../../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
 const year = getYear(project, acf);
-const owner = getOwner(acf);
+const owner = getOwner(acf, t('theme.personal'));
 const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
@@ -16,16 +20,16 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
 
 <article class={`bp-detail ${highlighted ? 'is-highlighted' : ''}`}>
 
-  <a href="/projects" class="bp-back" data-i18n="project.back">&larr; ../index</a>
+  <a href={localizePath('/projects', lang)} class="bp-back" data-back>&larr; ../index</a>
 
   <!-- ── Drawing Header ── -->
   <header class="bp-frame bp-header">
 
     <div class="bp-stamp">
-      <span class="bp-stamp__row"><b>PROJECT</b><span>{project.slug}</span></span>
-      <span class="bp-stamp__row"><b>OWNER</b><span>{owner}</span></span>
-      {year && <span class="bp-stamp__row"><b>YEAR</b><span>{year}</span></span>}
-      <span class="bp-stamp__row"><b>STATUS</b><span class="bp-ok">APPROVED</span></span>
+      <span class="bp-stamp__row"><b>{t('theme.bp.project')}</b><span>{project.slug}</span></span>
+      <span class="bp-stamp__row"><b>{t('theme.owner')}</b><span>{owner}</span></span>
+      {year && <span class="bp-stamp__row"><b>{t('theme.year')}</b><span>{year}</span></span>}
+      <span class="bp-stamp__row"><b>STATUS</b><span class="bp-ok">{t('theme.bp.approved')}</span></span>
     </div>
 
     <h1 class="bp-title">{project.title.rendered}</h1>
@@ -43,7 +47,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
   <!-- ── Image as wireframe ── -->
   {image?.url && (
     <figure class="bp-frame bp-figure">
-      <span class="bp-frame-label">FIG. 01 — RENDERING</span>
+      <span class="bp-frame-label">{t('theme.bp.rendering')}</span>
       <img {...picture} alt={image.alt || project.title.rendered} />
     </figure>
   )}
@@ -51,7 +55,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
   <!-- ── Tech nodes as labelled outlines ── -->
   {techNodes.length > 0 && (
     <section class="bp-frame bp-block">
-      <span class="bp-frame-label">FIG. 02 — TECHNOLOGY SCHEMA</span>
+      <span class="bp-frame-label">{t('theme.bp.tech')}</span>
       <ul class="bp-tech">
         {techNodes.map((t: string, i: number) => (
           <li>
@@ -67,7 +71,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
   <!-- ── Features as schematic boxes ── -->
   {features.length > 0 && (
     <section class="bp-frame bp-block">
-      <span class="bp-frame-label">FIG. 03 — FUNCTIONAL UNITS</span>
+      <span class="bp-frame-label">{t('theme.bp.units')}</span>
       <div class="bp-feat-grid">
         {features.map((f, i) => (
           <article class="bp-feat">
@@ -83,7 +87,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
   <!-- ── Actions ── -->
   {(acf.github_url || acf.download_url) && (
     <section class="bp-frame bp-block bp-actions">
-      <span class="bp-frame-label">DELIVERABLES</span>
+      <span class="bp-frame-label">{t('theme.deliverables')}</span>
       <div class="bp-action-row">
         {acf.github_url && (
           <a href={acf.github_url} target="_blank" rel="noopener noreferrer" class="bp-link">
@@ -103,7 +107,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
 
   <!-- ── Long form ── -->
   <section class="bp-frame bp-block">
-    <span class="bp-frame-label">SPECIFICATIONS</span>
+    <span class="bp-frame-label">{t('theme.bp.specs')}</span>
     <div class="bp-content content" set:html={project.content.rendered} />
   </section>
 

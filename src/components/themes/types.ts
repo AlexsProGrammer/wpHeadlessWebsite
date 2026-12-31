@@ -19,8 +19,8 @@ export function getYear(project: any, acf: any): string {
 }
 
 /** Owner / client name with safe fallback. */
-export function getOwner(acf: any): string {
-  return acf?.owner ? String(acf.owner) : 'Personal';
+export function getOwner(acf: any, fallback: string): string {
+  return acf?.owner ? String(acf.owner) : fallback;
 }
 
 /** Short description: prefers acf.desc_short, falls back to project excerpt. */

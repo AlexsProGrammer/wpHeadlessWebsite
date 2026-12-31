@@ -3,6 +3,10 @@ import MainLayout from '../../layouts/MainLayout.astro';
 import TetrisBento from '../../components/TetrisBento.astro';
 import DecorBreak from '../../components/decor/DecorBreak.astro';
 import { getAllProjects, getProjectImage, type Project } from '../../lib/api';
+import { asLang, localizePath, useTranslations } from '../../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
 
 let projects: Project[] = [];
 try {
@@ -23,15 +27,15 @@ const projectsWithImages = await Promise.all(
 ---
 
 <MainLayout
-  title="Projekte"
-  description="Ausgewählte Projekte von Pro-Grammer aus München: Websites, Web-Apps und Schnittstellen, mit Beschreibung, eingesetzter Technik und weiterführenden Links."
+  title={t('meta.projects.title')}
+  description={t('meta.projects.description')}
 >
   <section class="projects-page">
-    <a href="/" class="back-link reveal" data-i18n="projects.page.back">&larr; Zurück zur Startseite</a>
+    <a href={localizePath('/', lang)} class="back-link reveal">{t('projects.page.back')}</a>
 
     <div class="page-header reveal" style="transition-delay: 80ms">
-      <h1 data-i18n="projects.page.title">Ausgewählte Projekte</h1>
-      <p class="subtitle" data-i18n="projects.page.subtitle">Eine kuratierte Sammlung von Geschwindigkeit und Ästhetik.</p>
+      <h1>{t('projects.page.title')}</h1>
+      <p class="subtitle">{t('projects.page.subtitle')}</p>
     </div>
   </section>
 

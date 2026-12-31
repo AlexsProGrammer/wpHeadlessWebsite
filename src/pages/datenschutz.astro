@@ -2,73 +2,77 @@
 import MainLayout from '../layouts/MainLayout.astro';
 import DecorBreak from '../components/decor/DecorBreak.astro';
 import { translations } from '../i18n/translations';
+import { asLang, useTranslations } from '../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
 
 const de = translations.de;
 ---
 
 <MainLayout
-  title="Datenschutzerklärung"
-  description="Datenschutzerklärung von Pro-Grammer: welche Daten beim Besuch dieser Website verarbeitet werden, wozu das geschieht und welche Rechte Sie dabei haben."
+  title={t('datenschutz.title')}
+  description={t('meta.datenschutz.description')}
 >
   <DecorBreak id="datenschutz-top" theme="legal" />
   <section class="legal-page reveal">
-    <h1 data-i18n="datenschutz.title">{de['datenschutz.title']}</h1>
+    <h1>{t('datenschutz.title')}</h1>
 
-    <h2 data-i18n="datenschutz.1.title">{de['datenschutz.1.title']}</h2>
+    <h2>{t('datenschutz.1.title')}</h2>
 
-    <h3 data-i18n="datenschutz.1.h.general">{de['datenschutz.1.h.general']}</h3>
-    <p data-i18n="datenschutz.1.p.general">{de['datenschutz.1.p.general']}</p>
+    <h3>{t('datenschutz.1.h.general')}</h3>
+    <p>{t('datenschutz.1.p.general')}</p>
 
-    <h3 data-i18n="datenschutz.1.h.collection">{de['datenschutz.1.h.collection']}</h3>
-    <p data-i18n="datenschutz.1.p.responsible" data-i18n-html set:html={de['datenschutz.1.p.responsible']} />
-    <p data-i18n="datenschutz.1.p.how" data-i18n-html set:html={de['datenschutz.1.p.how']} />
+    <h3>{t('datenschutz.1.h.collection')}</h3>
+    <p set:html={t('datenschutz.1.p.responsible')} />
+    <p set:html={t('datenschutz.1.p.how')} />
 
-    <h2 data-i18n="datenschutz.2.title">{de['datenschutz.2.title']}</h2>
-    <p data-i18n="datenschutz.2.p.intro">{de['datenschutz.2.p.intro']}</p>
-    <p data-i18n="datenschutz.2.p.provider" data-i18n-html set:html={de['datenschutz.2.p.provider']} />
+    <h2>{t('datenschutz.2.title')}</h2>
+    <p>{t('datenschutz.2.p.intro')}</p>
+    <p set:html={t('datenschutz.2.p.provider')} />
 
-    <h2 data-i18n="datenschutz.3.title">{de['datenschutz.3.title']}</h2>
+    <h2>{t('datenschutz.3.title')}</h2>
 
-    <h3 data-i18n="datenschutz.3.h.privacy">{de['datenschutz.3.h.privacy']}</h3>
-    <p data-i18n="datenschutz.3.p.privacy">{de['datenschutz.3.p.privacy']}</p>
+    <h3>{t('datenschutz.3.h.privacy')}</h3>
+    <p>{t('datenschutz.3.p.privacy')}</p>
 
-    <h3 data-i18n="datenschutz.3.h.controller">{de['datenschutz.3.h.controller']}</h3>
-    <p data-i18n="datenschutz.3.p.controller.intro">{de['datenschutz.3.p.controller.intro']}</p>
-    <p data-i18n="datenschutz.3.p.controller.address" data-i18n-html set:html={de['datenschutz.3.p.controller.address']} />
+    <h3>{t('datenschutz.3.h.controller')}</h3>
+    <p>{t('datenschutz.3.p.controller.intro')}</p>
+    <p set:html={t('datenschutz.3.p.controller.address')} />
 
-    <h3 data-i18n="datenschutz.3.h.retention">{de['datenschutz.3.h.retention']}</h3>
-    <p data-i18n="datenschutz.3.p.retention">{de['datenschutz.3.p.retention']}</p>
+    <h3>{t('datenschutz.3.h.retention')}</h3>
+    <p>{t('datenschutz.3.p.retention')}</p>
 
-    <h3 data-i18n="datenschutz.3.h.revoke">{de['datenschutz.3.h.revoke']}</h3>
-    <p data-i18n="datenschutz.3.p.revoke">{de['datenschutz.3.p.revoke']}</p>
+    <h3>{t('datenschutz.3.h.revoke')}</h3>
+    <p>{t('datenschutz.3.p.revoke')}</p>
 
-    <h2 data-i18n="datenschutz.4.title">{de['datenschutz.4.title']}</h2>
+    <h2>{t('datenschutz.4.title')}</h2>
 
-    <h3 data-i18n="datenschutz.4.h.server">{de['datenschutz.4.h.server']}</h3>
-    <p data-i18n="datenschutz.4.p.server.intro">{de['datenschutz.4.p.server.intro']}</p>
+    <h3>{t('datenschutz.4.h.server')}</h3>
+    <p>{t('datenschutz.4.p.server.intro')}</p>
     <ul>
-      <li data-i18n="datenschutz.4.li.browser">{de['datenschutz.4.li.browser']}</li>
-      <li data-i18n="datenschutz.4.li.os">{de['datenschutz.4.li.os']}</li>
-      <li data-i18n="datenschutz.4.li.referrer">{de['datenschutz.4.li.referrer']}</li>
-      <li data-i18n="datenschutz.4.li.hostname">{de['datenschutz.4.li.hostname']}</li>
-      <li data-i18n="datenschutz.4.li.time">{de['datenschutz.4.li.time']}</li>
-      <li data-i18n="datenschutz.4.li.ip">{de['datenschutz.4.li.ip']}</li>
+      <li>{t('datenschutz.4.li.browser')}</li>
+      <li>{t('datenschutz.4.li.os')}</li>
+      <li>{t('datenschutz.4.li.referrer')}</li>
+      <li>{t('datenschutz.4.li.hostname')}</li>
+      <li>{t('datenschutz.4.li.time')}</li>
+      <li>{t('datenschutz.4.li.ip')}</li>
     </ul>
-    <p data-i18n="datenschutz.4.p.server.legal">{de['datenschutz.4.p.server.legal']}</p>
+    <p>{t('datenschutz.4.p.server.legal')}</p>
 
-    <h3 data-i18n="datenschutz.4.h.storage">{de['datenschutz.4.h.storage']}</h3>
-    <p data-i18n="datenschutz.4.p.storage" data-i18n-html set:html={de['datenschutz.4.p.storage']} />
+    <h3>{t('datenschutz.4.h.storage')}</h3>
+    <p set:html={t('datenschutz.4.p.storage')} />
 
-    <h3 data-i18n="datenschutz.4.h.email">{de['datenschutz.4.h.email']}</h3>
-    <p data-i18n="datenschutz.4.p.email">{de['datenschutz.4.p.email']}</p>
+    <h3>{t('datenschutz.4.h.email')}</h3>
+    <p>{t('datenschutz.4.p.email')}</p>
 
-    <h2 data-i18n="datenschutz.5.title">{de['datenschutz.5.title']}</h2>
-    <p data-i18n="datenschutz.5.p" data-i18n-html set:html={de['datenschutz.5.p']} />
-    <p data-i18n="datenschutz.5.p.external">{de['datenschutz.5.p.external']}</p>
+    <h2>{t('datenschutz.5.title')}</h2>
+    <p set:html={t('datenschutz.5.p')} />
+    <p>{t('datenschutz.5.p.external')}</p>
 
-    <h2 data-i18n="datenschutz.6.title">{de['datenschutz.6.title']}</h2>
-    <p data-i18n="datenschutz.6.p1">{de['datenschutz.6.p1']}</p>
-    <p data-i18n="datenschutz.6.p2">{de['datenschutz.6.p2']}</p>
+    <h2>{t('datenschutz.6.title')}</h2>
+    <p>{t('datenschutz.6.p1')}</p>
+    <p>{t('datenschutz.6.p2')}</p>
   </section>
 </MainLayout>
 

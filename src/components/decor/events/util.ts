@@ -1,16 +1,12 @@
-import { translations } from '../../../i18n/translations';
+let texts: Record<string, string> | undefined;
 
-export function language(): 'de' | 'en' {
-  return document.documentElement.lang === 'en' ? 'en' : 'de';
-}
-
+/** A text of the page's language. The layout hands the event texts over as JSON. */
 export function t(key: string): string {
-  return translations[language()]?.[key] ?? key;
+  texts ??= JSON.parse(document.getElementById('event-texts')?.textContent ?? '{}') as Record<string, string>;
+  return texts[key] ?? key;
 }
 
-/** Sets a text that also follows later language changes. */
 export function setText(el: HTMLElement, key: string): void {
-  el.dataset.i18n = key;
   el.textContent = t(key);
 }
 

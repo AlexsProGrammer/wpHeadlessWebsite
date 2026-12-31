@@ -18,6 +18,10 @@ import ThemeEditorialZine from '../../components/themes/ThemeEditorialZine.astro
 import ThemeVoid from '../../components/themes/ThemeVoid.astro';
 import ThemeHorrorCrt from '../../components/themes/ThemeHorrorCrt.astro';
 import CustomThemeMemorySnatcher from '../../components/themes/CustomThemeMemorySnatcher.astro';
+import { asLang, useTranslations } from '../../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
 
 export async function getStaticPaths() {
   const projects = await getAllProjects();
@@ -33,7 +37,7 @@ const technologies = acf.tech_stack
   : [];
 
 // Cut at a word boundary to the length search results show.
-const summary = getDescShort(project, acf) || `${project.title.rendered}: ein Projekt von Pro-Grammer.`;
+const summary = getDescShort(project, acf) || `${project.title.rendered}: ${t('meta.project.fallback')}`;
 const description = summary.length > 160 ? `${summary.slice(0, 159).replace(/\s+\S*$/, '')}…` : summary;
 
 const creativeWork = {
@@ -82,7 +86,7 @@ const Theme = THEMES[themeKey];
   //   so the user returns to exactly where they came from (e.g. /projects/).
   // - No referrer or external referrer (direct link, Google, typed URL):
   //   fall back to the projects list for a safe landing.
-  document.querySelectorAll<HTMLAnchorElement>('[data-i18n="project.back"]').forEach(btn => {
+  document.querySelectorAll<HTMLAnchorElement>('[data-back]').forEach(btn => {
     btn.addEventListener('click', (e: MouseEvent) => {
       e.preventDefault();
       try {

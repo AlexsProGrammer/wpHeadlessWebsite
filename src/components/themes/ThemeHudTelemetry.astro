@@ -2,11 +2,15 @@
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
 import { imageAttrs } from '../../lib/image';
+import { asLang, localizePath, useTranslations } from '../../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
 const year = getYear(project, acf);
-const owner = getOwner(acf);
+const owner = getOwner(acf, t('theme.personal'));
 const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
@@ -31,7 +35,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
     <span>SYS_ID :: <em>{sysId}</em></span>
     <span>LAT :: <em>{lat}</em></span>
     <span>LON :: <em>{lon}</em></span>
-    <span>OWNER :: <em>{owner}</em></span>
+    <span>{t('theme.owner')} :: <em>{owner}</em></span>
     <span class="hud-time" data-hud-clock>--:--:-- UTC</span>
   </header>
 
@@ -56,12 +60,12 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
     <span>SYNC_OK</span>
   </aside>
 
-  <a href="/projects" class="hud-back" data-i18n="project.back">[ &lt; ABORT MISSION ]</a>
+  <a href={localizePath('/projects', lang)} class="hud-back" data-back>[ &lt; ABORT MISSION ]</a>
 
   <!-- ── Center stage ── -->
   <div class="hud-center">
 
-    <span class="hud-eyebrow">// CLASSIFIED PROJECT FILE :: {year || '----'}</span>
+    <span class="hud-eyebrow">{t('theme.hud.file')} :: {year || '----'}</span>
 
     <h1 class="hud-title">{project.title.rendered}</h1>
 
@@ -69,7 +73,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
 
     {image?.url && (
       <figure class="hud-figure">
-        <span class="hud-frame-label">DIAGNOSTIC FEED</span>
+        <span class="hud-frame-label">{t('theme.hud.feed')}</span>
         <span class="hud-figure-grid"></span>
         <img {...picture} alt={image.alt || project.title.rendered} />
         <span class="hud-fig-corner hud-fig-corner--tl"></span>
@@ -81,7 +85,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
 
     {techNodes.length > 0 && (
       <section class="hud-block">
-        <span class="hud-frame-label">SUBSYSTEMS</span>
+        <span class="hud-frame-label">{t('theme.hud.subsystems')}</span>
         <ul class="hud-tech">
           {techNodes.map((t: string, i: number) => (
             <li>
@@ -97,7 +101,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
 
     {features.length > 0 && (
       <section class="hud-block">
-        <span class="hud-frame-label">MISSION OBJECTIVES</span>
+        <span class="hud-frame-label">{t('theme.hud.objectives')}</span>
         <div class="hud-features">
           {features.map((f, i) => (
             <article class="hud-feature">
@@ -112,24 +116,24 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
 
     {(acf.github_url || acf.download_url) && (
       <section class="hud-block hud-actions">
-        <span class="hud-frame-label">DELIVERABLES :: AUTHORIZATION REQUIRED</span>
+        <span class="hud-frame-label">{t('theme.deliverables')} :: {t('theme.hud.authorization')}</span>
         {acf.github_url && (
           <a href={acf.github_url} target="_blank" rel="noopener noreferrer" class="hud-warn-btn">
             <span class="hud-warn-stripes" aria-hidden="true"></span>
-            <span class="hud-warn-text">[ ACCESS SOURCE ARCHIVE ]</span>
+            <span class="hud-warn-text">{t('theme.hud.source')}</span>
           </a>
         )}
         {acf.download_url && (
           <a href={acf.download_url} target="_blank" rel="noopener noreferrer" class="hud-warn-btn hud-warn-btn--alt">
             <span class="hud-warn-stripes" aria-hidden="true"></span>
-            <span class="hud-warn-text">[ INITIATE DOWNLOAD SEQUENCE ]</span>
+            <span class="hud-warn-text">{t('theme.hud.download')}</span>
           </a>
         )}
       </section>
     )}
 
     <section class="hud-block">
-      <span class="hud-frame-label">FIELD REPORT</span>
+      <span class="hud-frame-label">{t('theme.hud.report')}</span>
       <div class="hud-content content" set:html={project.content.rendered} />
     </section>
 
@@ -137,7 +141,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
 
   <!-- Bottom strip -->
   <footer class="hud-strip hud-strip--bot">
-    <span>SIGNAL STRONG</span>
+    <span>{t('theme.hud.signal')}</span>
     <span>ENCRYPTION :: AES-256</span>
     <span>BUFFER {Math.floor(Math.random() * 100)}%</span>
     <span class="hud-blink">REC ●</span>

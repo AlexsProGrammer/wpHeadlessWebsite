@@ -4,6 +4,10 @@
 // 1:1 port of demo tetris-bento.astro, adapted to live WP project data.
 
 import { imageAttrs } from '../lib/image';
+import { asLang, localizePath, useTranslations } from '../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
 
 interface Image {
   url?: string;
@@ -146,7 +150,7 @@ while (cardIdx < cards.length) {
 ---
 
 {bands.length === 0 ? (
-  <p class="tb-empty" data-i18n="projects.empty">Keine Projekte gefunden.</p>
+  <p class="tb-empty">{t('projects.empty')}</p>
 ) : (
   <section class="bento-section" id="bento-section">
     <div class="bento-ambient" aria-hidden="true"></div>
@@ -156,7 +160,7 @@ while (cardIdx < cards.length) {
         <div class="bento-row" data-row={bandIdx}>
           {band.map((b) => (
             <a
-              href={`/projects/${b.slug}`}
+              href={localizePath(`/projects/${b.slug}`, lang)}
               class={`tetris-block ${b.sizeClass}`}
               data-row={bandIdx}
               style={`--accent: ${b.color}; --cs: ${b.colStart}; --ce: ${b.colSpan}; --rs: ${b.rowStart}; --re: ${b.rowSpan};`}
@@ -181,7 +185,7 @@ while (cardIdx < cards.length) {
 
               <div class="block-body">
                 <div class="block-meta">
-                  <span class="block-client" data-i18n="card.details">Details →</span>
+                  <span class="block-client">{t('card.details')}</span>
                   {b.year && <span class="block-year">{b.year}</span>}
                 </div>
                 <h2 class="block-title">{b.title}</h2>
