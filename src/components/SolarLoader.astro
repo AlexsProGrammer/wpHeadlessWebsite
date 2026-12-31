@@ -389,6 +389,10 @@
 
     unlockScroll();
 
+    // Lets effects that the intro would hide start now.
+    (window as any).__introDone = true;
+    window.dispatchEvent(new Event("intro:done"));
+
     // Wait one frame so the browser repaints without overflow:hidden before
     // Lenis measures the page height. Without this, Lenis keeps limit=0 (the
     // value it calculated while overflow:hidden was active) and blocks all scroll.

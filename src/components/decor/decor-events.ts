@@ -1,12 +1,14 @@
 /**
  * decor-events.ts — one-shot triggers for cosmic decorations.
  *
- * Fires shooting-star on each page load/navigation and UFO when the footer
+ * Fires shooting-star after the intro and after navigation, and UFO when the footer
  * enters the viewport (once per session). Also wires the parallax loop.
  * All effects respect prefers-reduced-motion.
  */
 
 let initialized = false;
+
+const SHOOTING_STAR_CHANCE = 0.35;
 
 export function initDecorEvents(): void {
   if (initialized) return;
@@ -20,39 +22,44 @@ export function initDecorEvents(): void {
   setupParallax(reduced);
   excludeHeroZone();
 
-  // Re-fire shooting-star on Astro client-side navigation (still 1-in-10).
+  // Again after Astro client-side navigation.
   document.addEventListener('astro:page-load', () => {
-    if (Math.random() < 0.1) {
-      setTimeout(fireShootingStar, 400 + Math.random() * 600);
-    }
+    maybeFireShootingStar();
     // Re-run exclusion after navigation because page content changes.
     excludeHeroZone();
   });
 }
 
+function maybeFireShootingStar(): void {
+  if (Math.random() < SHOOTING_STAR_CHANCE) {
+    setTimeout(fireShootingStar, 400 + Math.random() * 600);
+  }
+}
+
+/** Waits for the intro, which would otherwise hide the star. */
 function setupShootingStar(reduced: boolean): void {
   if (reduced) return;
-  // 1-in-10 chance on initial page load.
-  window.requestAnimationFrame(() => {
-    if (Math.random() < 0.1) {
-      setTimeout(fireShootingStar, 400 + Math.random() * 600);
-    }
-  });
+  const loader = document.getElementById('solar-loader-overlay');
+  if (!loader || (window as any).__introDone) {
+    maybeFireShootingStar();
+  } else {
+    window.addEventListener('intro:done', maybeFireShootingStar, { once: true });
+  }
 }
 
 // Possible travel directions for the shooting star.
-// Each entry defines: start (x,y), end (x,y) in vw/vh units and an angle.
+// Each entry defines start (x,y) and end (x,y) in percent of the viewport.
 const SS_DIRECTIONS = [
   // Classic: top-left → bottom-right
-  { x1: -20, y1: 5,  x2: 120, y2: 60,  angle: 30 },
+  { x1: -20, y1: 5,  x2: 120, y2: 60 },
   // Right → left
-  { x1: 120, y1: 8,  x2: -20, y2: 50,  angle: 150 },
+  { x1: 120, y1: 8,  x2: -20, y2: 50 },
   // Top-right → bottom-left
-  { x1: 110, y1: 2,  x2: -10, y2: 70,  angle: 160 },
+  { x1: 110, y1: 2,  x2: -10, y2: 70 },
   // Steep drop: top → bottom-right
-  { x1: 10,  y1: -5, x2: 90,  y2: 80,  angle: 50 },
+  { x1: 10,  y1: -5, x2: 90,  y2: 80 },
   // Shallow: left → far right
-  { x1: -15, y1: 20, x2: 120, y2: 35,  angle: 8 },
+  { x1: -15, y1: 20, x2: 120, y2: 35 },
 ] as const;
 
 const SS_COLORS = [
@@ -78,11 +85,17 @@ function fireShootingStar(): void {
   host.classList.remove('is-firing');
   void host.offsetWidth; // force reflow to restart animation
 
-  host.style.setProperty('--ss-x1', `${dir.x1}vw`);
-  host.style.setProperty('--ss-y1', `${dir.y1 + yJitter}vh`);
-  host.style.setProperty('--ss-x2', `${dir.x2}vw`);
-  host.style.setProperty('--ss-y2', `${dir.y2 + yJitter}vh`);
-  host.style.setProperty('--ss-angle', `${dir.angle}deg`);
+  // The angle depends on the screen shape, so it is measured along the real path.
+  const x1 = (dir.x1 / 100) * window.innerWidth;
+  const y1 = ((dir.y1 + yJitter) / 100) * window.innerHeight;
+  const dx = ((dir.x2 - dir.x1) / 100) * window.innerWidth;
+  const dy = ((dir.y2 - dir.y1) / 100) * window.innerHeight;
+
+  host.style.setProperty('--ss-x1', `${x1}px`);
+  host.style.setProperty('--ss-y1', `${y1}px`);
+  host.style.setProperty('--ss-dx', `${dx}px`);
+  host.style.setProperty('--ss-dy', `${dy}px`);
+  host.style.setProperty('--ss-angle', `${Math.atan2(dy, dx)}rad`);
   host.style.setProperty('--ss-trail', trailColor);
   host.style.setProperty('--ss-glow', glowColor);
 
@@ -100,14 +113,14 @@ function setupUfo(reduced: boolean): void {
   } catch {
     /* ignore */
   }
-  const footer = document.querySelector('footer, .terminal-footer, .site-footer');
+  const footer = document.querySelector('footer.status-bar');
   if (!(footer instanceof HTMLElement)) return;
 
   const io = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) {
-          fireUfo(host);
+          fireUfo(host, footer);
           try { sessionStorage.setItem('decor:ufo-fired', '1'); } catch { /* ignore */ }
           io.disconnect();
           break;
@@ -119,7 +132,10 @@ function setupUfo(reduced: boolean): void {
   io.observe(footer);
 }
 
-function fireUfo(host: HTMLElement): void {
+function fireUfo(host: HTMLElement, footer: HTMLElement): void {
+  // The lane ends at the footer's top edge and scrolls with it.
+  const lane = host.parentElement!;
+  lane.style.top = `${footer.offsetTop - lane.offsetHeight}px`;
   host.classList.remove('is-firing');
   void host.offsetWidth;
   host.classList.add('is-firing');
@@ -130,14 +146,18 @@ function setupParallax(reduced: boolean): void {
   if (reduced) return;
   const nodes = document.querySelectorAll<HTMLElement>('.decor--parallax');
   if (!nodes.length) return;
+  // The factor never changes, so it is read once and not on every scroll.
+  const items = Array.from(nodes, (el) => ({
+    el,
+    factor: parseFloat(el.style.getPropertyValue('--decor-parallax') || '0.1'),
+  }));
   let ticking = false;
 
   const update = (): void => {
     const y = window.scrollY;
-    nodes.forEach((el) => {
-      const m = parseFloat(el.style.getPropertyValue('--decor-parallax') || '0.1');
-      el.style.setProperty('--decor-scroll', `${(-y * m).toFixed(2)}px`);
-    });
+    for (const { el, factor } of items) {
+      el.style.setProperty('--decor-scroll', `${(-y * factor).toFixed(2)}px`);
+    }
     ticking = false;
   };
 

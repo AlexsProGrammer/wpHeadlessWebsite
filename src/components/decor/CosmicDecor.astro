@@ -10,7 +10,7 @@
  * sliding-window-of-2 no-repeat guarantee. Density adapts to viewport.
  */
 import CosmicIcons from './CosmicIcons.astro';
-import { factoids, type IconName } from './decor-icons';
+import { factoids, motionDuration, type IconName } from './decor-icons';
 
 interface Props {
   /** Restrict the pool — legal pages get a calmer subset, minimal = no columns. */
@@ -82,8 +82,9 @@ interface DecorItem {
   rotate: number;
   motion: string;
   accent: string;
-  variant: 0 | 1 | 2;
   parallax: number;
+  duration: number;
+  delay: number;
 }
 
 function buildColumn(count: number): DecorItem[] {
@@ -91,6 +92,8 @@ function buildColumn(count: number): DecorItem[] {
   const band = 100 / count;
   for (let i = 0; i < count; i++) {
     const baseTop = i * band + band * (0.15 + rng() * 0.7);
+    const motion = MOTION[Math.floor(rng() * MOTION.length)];
+    const duration = motionDuration(motion, rng());
     items.push({
       name: pick(),
       top: baseTop,
@@ -98,9 +101,11 @@ function buildColumn(count: number): DecorItem[] {
       tx: Math.round((rng() - 0.5) * 54), // -27..+27 px random horizontal scatter
       scale: 0.5 + rng() * 0.55,
       rotate: Math.floor(rng() * 360) - 180,
-      motion: MOTION[Math.floor(rng() * MOTION.length)],
+      motion,
+      duration,
+      // Negative: each piece starts somewhere inside its cycle, without a pause.
+      delay: -rng() * duration,
       accent: ACCENTS[Math.floor(rng() * ACCENTS.length)],
-      variant: (Math.floor(rng() * 3)) as 0 | 1 | 2,
       parallax: 0.05 + rng() * 0.18,
     });
   }
@@ -119,10 +124,10 @@ const rightColumn = buildColumn(perColumn);
     {leftColumn.map((it) => (
       <span
         class={`decor ${it.motion}`}
-        style={`--decor-top:${it.top}%; --decor-offset:${it.offset}px; --decor-tx:${it.tx}px; --decor-scale:${it.scale}; --decor-rot:${it.rotate}deg; --decor-accent:${it.accent}; --decor-parallax:${it.parallax};`}
+        style={`--decor-top:${it.top}%; --decor-offset:${it.offset}px; --decor-tx:${it.tx}px; --decor-scale:${it.scale}; --decor-rot:${it.rotate}deg; --decor-accent:${it.accent}; --decor-parallax:${it.parallax}; --decor-duration:${it.duration.toFixed(2)}s; --decor-delay:${it.delay.toFixed(2)}s;`}
         data-tip={factoids[it.name]}
       >
-        <CosmicIcons name={it.name} variant={it.variant} />
+        <span class="decor-art"><CosmicIcons name={it.name} /></span>
       </span>
     ))}
   </div>
@@ -132,19 +137,21 @@ const rightColumn = buildColumn(perColumn);
     {rightColumn.map((it) => (
       <span
         class={`decor ${it.motion}`}
-        style={`--decor-top:${it.top}%; --decor-offset:${it.offset}px; --decor-tx:${it.tx}px; --decor-scale:${it.scale}; --decor-rot:${it.rotate}deg; --decor-accent:${it.accent}; --decor-parallax:${it.parallax};`}
+        style={`--decor-top:${it.top}%; --decor-offset:${it.offset}px; --decor-tx:${it.tx}px; --decor-scale:${it.scale}; --decor-rot:${it.rotate}deg; --decor-accent:${it.accent}; --decor-parallax:${it.parallax}; --decor-duration:${it.duration.toFixed(2)}s; --decor-delay:${it.delay.toFixed(2)}s;`}
         data-tip={factoids[it.name]}
       >
-        <CosmicIcons name={it.name} variant={it.variant} />
+        <span class="decor-art"><CosmicIcons name={it.name} /></span>
       </span>
     ))}
   </div>
 
   <!-- One-shot event mounts -->
   <span class="decor-event decor-event--shooting" aria-hidden="true"></span>
-  <span class="decor-event decor-event--ufo" aria-hidden="true">
-    <CosmicIcons name="ufo" variant={0} />
-  </span>
+  <div class="decor-lane" aria-hidden="true">
+    <span class="decor-event decor-event--ufo">
+      <CosmicIcons name="ufo" />
+    </span>
+  </div>
 </div>
 
 <script>

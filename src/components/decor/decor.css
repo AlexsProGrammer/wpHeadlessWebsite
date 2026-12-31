@@ -37,7 +37,8 @@
   transform:
     translateX(var(--decor-tx, 0px))
     translateY(var(--decor-scroll, 0));
-  transition: opacity 260ms ease, filter 260ms ease, transform 260ms var(--transition-spring, cubic-bezier(0.16,1,0.3,1));
+  /* No transition on `transform`: it would make the parallax lag behind the scroll. */
+  transition: opacity 260ms ease, filter 260ms ease;
   filter: drop-shadow(0 0 6px color-mix(in srgb, var(--decor-accent, #00f0ff) 35%, transparent));
   pointer-events: auto;
   will-change: transform, opacity;
@@ -52,9 +53,15 @@
   display: block;
   color: rgba(255, 255, 255, 0.75);
   overflow: visible;
-  /* Rotation + scale live here so the parent layout box (and ::after tooltip) stays stable */
+}
+
+/* Start angle and size sit on a wrapper, so the spin on the <svg> runs from 0 to 360°
+   and the layout box (with the ::after tooltip) stays stable. */
+.decor-art {
+  display: block;
+  width: 100%;
+  height: 100%;
   transform: rotate(var(--decor-rot, 0deg)) scale(var(--decor-scale, 1));
-  transform-origin: 50% 50%;
 }
 
 .decor:hover {
@@ -128,15 +135,14 @@
   50%      { translate: 0 -10px; }
 }
 .decor--drift {
-  animation: decor-drift 7s ease-in-out infinite;
-  animation-delay: calc(var(--decor-top, 0) * -0.07s);
+  animation: decor-drift var(--decor-duration, 7s) ease-in-out var(--decor-delay, 0s) infinite;
 }
 
 @keyframes decor-rotate {
   to { rotate: 360deg; }
 }
 .decor--rotate svg {
-  animation: decor-rotate 24s linear infinite;
+  animation: decor-rotate var(--decor-duration, 24s) linear var(--decor-delay, 0s) infinite;
   transform-origin: 50% 50%;
 }
 
@@ -144,7 +150,7 @@
   0%, 100% { opacity: 0.4; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--decor-accent, #00f0ff) 25%, transparent)); }
   50%      { opacity: 0.95; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--decor-accent, #00f0ff) 75%, transparent)); }
 }
-.decor--twinkle { animation: decor-twinkle 4.5s ease-in-out infinite; }
+.decor--twinkle { animation: decor-twinkle var(--decor-duration, 4.5s) ease-in-out var(--decor-delay, 0s) infinite; }
 
 .decor--parallax {
   /* transform already includes --decor-scroll; JS sets that variable */
@@ -155,7 +161,7 @@
 /* --- one-shot: shooting star --- */
 .decor-event--shooting {
   position: fixed;
-  /* Positioned via JS-set CSS vars: --ss-x1/y1 = start, --ss-x2/y2 = end */
+  /* Set in px by JS: --ss-x1/y1 = start, --ss-dx/dy = distance travelled */
   top: var(--ss-y1, 15vh);
   left: var(--ss-x1, -15vw);
   width: 34vw;
@@ -184,10 +190,7 @@
   6%   { opacity: 1; }
   100% {
     transform:
-      translate(
-        calc(var(--ss-x2, 120vw) - var(--ss-x1, -15vw)),
-        calc(var(--ss-y2, 60vh)  - var(--ss-y1, 15vh))
-      )
+      translate(var(--ss-dx, 135vw), var(--ss-dy, 45vh))
       rotate(var(--ss-angle, 14deg));
     opacity: 0;
   }
@@ -197,16 +200,25 @@
 }
 
 /* --- one-shot: UFO fly-by (near footer) --- */
+/* A strip that JS places right above the footer. It clips the ship at the page
+   edges, so the flight never adds horizontal scrolling. */
+.decor-lane {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc(clamp(50px, 6vw, 90px) + 40px);
+  overflow: clip;
+  pointer-events: none;
+  z-index: 3;
+}
 .decor-event--ufo {
-  position: fixed;
-  bottom: clamp(60px, 8vh, 120px);
+  position: absolute;
+  bottom: 0;
   left: -20vw;
   width: clamp(80px, 10vw, 140px);
   height: clamp(50px, 6vw, 90px);
   color: #fff;
   opacity: 0;
-  pointer-events: none;
-  z-index: 3;
   filter: drop-shadow(0 0 14px color-mix(in srgb, var(--neon-blue) 70%, transparent));
   --decor-accent: var(--neon-blue);
 }
