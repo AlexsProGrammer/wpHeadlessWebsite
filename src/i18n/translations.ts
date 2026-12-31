@@ -88,6 +88,22 @@ export const translations: Record<string, Translations> = {
     'terminal.notfound.hint': 'Tippe <em>help</em> für verfügbare Befehle.',
 
     // Footer
+    // Events
+    'greeting.morning': 'Guten Morgen. Schön, dass du da bist.',
+    'greeting.day': 'Guten Tag. Schön, dass du da bist.',
+    'greeting.evening': 'Guten Abend. Schön, dass du da bist.',
+    'greeting.night': 'Noch wach? Schön, dass du da bist.',
+    'footer.thanks': 'Danke fürs Vorbeischauen 👋',
+    'event.astronaut': 'Hi, ich bin Alex. Kaffee? ☕',
+    'event.wish': 'Wunsch registriert ✨',
+    'terminal.help.hidden': '…und ein paar versteckte.',
+    'terminal.coffee': 'Kaffee ist fertig.',
+    'terminal.whoami': 'Ein Gast mit gutem Geschmack.',
+    'terminal.launch': 'Start eingeleitet. Schau nach oben.',
+    'terminal.hire': 'Zugriff gewährt. Schreib mir:',
+    'terminal.hire.subject': 'Projektanfrage',
+    'terminal.welcome': 'Willkommen zurück, Commander.',
+
     'footer.engine': 'Engine:',
     'footer.projects': 'Projekte:',
     'footer.built': 'Stand:',
@@ -223,7 +239,7 @@ export const translations: Record<string, Translations> = {
     'datenschutz.4.li.ip': 'IP-Adresse',
     'datenschutz.4.p.server.legal': 'Eine Zusammenführung dieser Daten mit anderen Datenquellen wird nicht vorgenommen. Die Erfassung dieser Daten erfolgt auf Grundlage von Art. 6 Abs. 1 lit. f DSGVO. Der Websitebetreiber hat ein berechtigtes Interesse an der technisch fehlerfreien Darstellung und der Optimierung seiner Website - hierzu müssen die Server-Log-Dateien erfasst werden.',
     'datenschutz.4.h.storage': 'Speicherung in Ihrem Browser',
-    'datenschutz.4.p.storage': 'Diese Website legt einige Einstellungen im Speicher Ihres Browsers ab. Die Daten bleiben auf Ihrem Gerät und werden nicht an mich übertragen. Im <em>localStorage</em> wird die gewählte Sprache gespeichert, bis Sie die Websitedaten in Ihrem Browser löschen. Im <em>sessionStorage</em> werden folgende Angaben gespeichert, bis Sie den Tab schließen: ob das Intro bereits lief, Ihre Scrollposition, der zuletzt gewählte Bereich der Startseite, das Design einer Projektseite und ob eine kleine Animation bereits gezeigt wurde. Die Speicherung dient nur der Darstellung der Website (§ 25 Abs. 2 Nr. 2 TDDDG).',
+    'datenschutz.4.p.storage': 'Diese Website legt einige Einstellungen im Speicher Ihres Browsers ab. Die Daten bleiben auf Ihrem Gerät und werden nicht an mich übertragen. Im <em>localStorage</em> werden die gewählte Sprache und ein Vermerk, dass Sie diese Website schon einmal besucht haben, gespeichert, bis Sie die Websitedaten in Ihrem Browser löschen. Im <em>sessionStorage</em> werden folgende Angaben gespeichert, bis Sie den Tab schließen: ob das Intro bereits lief, Ihre Scrollposition, der zuletzt gewählte Bereich der Startseite, das Design einer Projektseite, ob Sie schon früher hier waren und welche kleinen Animationen bereits gezeigt wurden. Der Besuchsvermerk dient nur dazu, Sie bei Ihrer Rückkehr im Terminal zu begrüßen. Die Speicherung dient nur der Darstellung der Website (§ 25 Abs. 2 Nr. 2 TDDDG).',
     'datenschutz.4.h.email': 'Anfrage per E-Mail',
     'datenschutz.4.p.email': 'Wenn Sie mich per E-Mail kontaktieren, wird Ihre Anfrage inklusive aller daraus hervorgehenden personenbezogenen Daten (Name, Anfrage) zum Zwecke der Bearbeitung Ihres Anliegens bei mir gespeichert und verarbeitet. Diese Daten gebe ich nicht ohne Ihre Einwilligung weiter. Die Verarbeitung dieser Daten erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b DSGVO.',
     'datenschutz.5.title': '5. Externe Dienste und Schriftarten',
@@ -336,6 +352,22 @@ export const translations: Record<string, Translations> = {
     'terminal.notfound.hint': 'Type <em>help</em> for available commands.',
 
     // Footer
+    // Events
+    'greeting.morning': 'Good morning. Nice to have you here.',
+    'greeting.day': 'Good afternoon. Nice to have you here.',
+    'greeting.evening': 'Good evening. Nice to have you here.',
+    'greeting.night': 'Still up? Nice to have you here.',
+    'footer.thanks': 'Thanks for stopping by 👋',
+    'event.astronaut': "Hi, I'm Alex. Coffee? ☕",
+    'event.wish': 'Wish registered ✨',
+    'terminal.help.hidden': '…and a few hidden ones.',
+    'terminal.coffee': 'Coffee is ready.',
+    'terminal.whoami': 'A guest with good taste.',
+    'terminal.launch': 'Launch initiated. Look up.',
+    'terminal.hire': 'Access granted. Write to me:',
+    'terminal.hire.subject': 'Project enquiry',
+    'terminal.welcome': 'Welcome back, Commander.',
+
     'footer.engine': 'Engine:',
     'footer.projects': 'Projects:',
     'footer.built': 'Built:',
@@ -471,7 +503,7 @@ export const translations: Record<string, Translations> = {
     'datenschutz.4.li.ip': 'IP address',
     'datenschutz.4.p.server.legal': 'This data is not merged with other data sources. This data is collected on the basis of Art. 6(1)(f) GDPR. The website operator has a legitimate interest in the technically error-free presentation and optimization of their website - for this purpose, the server log files must be collected.',
     'datenschutz.4.h.storage': 'Storage in Your Browser',
-    'datenschutz.4.p.storage': 'This website keeps a few settings in your browser storage. The data stays on your device and is not sent to me. <em>localStorage</em> holds the language you chose until you delete the website data in your browser. <em>sessionStorage</em> holds the following until you close the tab: whether the intro has already played, your scroll position, the section you last selected on the home page, the design of a project page, and whether a small animation has already been shown. This storage only serves to display the website (§ 25 (2) no. 2 TDDDG).',
+    'datenschutz.4.p.storage': 'This website keeps a few settings in your browser storage. The data stays on your device and is not sent to me. <em>localStorage</em> holds the language you chose and a note that you have visited this website before, until you delete the website data in your browser. <em>sessionStorage</em> holds the following until you close the tab: whether the intro has already played, your scroll position, the section you last selected on the home page, the design of a project page, whether you have been here before, and which small animations have already been shown. The visit note is only used to greet you in the terminal when you return. This storage only serves to display the website (§ 25 (2) no. 2 TDDDG).',
     'datenschutz.4.h.email': 'Inquiry by Email',
     'datenschutz.4.p.email': 'If you contact me by email, your inquiry including all resulting personal data (name, inquiry) will be stored and processed by me for the purpose of processing your request. I do not pass on this data without your consent. Processing of this data is based on Art. 6(1)(b) GDPR.',
     'datenschutz.5.title': '5. External Services and Fonts',

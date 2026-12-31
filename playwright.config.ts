@@ -7,7 +7,7 @@ const MOCK = 'http://127.0.0.1:4555';
 const site = (name: string, port: number, apiPath: string) => ({
   command: `pnpm exec astro build --outDir dist-test/${name} && pnpm exec astro preview --outDir dist-test/${name} --host 127.0.0.1 --port ${port} --ignore-lock`,
   url: `http://127.0.0.1:${port}`,
-  env: { PUBLIC_WP_API_URL: `${MOCK}${apiPath}` },
+  env: { PUBLIC_WP_API_URL: `${MOCK}${apiPath}`, PUBLIC_EVENT_SWITCH: '1' },
   reuseExistingServer: false,
   timeout: 120_000,
 });

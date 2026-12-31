@@ -178,60 +178,163 @@
 
 /* --- footer companion removed: was causing a visually-pinned icon --- */
 
-/* --- one-shot: shooting star --- */
-.decor-event--shooting {
+/* --- events: the director creates these elements and removes them again --- */
+/* Covers the screen and clips, so that nothing adds scrolling. */
+.event-sky {
   position: fixed;
-  /* Set in px by JS: --ss-x1/y1 = start, --ss-dx/dy = distance travelled */
-  top: var(--ss-y1, 15vh);
-  left: var(--ss-x1, -15vw);
-  width: 34vw;
-  height: 4px;
+  inset: 0;
+  overflow: clip;
   pointer-events: none;
   z-index: 3;
 }
-.decor-event--shooting::before {
+
+/* shooting star: start and distance are set in px by the script */
+.event-star {
+  position: absolute;
+  top: var(--ss-y1);
+  left: var(--ss-x1);
+  width: 34vw;
+  height: 4px;
+  opacity: 0;
+  animation: decor-shooting 2.3s cubic-bezier(0.2, 0.5, 0.3, 1) forwards;
+}
+.event-star::before {
   content: '';
   position: absolute;
   inset: 0;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    color-mix(in srgb, var(--ss-trail, var(--neon-pink)) 80%, transparent) 55%,
+    color-mix(in srgb, var(--ss-trail) 80%, transparent) 55%,
     #fff 100%
   );
   border-radius: 999px;
-  filter:
-    drop-shadow(0 0 8px var(--ss-glow, var(--neon-pink)))
-    drop-shadow(0 0 20px var(--ss-trail, var(--neon-blue)));
-  opacity: 0;
+  filter: drop-shadow(0 0 8px var(--ss-glow)) drop-shadow(0 0 20px var(--ss-trail));
+}
+/* A larger invisible click area around the head of the star. */
+.event-star-hit {
+  position: absolute;
+  right: -28px;
+  top: -26px;
+  width: 72px;
+  height: 56px;
+  pointer-events: auto;
+  cursor: pointer;
 }
 @keyframes decor-shooting {
-  0%   { transform: translate(0, 0) rotate(var(--ss-angle, 14deg)); opacity: 0; }
+  0%   { transform: translate(0, 0) rotate(var(--ss-angle)); opacity: 0; }
   6%   { opacity: 1; }
-  100% {
-    transform:
-      translate(var(--ss-dx, 135vw), var(--ss-dy, 45vh))
-      rotate(var(--ss-angle, 14deg));
-    opacity: 0;
-  }
-}
-.decor-event--shooting.is-firing::before {
-  animation: decor-shooting 1.9s cubic-bezier(0.15, 0.6, 0.2, 1) forwards;
+  80%  { opacity: 1; }
+  100% { transform: translate(var(--ss-dx), var(--ss-dy)) rotate(var(--ss-angle)); opacity: 0; }
 }
 
-/* --- one-shot: UFO fly-by (near footer) --- */
-/* A strip that JS places right above the footer. It clips the ship at the page
-   edges, so the flight never adds horizontal scrolling. */
-.decor-lane {
+.event-spark {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: var(--color-human);
+  box-shadow: 0 0 8px var(--color-human);
+  pointer-events: none;
+  z-index: 96;
+}
+
+.event-bubble {
   position: absolute;
+  z-index: 96;
+  max-width: min(260px, calc(100vw - 16px));
+  padding: 0.55rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--color-human) 55%, transparent);
+  border-radius: var(--radius-md);
+  background: rgba(12, 10, 26, 0.94);
+  color: var(--color-human);
+  font-size: 0.85rem;
+  text-decoration: none;
+  animation: fadeIn 0.25s ease;
+}
+div.event-bubble { pointer-events: none; }
+
+.event-paper {
+  position: fixed;
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+  z-index: 96;
+}
+
+.event-satellite {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+}
+.event-satellite .sat-dish {
+  transform-box: view-box;
+  transform-origin: 32px 23px;
+}
+.event-ping {
+  position: absolute;
+  left: 8px;
+  top: -16px;
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid var(--neon-blue);
+  border-radius: 50%;
+  opacity: 0;
+  animation: event-ping 1s ease-out 2;
+}
+@keyframes event-ping {
+  0%   { transform: scale(0.2); opacity: 0.9; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
+/* fly-by: a strip that clips at the page edges */
+.flyby-lane {
   left: 0;
   right: 0;
-  height: calc(clamp(50px, 6vw, 90px) + 40px);
+  height: clamp(72px, 9vw, 110px);
   overflow: clip;
   pointer-events: none;
   z-index: 3;
 }
-.decor-event--ufo {
+.flyby-lane--footer { position: absolute; }
+.flyby-lane--top { position: fixed; top: 0; }
+.flyby-ship {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(72px, 8vw, 116px);
+  aspect-ratio: 2;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--neon-blue) 55%, transparent));
+}
+.flyby-ship svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ship-arm { transform-box: view-box; transform-origin: 65px 21px; }
+.ship-flame {
+  transform-box: view-box;
+  transform-origin: 19px 28px;
+  animation: ship-flame 0.18s linear infinite alternate;
+}
+@keyframes ship-flame { to { transform: scaleX(0.7); } }
+.flyby-glow {
+  position: absolute;
+  top: 0;
+  left: -40px;
+  width: 80px;
+  height: 40px;
+  opacity: 0;
+  background: radial-gradient(closest-side, var(--color-human), transparent);
+}
+.flyby-particle {
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-human);
+  opacity: 0;
+}
+.flyby-ufo {
   position: absolute;
   bottom: 0;
   left: -20vw;
@@ -241,17 +344,15 @@
   opacity: 0;
   filter: drop-shadow(0 0 14px color-mix(in srgb, var(--neon-blue) 70%, transparent));
   --decor-accent: var(--neon-blue);
+  animation: decor-ufo-flyby 4.8s cubic-bezier(0.4, 0, 0.3, 1) forwards;
 }
-.decor-event--ufo svg { width: 100%; height: 100%; }
+.flyby-ufo svg { width: 100%; height: 100%; }
 @keyframes decor-ufo-flyby {
   0%   { transform: translateX(0) translateY(0); opacity: 0; }
   10%  { opacity: 1; }
   45%  { transform: translateX(60vw) translateY(-8px); opacity: 1; }
   55%  { transform: translateX(70vw) translateY(-4px); opacity: 1; }
   100% { transform: translateX(140vw) translateY(-24px); opacity: 0; }
-}
-.decor-event--ufo.is-firing {
-  animation: decor-ufo-flyby 4.8s cubic-bezier(0.4, 0, 0.3, 1) forwards;
 }
 
 /* --- DecorBreak (scattered, no dividers) --- */
@@ -306,17 +407,14 @@
   .decor--drift,
   .decor--rotate svg,
   .decor--twinkle,
-  .art-blink,
-  .decor-event--shooting.is-firing::before,
-  .decor-event--ufo.is-firing {
+  .art-blink {
     animation: none !important;
   }
-  .decor-event--shooting, .decor-event--ufo { display: none; }
 }
 
 /* --- print: hide all decor --- */
 @media print {
-  .cosmic-decor, .decor-break { display: none !important; }
+  .cosmic-decor, .decor-break, .event-sky, .event-bubble { display: none !important; }
 }
 
 /* Touch screens cannot hover, and the invisible tooltips widen the page. */

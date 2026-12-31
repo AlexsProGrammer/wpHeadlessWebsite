@@ -19,7 +19,7 @@ function terminalKeys(lang: string): Record<string, string> {
   const all = translations[lang] ?? {};
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(all)) {
-    if (k.startsWith('terminal.')) out[k] = v;
+    if (k.startsWith('terminal.') || k.startsWith('greeting.')) out[k] = v;
   }
   return out;
 }
@@ -400,6 +400,8 @@ const termData = {
 <script>
   import Lenis from "lenis";
   import { prefersReducedMotion, onMotionChange } from "../lib/motion";
+  import { director } from "./decor/event-director";
+  import { greetingKey } from "./decor/events/time";
 
   const dataEl = document.getElementById("terminal-data");
   const data = dataEl ? JSON.parse(dataEl.textContent || "{}") : {};
@@ -493,11 +495,17 @@ const termData = {
   // The commands whose output is on screen, so that it can be rebuilt.
   let shownCommands: string[] = [];
 
-  function runCommand(cmd: string): void {
+  /** `replay` prints again, for example in another language, without side effects. */
+  function runCommand(cmd: string, replay = false): void {
     const trimmed = cmd.trim().toLowerCase();
     if (!trimmed) return;
 
     shownCommands.push(trimmed);
+    // Not a command: the greeting for returning visitors.
+    if (trimmed === ":welcome") {
+      appendOutput(`<em>${t('terminal.welcome')}</em>`);
+      return;
+    }
     appendCmd(trimmed);
 
     switch (trimmed) {
@@ -509,7 +517,8 @@ const termData = {
           `  <em>projects</em>  - ${t('terminal.help.projects')}\n` +
           `  <em>contact</em>   - ${t('terminal.help.contact')}\n` +
           `  <em>skills</em>    - ${t('terminal.help.skills')}\n` +
-          `  <em>clear</em>     - ${t('terminal.help.clear')}`
+          `  <em>clear</em>     - ${t('terminal.help.clear')}\n\n` +
+          t('terminal.help.hidden')
         );
         break;
 
@@ -581,6 +590,27 @@ const termData = {
           updateScrollUI(0, 0, 0);
         }
         return;
+
+      case "coffee":
+        appendOutput(`   ) )\n  ( (\n c[___]\n\n${t('terminal.coffee')}`);
+        break;
+
+      case "whoami":
+        appendOutput(`${t('terminal.whoami')} <em>${t(greetingKey())}</em>`);
+        break;
+
+      case "launch":
+        appendOutput(t('terminal.launch'));
+        if (!replay) director.request('launch');
+        break;
+
+      case "sudo hire alex":
+        appendOutput(
+          `${t('terminal.hire')}\n` +
+          `<a href="mailto:${escapeHtml(data.email)}?subject=${encodeURIComponent(t('terminal.hire.subject'))}">${escapeHtml(data.email)}</a>`
+        );
+        if (!replay) history?.querySelector<HTMLAnchorElement>('.cmd-output:last-child a')?.focus({ preventScroll: true });
+        break;
 
       default:
         appendOutput(
@@ -838,8 +868,10 @@ const termData = {
       const commands = shownCommands;
       shownCommands = [];
       history.innerHTML = "";
-      commands.forEach(runCommand);
+      commands.forEach((command) => runCommand(command, true));
     });
+
+    window.addEventListener("terminal:welcome", () => runCommand(":welcome"));
 
     // Auto-run "contact" on load
     runCommand("contact");

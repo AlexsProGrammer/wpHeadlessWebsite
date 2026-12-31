@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.0.18] - 2026-12-31
+
+Plan 10.
+
+### Added
+- **Event director**: one module decides when an event may run: one at a time, 25 s between automatic events, never while the visitor types or holds the pointer down, never before the intro ends. Animation code loads only when an event starts
+- **Footer fly-by** (E2): a small ship of its own crosses above the footer once per session and the status line says thank you. About one time in five the UFO flies instead
+- **Greeting** (E1) below the hero buttons, by the visitor's time of day
+- **Astronaut** (E3): waves on hover or tap and offers a coffee by email. The home page now always shows one
+- **Terminal** (E10): hidden commands `coffee`, `launch`, `whoami` and `sudo hire alex`
+- **Paper rocket** (E4) from email links, **wishes** (E5) on shooting stars and a **welcome back** (E6) in the terminal
+- **Munich sky** (E7): the nebula colours follow the time in Munich
+- **Own constellation** (E8): clicks on empty hero sky set up to 8 stars that fade after 20 s
+- **Satellite** (E9) after 40 s without input
+- Test switch `?event=` (development and test builds only) and browser tests for the events
+
+### Changed
+- The shooting star and the UFO run through the director and are removed from the page afterwards
+- With reduced motion the greetings and the thank-you text still appear, without movement
+- The privacy policy names the visit note kept in `localStorage`
+
 ## [0.0.17] - 2026-12-31
 
 Plan 09, phase 1 and the reference drawing of phase 2.

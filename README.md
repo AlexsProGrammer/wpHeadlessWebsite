@@ -20,6 +20,10 @@ No WordPress at hand? Run `node tests/mock-wp.mjs` in one terminal, and in anoth
 PUBLIC_WP_API_URL=http://127.0.0.1:4555/wp-json/wp/v2 pnpm dev
 ```
 
+## Events
+
+Small animations live in `src/components/decor/events/`; `event-director.ts` decides when they may run. In `pnpm dev`, or in a build with `PUBLIC_EVENT_SWITCH=1`, add `?event=` to a URL to start one: `flyby`, `launch`, `shooting`, `satellite`, `astronaut`, `paper`, `greeting`, `welcome`. `?hour=19` sets the time of day for the greeting and the sky.
+
 ## WordPress data
 
 Everything from WordPress is cleaned in `src/lib/normalize.ts` before a component sees it:

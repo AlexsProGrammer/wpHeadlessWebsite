@@ -15,9 +15,11 @@ interface Props {
   theme?: 'default' | 'legal';
   /** Hard cap on number of icons (1 or 2). Default: up to 2. */
   max?: 1 | 2;
+  /** Draws this icon first, instead of a random one. */
+  first?: IconName;
 }
 
-const { id, theme = 'default', max = 2 } = Astro.props;
+const { id, theme = 'default', max = 2, first } = Astro.props;
 
 const FULL_POOL: IconName[] = [
   'astronaut', 'iss', 'satellite', 'asteroid', 'planet', 'saturn',
@@ -85,7 +87,7 @@ const items: BreakItem[] = Array.from({ length: count }, (_, i) => {
   const motion = MOTIONS[Math.floor(rng() * MOTIONS.length)];
   const duration = motionDuration(motion, rng());
   return {
-    name: pick(),
+    name: i === 0 && first ? first : pick(),
     accent: ACCENTS[Math.floor(rng() * ACCENTS.length)],
     scale: 0.55 + rng() * 0.55,
     rotate: Math.floor(rng() * 41) - 20,

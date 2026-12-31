@@ -3,8 +3,7 @@
  * CosmicDecor — site-wide decoration frame.
  *
  * Renders two fixed-positioned columns of floating cosmic icons that scroll
- * with the page body plus reserved mount points for one-shot animations
- * (shooting-star on page-load, UFO on footer intersection).
+ * with the page body. The one-shot events are in `events/`.
  *
  * Placement is deterministic per-pathname via a mulberry32 seeded RNG with a
  * sliding-window-of-2 no-repeat guarantee. Density adapts to viewport.
@@ -145,13 +144,8 @@ const rightColumn = buildColumn(perColumn);
     ))}
   </div>
 
-  <!-- One-shot event mounts -->
-  <span class="decor-event decor-event--shooting" aria-hidden="true"></span>
-  <div class="decor-lane" aria-hidden="true">
-    <span class="decor-event decor-event--ufo">
-      <CosmicIcons name="ufo" />
-    </span>
-  </div>
+  <!-- Copied by the footer fly-by. Events create and remove all other elements. -->
+  <template id="tpl-ufo"><CosmicIcons name="ufo" /></template>
 </div>
 
 <script>
