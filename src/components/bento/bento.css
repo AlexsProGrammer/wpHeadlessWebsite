@@ -1,0 +1,637 @@
+/* Styles of the sliding bento. Global, because the topic components share them;
+   every rule that could match elsewhere starts at .bento-section or a bento class. */
+/* Names the section for screen readers and search engines; the tabs show it visually. */
+.bento-section .bento-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .bento-section .cat-label { min-height: 44px; flex-shrink: 0; white-space: nowrap; }
+}
+
+/* ── Section shell ───────────────────────────────────── */
+.bento-section {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 4rem 1.5rem 5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+}
+/* Step 2.2 — luxury capsule shell */
+.bento-section .category-row {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 0.35rem 0.5rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+/* Step 2.3 — electric neon tab labels */
+.bento-section .cat-label {
+  border: 0;
+  background: none;
+  font-family: inherit;
+  line-height: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  transition: color 0.35s ease, text-shadow 0.35s ease, background 0.35s ease;
+  cursor: pointer;
+}
+
+.bento-section .cat-label--active {
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 0 12px var(--neon-purple, rgba(168, 85, 247, 0.9));
+  background: rgba(138, 43, 226, 0.12);
+}
+
+.bento-section .cat-label:not(.cat-label--active):hover {
+  color: rgba(255, 255, 255, 0.82);
+  text-shadow: 0 0 8px rgba(0, 210, 255, 0.3);
+}
+
+/* ── Bento container ─────────────────────────────────── */
+.bento-section .bento-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 220px 180px 220px;
+  gap: 16px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  position: relative;
+}
+
+/* ── Card base (glass) ───────────────────────────────── */
+.bento-section .bento-card {
+  background: linear-gradient(
+    145deg,
+    rgba(8, 8, 18, 0.82) 0%,
+    rgba(12, 10, 22, 0.72) 40%,
+    rgba(8, 8, 16, 0.78) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+  position: relative;
+}
+
+/* Subtle noise texture overlay */
+.bento-section .bento-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 128px 128px;
+  z-index: 1;
+}
+
+.bento-section .orbit-card {
+  perspective: 1200px;
+  will-change: transform;
+  transition:
+    transform 0.4s cubic-bezier(0.33, 1, 0.68, 1),
+    border-color 0.4s ease,
+    box-shadow 0.5s ease;
+}
+
+/* Animated gradient border glow */
+.bento-section .orbit-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: var(--radius-lg);
+  opacity: 0;
+  z-index: -1;
+  background: conic-gradient(
+    from var(--glow-angle, 180deg),
+    rgba(120, 60, 255, 0.2),
+    rgba(0, 210, 255, 0.15),
+    rgba(255, 0, 160, 0.12),
+    rgba(120, 60, 255, 0.2)
+  );
+  filter: blur(18px);
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+  animation: border-spin 6s linear infinite paused;
+}
+
+@keyframes border-spin {
+  to { --glow-angle: 540deg; }
+}
+
+@property --glow-angle {
+  syntax: '<angle>';
+  initial-value: 180deg;
+  inherits: false;
+}
+
+.bento-section .orbit-card:hover::before {
+  opacity: 1;
+  animation-play-state: running;
+}
+
+.bento-section .orbit-card:hover {
+  transform: translateY(-6px) scale(1.01);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.45),
+    0 0 50px rgba(120, 60, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Suppress hover interference during FLIP transitions */
+.bento-section .is-transitioning .orbit-card {
+  transition: none !important;
+  pointer-events: none;
+}
+
+/* ── Card inner (3D flip container) ──────────────────── */
+.bento-section .card-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  border-radius: var(--radius-lg);
+  will-change: transform;
+}
+
+/* ── Card face ───────────────────────────────────────── */
+.bento-section .card-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  z-index: 2;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.bento-section .card-face-back {
+  transform: rotateY(180deg);
+  z-index: 1;
+}
+
+/* ── Topic content: hidden by default, shown when active ── */
+.bento-section .topic-content {
+  display: none;
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  padding: 1.2rem 1.4rem;
+  flex-direction: column;
+  gap: 0.2rem;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+.bento-section .topic-content.is-active {
+  display: flex;
+  opacity: 1;
+  height: 100%;
+}
+
+/* Position-aware overrides: N=wide, E=tall-3, S=small, W=tall-2 */
+.bento-section .topic-content[data-pos="0"] {
+  /* N — wide short: horizontal feel */
+  padding: 1.1rem 1.4rem;
+}
+
+.bento-section .topic-content[data-pos="1"] {
+  /* E — tall narrow: full vertical */
+  padding: 1.2rem 1.3rem;
+  justify-content: flex-start;
+}
+
+.bento-section .topic-content[data-pos="2"] {
+  /* S — small square: minimal */
+  padding: 0.8rem 1rem;
+  justify-content: center;
+}
+
+.bento-section .topic-content[data-pos="3"] {
+  /* W — tall 2-row */
+  padding: 1.1rem 1.3rem;
+}
+/* Step 0: orbit-0=N, orbit-1=E, orbit-2=S, orbit-3=W */
+.bento-section .layout-0 #sb-orbit-0 { grid-area: 1 / 1 / 2 / 3; }
+.bento-section .layout-0 #sb-orbit-1 { grid-area: 1 / 3 / 4 / 4; }
+.bento-section .layout-0 #sb-orbit-2 { grid-area: 3 / 2 / 4 / 3; }
+.bento-section .layout-0 #sb-orbit-3 { grid-area: 2 / 1 / 4 / 2; }
+.bento-section .layout-0 .card-center { grid-area: 2 / 2 / 3 / 3; }
+
+/* Step 1: orbit-3=N, orbit-0=E, orbit-1=S, orbit-2=W */
+.bento-section .layout-1 #sb-orbit-3 { grid-area: 1 / 1 / 2 / 3; }
+.bento-section .layout-1 #sb-orbit-0 { grid-area: 1 / 3 / 4 / 4; }
+.bento-section .layout-1 #sb-orbit-1 { grid-area: 3 / 2 / 4 / 3; }
+.bento-section .layout-1 #sb-orbit-2 { grid-area: 2 / 1 / 4 / 2; }
+.bento-section .layout-1 .card-center { grid-area: 2 / 2 / 3 / 3; }
+
+/* Step 2: orbit-2=N, orbit-3=E, orbit-0=S, orbit-1=W */
+.bento-section .layout-2 #sb-orbit-2 { grid-area: 1 / 1 / 2 / 3; }
+.bento-section .layout-2 #sb-orbit-3 { grid-area: 1 / 3 / 4 / 4; }
+.bento-section .layout-2 #sb-orbit-0 { grid-area: 3 / 2 / 4 / 3; }
+.bento-section .layout-2 #sb-orbit-1 { grid-area: 2 / 1 / 4 / 2; }
+.bento-section .layout-2 .card-center { grid-area: 2 / 2 / 3 / 3; }
+
+/* Step 3: orbit-1=N, orbit-2=E, orbit-3=S, orbit-0=W */
+.bento-section .layout-3 #sb-orbit-1 { grid-area: 1 / 1 / 2 / 3; }
+.bento-section .layout-3 #sb-orbit-2 { grid-area: 1 / 3 / 4 / 4; }
+.bento-section .layout-3 #sb-orbit-3 { grid-area: 3 / 2 / 4 / 3; }
+.bento-section .layout-3 #sb-orbit-0 { grid-area: 2 / 1 / 4 / 2; }
+.bento-section .layout-3 .card-center { grid-area: 2 / 2 / 3 / 3; }
+
+/* ── Center card — Step 2.4 deep cybernetic glassmorphism ── */
+.bento-section .card-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: linear-gradient(
+    145deg,
+    rgba(8, 6, 18, 0.88) 0%,
+    rgba(14, 10, 28, 0.78) 50%,
+    rgba(10, 8, 22, 0.84) 100%
+  );
+  border: 1px solid rgba(138, 43, 226, 0.14);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow);
+  gap: 0.5rem;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+  position: relative;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.bento-section .card-center:hover {
+  border-color: rgba(138, 43, 226, 0.3);
+  box-shadow: var(--glass-shadow-hover);
+}
+
+/* ── Step indicator — Step 2.5 crisp pipeline nodes ──── */
+.bento-section .step-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-bottom: 0.2rem;
+}
+
+.bento-section .step-num {
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.6);
+  padding: 0.15rem 0.3rem;
+  border-radius: var(--radius-sm);
+  transition: color 0.35s ease, text-shadow 0.35s ease, background 0.35s ease;
+  cursor: pointer;
+}
+
+.bento-section .step-num--active {
+  color: rgba(255, 255, 255, 0.92);
+  text-shadow: 0 0 10px rgba(138, 43, 226, 0.7), 0 0 20px rgba(0, 200, 255, 0.25);
+  background: rgba(138, 43, 226, 0.12);
+}
+
+.bento-section .step-line {
+  width: 24px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+  position: relative;
+  overflow: hidden;
+}
+
+.bento-section .step-line-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,
+    rgba(138, 43, 226, 0.85) 0%,
+    rgba(0, 210, 255, 0.7) 100%
+  );
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 999px;
+}
+
+/* Fill lines up to the active step */
+.bento-section .step-num--active ~ .step-line .step-line-fill,
+.bento-section .step-indicator .step-line:has(+ .step-num:not(.step-num--active)) .step-line-fill {
+  transform: scaleX(0);
+}
+
+/* ── Toggle track — Step 2.4 neon ambient backlit pill ─── */
+.bento-section .toggle-track {
+  position: relative;
+  width: 180px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: rgba(8, 6, 18, 0.6);
+  border: 1px solid rgba(138, 43, 226, 0.18);
+  box-shadow:
+    inset 0 3px 14px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 0 18px rgba(138, 43, 226, 0.12),
+    0 2px 12px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  z-index: 1;
+}
+
+.bento-section .toggle-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  font-weight: 300;
+  color: rgba(255, 255, 255, 0.6);
+  transition: color 0.3s, text-shadow 0.3s;
+  width: 20px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.bento-section .toggle-track:hover .toggle-arrow {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.bento-section .toggle-divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+}
+
+/* ── Toggle thumb (draggable knob) ───────────────────── */
+.bento-section .toggle-thumb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(230, 220, 240, 0.78) 100%
+  );
+  border: none;
+  cursor: grab;
+  touch-action: none;
+  box-shadow:
+    0 1px 4px rgba(0, 0, 0, 0.25),
+    0 4px 12px rgba(0, 0, 0, 0.15),
+    0 0 8px rgba(120, 60, 255, 0.1),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.06),
+    inset 0 1px 1px rgba(255, 255, 255, 1);
+  transition: box-shadow 0.25s;
+  outline: none;
+  -webkit-user-drag: none;
+  z-index: 2;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: thumb-pulse 3s ease-in-out infinite;
+}
+
+.bento-section .toggle-thumb-icon {
+  font-size: 0.85rem;
+  color: rgba(90, 50, 200, 0.65);
+  z-index: 3;
+  pointer-events: none;
+  line-height: 1;
+}
+
+.bento-section .toggle-thumb-shine {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.8) 0%,
+    transparent 50%
+  );
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.bento-section .toggle-thumb:hover {
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.3),
+    0 6px 20px rgba(0, 0, 0, 0.15),
+    0 0 18px rgba(120, 60, 255, 0.25),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.06),
+    inset 0 1px 1px rgba(255, 255, 255, 1);
+  animation: none;
+}
+
+.bento-section .toggle-thumb:active {
+  cursor: grabbing;
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.35),
+    0 4px 16px rgba(120, 60, 255, 0.3),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.06),
+    inset 0 1px 1px rgba(255, 255, 255, 1);
+  animation: none;
+}
+
+@keyframes thumb-pulse {
+  0%, 100% {
+    box-shadow:
+      0 1px 4px rgba(0, 0, 0, 0.25),
+      0 4px 12px rgba(0, 0, 0, 0.15),
+      0 0 8px rgba(120, 60, 255, 0.1),
+      inset 0 -1px 2px rgba(0, 0, 0, 0.06),
+      inset 0 1px 1px rgba(255, 255, 255, 1);
+  }
+  50% {
+    box-shadow:
+      0 1px 4px rgba(0, 0, 0, 0.25),
+      0 4px 12px rgba(0, 0, 0, 0.15),
+      0 0 18px rgba(120, 60, 255, 0.22),
+      inset 0 -1px 2px rgba(0, 0, 0, 0.06),
+      inset 0 1px 1px rgba(255, 255, 255, 1);
+  }
+}
+
+.bento-section .center-hint {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  margin-top: 0.1rem;
+}
+
+.bento-section .center-topic {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.65);
+  transition: opacity 0.2s;
+  margin-bottom: 0.15rem;
+}
+
+/* ── Profile tile ────────────────────────────────────── */
+
+@keyframes ring-spin {
+  to { transform: rotate(360deg); }
+}
+
+.bento-section .profile-role {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bento-section .profile-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.25);
+  letter-spacing: 0.04em;
+}
+
+.bento-section .profile-location svg {
+  opacity: 0.5;
+}
+
+/* ── View all card ───────────────────────────────────── */
+
+.bento-section .bento-viewall-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 5px;
+  width: 64px;
+  height: 44px;
+  margin: 0.15rem 0;
+}
+
+.bento-section .bento-viewall-grid span {
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.bento-section .bento-viewall-grid .viewall-grid--tall {
+  grid-row: span 2;
+}
+
+.bento-section .bento-viewall-grid .viewall-grid--wide {
+  grid-column: span 2;
+}
+
+/* ── Per-card glow color variants ────────────────────── */
+.bento-section .orbit-card.glow-purple::before {
+  background: conic-gradient(
+    from var(--glow-angle, 180deg),
+    rgba(120, 60, 255, 0.2),
+    rgba(80, 30, 200, 0.15),
+    rgba(160, 100, 255, 0.12),
+    rgba(120, 60, 255, 0.2)
+  );
+}
+
+.bento-section .orbit-card.glow-cyan::before {
+  background: conic-gradient(
+    from var(--glow-angle, 180deg),
+    rgba(0, 220, 255, 0.2),
+    rgba(0, 160, 220, 0.15),
+    rgba(80, 200, 255, 0.12),
+    rgba(0, 220, 255, 0.2)
+  );
+}
+
+.bento-section .orbit-card.glow-magenta::before {
+  background: conic-gradient(
+    from var(--glow-angle, 180deg),
+    rgba(255, 0, 160, 0.2),
+    rgba(200, 0, 140, 0.15),
+    rgba(255, 80, 200, 0.12),
+    rgba(255, 0, 160, 0.2)
+  );
+}
+
+.bento-section .orbit-card.glow-cyan:hover {
+  border-color: rgba(0, 220, 255, 0.15);
+}
+
+.bento-section .orbit-card.glow-magenta:hover {
+  border-color: rgba(255, 0, 160, 0.15);
+}
+
+.bento-section .orbit-card.glow-purple:hover {
+  border-color: rgba(120, 60, 255, 0.15);
+}
+
+/* ── Typing cursor ──────────────────────────────────── */
+.bento-section .typing-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  background: rgba(120, 60, 255, 0.8);
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  animation: cursor-blink 1s step-end infinite;
+}
+
+@keyframes cursor-blink {
+  0%, 50% { opacity: 1; }
+  51%, 100% { opacity: 0; }
+}
+
+/* ── Animated viewall grid ──────────────────────────── */
+.bento-section .bento-viewall-grid--animated span {
+  animation: grid-pulse 4s ease-in-out infinite;
+}
+
+.bento-section .bento-viewall-grid--animated span:nth-child(2) { animation-delay: 0.5s; }
+.bento-section .bento-viewall-grid--animated span:nth-child(3) { animation-delay: 1s; }
+.bento-section .bento-viewall-grid--animated span:nth-child(4) { animation-delay: 1.5s; }
+
+@keyframes grid-pulse {
+  0%, 100% { background: rgba(255, 255, 255, 0.03); border-color: rgba(255, 255, 255, 0.08); }
+  50% { background: rgba(120, 60, 255, 0.06); border-color: rgba(120, 60, 255, 0.15); }
+}

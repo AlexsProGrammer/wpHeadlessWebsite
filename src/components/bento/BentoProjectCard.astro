@@ -1,0 +1,92 @@
+---
+// One highlighted project. The first card is split into cover and text, the
+// other two stack them. Without a project it shows a "coming soon" placeholder.
+import type { ImageMetadataAttrs } from './types';
+import { asLang, localizePath, useTranslations } from '../../i18n';
+
+export interface BentoProject {
+  title: string;
+  excerpt: string;
+  slug: string;
+  cover: ImageMetadataAttrs | null;
+  techStack: string;
+}
+
+interface Props {
+  project: BentoProject | undefined;
+  /** 0, 1 or 2 */
+  index: number;
+}
+
+const { project, index } = Astro.props;
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const contentLang = lang === 'en' ? 'de' : undefined;
+
+const number = `0${index + 1}`;
+const badge = ['proj-badge--cyan', 'proj-badge--magenta', 'proj-badge--purple'][index];
+/** Gradient cover when there is no project image. */
+const fallback = `cover-fallback-${index + 1}`;
+const split = index === 0;
+const small = index === 2;
+const tech = project && !small && project.techStack
+  ? project.techStack.split(',').slice(0, 3).map((name) => name.trim())
+  : [];
+---
+
+<a
+  class="card-link"
+  href={localizePath(project ? `/projects/${project.slug}` : '/projects', lang)}
+  aria-label={project ? project.title : t('bento.projects.coming')}
+></a>
+{!project && (
+  <div class="card-content gap-50">
+    <span class:list={['proj-badge', badge]}>{number} // {t('bento.projects.label')}</span>
+    <div class:list={['cover-thumb', 'cover-thumb--empty', fallback]}>
+      <span class="cover-thumb-index">{number}</span>
+    </div>
+    <p class="proj-title-sm proj-title-sm--dim clamp-1">{t('bento.projects.coming')}</p>
+  </div>
+)}
+{project && split && (
+  <div class="proj-split">
+    <div class:list={['proj-split-cover', !project.cover && fallback]}>
+      {project.cover && <img {...project.cover} alt="" class="cover-img" />}
+      <span class="proj-split-index">{number}</span>
+    </div>
+    <div class="proj-split-body">
+      <span class:list={['proj-badge', badge]}>{number} // {t('bento.projects.label')}</span>
+      <h3 class="proj-title clamp-2">{project.title}</h3>
+      <p class="proj-excerpt clamp-3" lang={contentLang}>{project.excerpt}</p>
+      {project.techStack && (
+        <div class="proj-tech">
+          {tech.map((name) => <span>{name}</span>)}
+        </div>
+      )}
+      <span class="proj-cta">
+        <span>{t('bento.projects.details')}</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </span>
+    </div>
+  </div>
+)}
+{project && !split && (
+  <div class="card-content gap-45">
+    <div class:list={['cover-thumb', small ? 'cover-thumb--short' : 'cover-thumb--tall', !project.cover && fallback]}>
+      {project.cover && <img {...project.cover} alt="" class="cover-img" />}
+      <span class="cover-thumb-index">{number}</span>
+    </div>
+    <span class:list={['proj-badge', badge]}>{number} // {t('bento.projects.label')}</span>
+    <h3 class:list={small ? 'proj-title-sm clamp-1' : 'proj-title clamp-2'}>{project.title}</h3>
+    <p class:list={['proj-excerpt', small ? 'clamp-2' : 'clamp-3']} lang={contentLang}>{project.excerpt}</p>
+    {!small && project.techStack && (
+      <div class="proj-tech">
+        {tech.map((name) => <span>{name}</span>)}
+      </div>
+    )}
+    <span class="proj-cta push-down">
+      <span>{t('bento.projects.details')}</span>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </span>
+  </div>
+)}

@@ -1,0 +1,100 @@
+---
+import { asLang, useTranslations } from '../../i18n';
+import { stack } from '../../lib/stack';
+
+interface Props {
+  /** Which of the four orbiting cards this is. */
+  orbit: number;
+}
+
+const { orbit } = Astro.props;
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
+---
+
+<!-- Services: one face per orbit card; the card moves to another position with every topic. -->
+{orbit === 0 && (
+  <div class="topic-content" data-step="2" data-pos="2">
+    <div class="card-bg card-bg--dots"></div>
+    <div class="hero-glow hero-glow--magenta"></div>
+    <div class="card-content card-content--center gap-35">
+      <span class="proj-badge proj-badge--magenta">{t('bento.services.s.label')}</span>
+      <div class="progress-ring-wrap">
+        <svg viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="45" class="ring-bg"/>
+          <circle cx="50" cy="50" r="45" class="ring-fill"/>
+        </svg>
+        <span class="ring-value">100%</span>
+      </div>
+      <span class="big-metric-sub">{t('bento.services.s.metricLabel')}</span>
+    </div>
+  </div>
+)}
+{orbit === 1 && (
+  <div class="topic-content" data-step="2" data-pos="3">
+    <div class="card-bg card-bg--diagonal"></div>
+    <div class="hero-glow"></div>
+    <span class="card-display-num">04</span>
+    <div class="card-content">
+      <span class="proj-badge proj-badge--purple">{t('bento.services.w.label')}</span>
+      <h3 class="hero-title hero-title--s118">{t('bento.services.w.title')}</h3>
+      <p class="hero-sub hero-sub--2lines">{t('bento.services.w.desc')}</p>
+      <div class="check-list">
+        <div class="check-list-item">
+          <span class="check-list-item-num">01</span>
+          <span class="check-list-item-text">{t('bento.services.w.li1')}</span>
+        </div>
+        <div class="check-list-item">
+          <span class="check-list-item-num">02</span>
+          <span class="check-list-item-text">{t('bento.services.w.li2')}</span>
+        </div>
+        <div class="check-list-item">
+          <span class="check-list-item-num">03</span>
+          <span class="check-list-item-text">{t('bento.services.w.li3')}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
+{orbit === 2 && (
+  <div class="topic-content" data-step="2" data-pos="0">
+    <div class="card-bg card-bg--grid"></div>
+    <svg class="circuit-svg" viewBox="0 0 400 180" preserveAspectRatio="none">
+      <path d="M0,36 L80,36 L100,56 L220,56 L240,36 L400,36"/>
+      <path d="M0,148 L90,148 L110,128 L260,128 L280,148 L400,148"/>
+      <path d="M220,56 L220,128"/>
+      <circle cx="100" cy="56" r="3"/><circle cx="240" cy="36" r="3"/>
+      <circle cx="110" cy="128" r="3"/><circle cx="280" cy="148" r="3"/>
+    </svg>
+    <div class="hero-glow hero-glow--cyan"></div>
+    <span class="card-display-num card-display-num--cyan">01</span>
+    <div class="card-content">
+      <span class="proj-badge proj-badge--cyan">{t('bento.services.n.label')}</span>
+      <h3 class="hero-title hero-title--cyan">{t('bento.services.n.title')}</h3>
+      <p class="hero-sub clamp-2">{t('bento.services.n.desc')}</p>
+    </div>
+  </div>
+)}
+{orbit === 3 && (
+  <div class="topic-content" data-step="2" data-pos="1">
+    <div class="card-bg card-bg--dots"></div>
+    <div class="hero-glow hero-glow--cyan"></div>
+    <span class="card-display-num card-display-num--cyan">02</span>
+    <div class="card-content">
+      <span class="proj-badge proj-badge--cyan">{t('bento.services.e.label')}</span>
+      <h3 class="hero-title hero-title--cyan hero-title--s120">{t('bento.services.e.title')}</h3>
+      <div class="tech-grid tech-grid--cols-2">
+        {["REST", ...stack.data].map((item, n) => (
+          <div class:list={["tech-tile", ["tech-tile--cyan", "tech-tile--magenta", "tech-tile--orange", ""][n]]}><span>{item}</span></div>
+        ))}
+      </div>
+      <div class="mini-term push-down">
+        <div class="mini-term-bar"><span></span><span></span><span></span></div>
+        <span class="mini-term-line">{t('bento.services.e.term1')}</span>
+        <span class="mini-term-line">{t('bento.services.e.term2')}</span>
+        <span class="mini-term-line">{t('bento.services.e.term3')}</span>
+        <span class="mini-term-line mini-term-line--ok">{t('bento.services.e.term4')}</span>
+      </div>
+    </div>
+  </div>
+)}

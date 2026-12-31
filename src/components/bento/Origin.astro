@@ -1,0 +1,88 @@
+---
+import { asLang, useTranslations } from '../../i18n';
+
+interface Props {
+  /** Which of the four orbiting cards this is. */
+  orbit: number;
+}
+
+const { orbit } = Astro.props;
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
+---
+
+<!-- The origin: one face per orbit card; the card moves to another position with every topic. -->
+{orbit === 0 && (
+  <div class="topic-content" data-step="1" data-pos="1">
+    <div class="card-bg card-bg--dots"></div>
+    <div class="hero-glow"></div>
+    <span class="card-display-num">02</span>
+    <div class="card-content">
+      <span class="proj-badge proj-badge--purple">{t('bento.origin.e.label')}</span>
+      <h3 class="hero-title hero-title--s120">{t('bento.origin.e.title')}</h3>
+      <div class="v-timeline">
+        <div class="v-timeline-node">
+          <span class="v-timeline-year">2018</span>
+          <span class="v-timeline-text">{t('bento.origin.e.t1')}</span>
+        </div>
+        <div class="v-timeline-node">
+          <span class="v-timeline-year">2021</span>
+          <span class="v-timeline-text">{t('bento.origin.e.t2')}</span>
+        </div>
+        <div class="v-timeline-node">
+          <span class="v-timeline-year">2025</span>
+          <span class="v-timeline-text">{t('bento.origin.e.t3')}</span>
+        </div>
+        <div class="v-timeline-node v-timeline-node--active">
+          <span class="v-timeline-year">2026</span>
+          <span class="v-timeline-text">{t('bento.origin.e.t4')}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
+{orbit === 1 && (
+  <div class="topic-content" data-step="1" data-pos="2">
+    <div class="card-bg card-bg--grid"></div>
+    <div class="card-content card-content--center gap-10">
+      <span class="proj-badge proj-badge--cyan">{t('bento.origin.s.label')}</span>
+      <div class="pulse-badge"><span class="pulse-badge-text">NOW</span></div>
+      <span class="pulse-badge-text">{t('bento.origin.s.title')}</span>
+      <span class="big-metric-sub">{t('bento.origin.s.subtitle')}</span>
+    </div>
+  </div>
+)}
+{orbit === 2 && (
+  <div class="topic-content" data-step="1" data-pos="3">
+    <div class="card-bg card-bg--diagonal"></div>
+    <div class="hero-glow"></div>
+    <div class="card-content">
+      <span class="proj-badge proj-badge--purple">{t('bento.origin.w.label')}</span>
+      <span class="status-pill status-pill--purple">
+        <span class="status-pill-dot"></span>
+        <span>{t('bento.origin.w.badge')}</span>
+      </span>
+      <h3 class="hero-title hero-title--s120">{t('bento.origin.w.title')}</h3>
+      <p class="hero-sub clamp-2">{t('bento.origin.w.desc')}</p>
+      <div class="mini-term">
+        <div class="mini-term-bar"><span></span><span></span><span></span></div>
+        <span class="mini-term-line">{t('bento.origin.w.term1')}</span>
+        <span class="mini-term-line">{t('bento.origin.w.term2')}</span>
+        <span class="mini-term-line mini-term-line--ok">{t('bento.origin.w.term3')}</span>
+      </div>
+    </div>
+  </div>
+)}
+{orbit === 3 && (
+  <div class="topic-content" data-step="1" data-pos="0">
+    <div class="card-bg card-bg--scan"></div>
+    <div class="hero-glow hero-glow--magenta"></div>
+    <span class="card-display-num card-display-num--magenta">01</span>
+    <div class="card-content">
+      <span class="proj-badge proj-badge--magenta">{t('bento.origin.n.label')}</span>
+      <span class="hero-year" data-text="2018">2018</span>
+      <h3 class="hero-title hero-title--magenta hero-title--s125">{t('bento.origin.n.title')}</h3>
+      <p class="hero-sub clamp-2">{t('bento.origin.n.desc')}</p>
+    </div>
+  </div>
+)}
