@@ -20,6 +20,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4601',
     viewport: { width: 1440, height: 900 },
+    // The language of the default pages. Another one shows the language hint.
+    locale: 'de-DE',
     trace: 'retain-on-failure',
     // Window size for the tests that switch viewport emulation off.
     launchOptions: { args: ['--window-size=1440,900'] },

@@ -65,6 +65,14 @@ const t = useTranslations(other);
     display: none;
   }
 
+  /* On a phone the top corner holds the back links, so the hint sits at the bottom. */
+  @media (max-width: 768px) {
+    .lang-hint {
+      top: auto;
+      bottom: 0.75rem;
+    }
+  }
+
   a {
     color: var(--text-main);
   }

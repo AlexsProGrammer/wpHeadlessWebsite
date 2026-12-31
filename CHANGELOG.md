@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.0.19] - 2026-12-31
+
+Plan 11.
+
+### Added
+- **English pages** (M13) under `/en/` for home, projects, project pages, legal notice, privacy policy and 404. German stays at `/`
+- **Language link** in the footer to the same page in the other language; the choice is kept in `localStorage`
+- **Language hint** when the browser or the earlier choice asks for the other language. There is no redirect, and it can be closed
+- `hreflang` links for `de`, `en` and `x-default`, both languages in the sitemap, English descriptions and an English preview image
+
+### Changed
+- All texts are rendered at build time from `translations.ts`; a missing English key is a type error. Scripts get only the texts they print
+- Themed back links such as "[ < ABORT MISSION ]" keep their wording. Theme labels and the satellite hint are translated
+- WordPress project texts exist in German only; English pages say so
+- The privacy policy names the language choice and the closed hint
+
+### Removed
+- `i18n/client.ts`, the `langchange` event and an unused typewriter script on the home page
+
+### Fixed
+- The German privacy policy was wider than a 390 px screen
+
 ## [0.0.18] - 2026-12-31
 
 Plan 10.

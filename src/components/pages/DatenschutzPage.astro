@@ -81,6 +81,12 @@ const t = useTranslations(lang);
     padding: 4rem 1.5rem;
   }
 
+  .legal-page {
+    /* Long German words such as "Datenschutzerklärung" must fit a phone. */
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+
   .legal-page h1 {
     font-size: 2.25rem;
     margin: 0 0 2.5rem;
