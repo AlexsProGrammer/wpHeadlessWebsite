@@ -92,6 +92,11 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
 </html>
 
 <style is:global>
+  /* `width` and `height` attributes reserve the space; the styles still decide the size. */
+  :where(img[width][height]) {
+    height: auto;
+  }
+
   *,
   *::before,
   *::after {

@@ -104,6 +104,7 @@ function sanitizeContent(html: unknown, slug: string): string {
     allowedSchemes: ['http', 'https', 'mailto', 'tel'],
     allowedSchemesAppliedToAttributes: ['href', 'src', 'cite', 'poster'],
     transformTags: {
+      img: (tagName, attribs) => ({ tagName, attribs: { ...attribs, loading: 'lazy', decoding: 'async' } }),
       a: (tagName, attribs) => ({
         tagName,
         attribs: attribs.target ? { ...attribs, rel: 'noopener noreferrer' } : attribs,

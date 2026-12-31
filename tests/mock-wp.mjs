@@ -2,10 +2,14 @@
 // Serves two datasets:
 //   /wp-json/wp/v2/...          normal data, including awkward titles and links
 //   /hostile/wp-json/wp/v2/...  same, but the "</script>" projects are highlighted
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 
 const PORT = Number(process.env.MOCK_WP_PORT || 4555);
 const ORIGIN = `http://127.0.0.1:${PORT}`;
+
+// A raster image (1200 × 630), so that the build has something to resize.
+const PHOTO = readFileSync(new URL('../public/og-image.png', import.meta.url));
 
 const IMAGE = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500">
 <rect width="800" height="500" fill="#1d1a3a"/><circle cx="400" cy="250" r="120" fill="#00f0ff"/></svg>`;
@@ -45,7 +49,7 @@ function projects(hostile) {
       ...extra,
       ...(hostile && slug.endsWith('script-title') ? { highlighted_b: true } : {}),
     },
-    _embedded: { 'wp:featuredmedia': [{ source_url: `${ORIGIN}/image.svg`, alt_text: title }] },
+    _embedded: { 'wp:featuredmedia': [{ source_url: `${ORIGIN}/image.png`, alt_text: title }] },
   }));
 }
 
@@ -55,6 +59,11 @@ createServer((req, res) => {
   if (url.pathname === '/image.svg') {
     res.writeHead(200, { 'Content-Type': 'image/svg+xml' });
     return res.end(IMAGE);
+  }
+
+  if (url.pathname === '/image.png') {
+    res.writeHead(200, { 'Content-Type': 'image/png' });
+    return res.end(PHOTO);
   }
 
   const match = url.pathname.match(/^(\/hostile)?\/wp-json\/wp\/v2\/projects$/);

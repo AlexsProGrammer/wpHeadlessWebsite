@@ -1,6 +1,7 @@
 ---
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
+import { imageAttrs } from '../../lib/image';
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -32,6 +33,7 @@ const featuresJson = features.length
       .join('\n') +
     '\n  ]\n}'
   : '';
+const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1200px) 100vw, 1200px', priority: true }) : null;
 ---
 
 <article class="td-detail">
@@ -74,7 +76,7 @@ const featuresJson = features.length
       <p class="td-line"><span class="td-prompt">$</span> <span class="td-cmd">open ./screenshot.png</span></p>
       <figure class="td-figure">
         <span class="td-frame-label">screenshot.png</span>
-        <img src={image.url} alt={image.alt || titleText} />
+        <img {...picture} alt={image.alt || titleText} />
       </figure>
     </section>
   )}

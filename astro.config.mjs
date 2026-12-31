@@ -1,6 +1,16 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { loadEnv } from 'vite';
+
+const { PUBLIC_WP_API_URL } = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), 'PUBLIC_');
+
+/** Only images from the WordPress host are downloaded and resized during the build. */
+function wordPressPattern() {
+  if (!PUBLIC_WP_API_URL) return [];
+  const { protocol, hostname, port } = new URL(PUBLIC_WP_API_URL);
+  return [{ protocol: protocol.slice(0, -1), hostname, ...(port && { port }) }];
+}
 
 // https://astro.build/config
 export default defineConfig({
@@ -10,6 +20,7 @@ export default defineConfig({
   // Production address, used for canonical links, link previews and the sitemap.
   site: 'https://pro-grammer.dev',
   integrations: [sitemap()],
+  image: { remotePatterns: wordPressPattern() },
   // Astro 7 defaults to JSX whitespace rules, which would join adjacent inline elements.
   compressHTML: true,
   vite: {

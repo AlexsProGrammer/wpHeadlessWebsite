@@ -117,6 +117,45 @@ test.describe('stars on a phone', () => {
   });
 });
 
+test.describe('images', () => {
+  test('are resized at build time and served with the site', async ({ page }) => {
+    for (const path of ['/', '/projects', '/projects/project-1']) {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      const images = await page.locator('img[srcset]').evaluateAll((els) => els.map((el) => ({
+        src: el.getAttribute('src')!, width: el.getAttribute('width'), height: el.getAttribute('height'),
+      })));
+      expect(images.length, path).toBeGreaterThan(0);
+      for (const image of images) {
+        expect(image.src, path).toMatch(/^\/_astro\//);
+        expect(Number(image.width) * Number(image.height), path).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  test('the main image of a project loads first, images in its text later', async ({ page }) => {
+    await page.goto('/projects/project-1');
+    await expect(page.locator('img[fetchpriority="high"]')).toHaveCount(1);
+    await expect(page.locator('img[fetchpriority="high"]')).toHaveAttribute('loading', 'eager');
+    await expect(page.locator('.theme-wrapper img[src$="/image.svg"]')).toHaveAttribute('loading', 'lazy');
+  });
+
+  for (const path of ['/', '/projects', '/projects/project-1']) {
+    test(`the layout does not shift on ${path}`, async ({ page }) => {
+      await page.addInitScript(() => {
+        (window as any).__cls = 0;
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries() as any[]) {
+            if (!entry.hadRecentInput) (window as any).__cls += entry.value;
+          }
+        }).observe({ type: 'layout-shift', buffered: true });
+      });
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await settle(page);
+      expect(await page.evaluate(() => (window as any).__cls)).toBeLessThan(0.1);
+    });
+  }
+});
+
 // Known findings. Remove `test.fail` in the plan that fixes each one.
 test.describe('WordPress data', () => {
   test('a title containing </script> does not break the terminal', async ({ page }) => {
@@ -221,7 +260,7 @@ test.describe('metadata', () => {
   test('a project uses its own text and image', async ({ page }) => {
     await page.goto('/projects/project-1/');
     expect(await meta(page, 'og:description')).toBe('Short description of project 6.');
-    expect(await meta(page, 'og:image')).toContain('/image.svg');
+    expect(await meta(page, 'og:image')).toContain('/image.png');
   });
 
   test('the 404 page is not indexed', async ({ page }) => {

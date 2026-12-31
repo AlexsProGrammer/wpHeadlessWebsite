@@ -1,6 +1,7 @@
 ---
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
+import { imageAttrs } from '../../lib/image';
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -9,6 +10,7 @@ const owner = getOwner(acf);
 const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
+const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1200px) 100vw, 1200px', priority: true }) : null;
 ---
 
 <article class="vd-detail">
@@ -29,7 +31,7 @@ const techNodes = getTechNodes(acf, technologies);
   {image?.url && (
     <section class="vd-reveal vd-reveal--image">
       <figure class="vd-figure">
-        <img src={image.url} alt={image.alt || project.title.rendered} />
+        <img {...picture} alt={image.alt || project.title.rendered} />
       </figure>
     </section>
   )}

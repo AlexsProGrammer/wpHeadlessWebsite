@@ -1,6 +1,7 @@
 ---
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
+import { imageAttrs } from '../../lib/image';
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -28,6 +29,7 @@ const satellites = techNodes.map((label, i) => {
     idx: i,
   };
 });
+const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 768px) 60vw, 400px', priority: true }) : null;
 ---
 
 <article class="of-detail">
@@ -51,7 +53,7 @@ const satellites = techNodes.map((label, i) => {
     <!-- Center disc (project image) -->
     <div class="of-core">
       {image?.url ? (
-        <img src={image.url} alt={image.alt || project.title.rendered} />
+        <img {...picture} alt={image.alt || project.title.rendered} />
       ) : (
         <span class="of-core-fallback">{project.title.rendered}</span>
       )}

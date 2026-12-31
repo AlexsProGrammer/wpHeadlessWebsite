@@ -79,6 +79,10 @@ Content-Security-Policy: frame-ancestors 'none'
 - Use two-factor authentication for admins.
 - Keep WordPress and its plugins updated.
 
+## 🖼️ Images
+
+Featured images from the host in `PUBLIC_WP_API_URL` are downloaded during the build, resized, converted to WebP and served with the site. Images from other hosts, and images inside project descriptions, stay where they are and load lazily.
+
 ## 🎨 Project Detail Themes
 
 Each project detail page (`/projects/<slug>`) is rendered with one of several radically different layout themes. The active theme is determined as follows:

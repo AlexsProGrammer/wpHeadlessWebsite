@@ -3,6 +3,8 @@
 // Cards fly in from below as user scrolls and fall back out when scrolling up.
 // 1:1 port of demo tetris-bento.astro, adapted to live WP project data.
 
+import { imageAttrs } from '../lib/image';
+
 interface Image {
   url?: string;
   alt?: string;
@@ -88,7 +90,7 @@ function deriveSizeClass(cs: number, rs: number): string {
 }
 
 // ── Map WP projects → card data ───────────────────────────────
-const cards = projectsWithImages.map(({ project, acf, image }, i) => {
+const cards = await Promise.all(projectsWithImages.map(async ({ project, acf, image }, i) => {
   const techStack: string[] = acf.tech_stack
     ? acf.tech_stack.split(',').map((t: string) => t.trim()).filter(Boolean)
     : [];
@@ -103,10 +105,12 @@ const cards = projectsWithImages.map(({ project, acf, image }, i) => {
     icon:     ICONS[i % ICONS.length],
     year,
     slug:     project.slug as string,
-    imageUrl: image?.url ?? null,
+    picture: image?.url
+      ? await imageAttrs(image.url, { sizes: '(max-width: 768px) 100vw, 600px' })
+      : null,
     imageAlt: image?.alt ?? title,
   };
-});
+}));
 
 // ── Build bands ───────────────────────────────────────────────
 type CardDatum = typeof cards[number];
@@ -159,14 +163,8 @@ while (cardIdx < cards.length) {
             >
               {/* Image header — real image if available, otherwise SVG icon */}
               <div class="block-img-placeholder" aria-hidden="true">
-                {b.imageUrl ? (
-                  <img
-                    src={b.imageUrl}
-                    alt={b.imageAlt}
-                    class="block-real-img"
-                    loading="lazy"
-                    decoding="async"
-                  />
+                {b.picture ? (
+                  <img {...b.picture} alt={b.imageAlt} class="block-real-img" />
                 ) : (
                   <svg
                     class="block-img-icon"

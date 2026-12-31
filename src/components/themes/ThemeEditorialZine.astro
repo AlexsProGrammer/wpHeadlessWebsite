@@ -1,6 +1,7 @@
 ---
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
+import { imageAttrs } from '../../lib/image';
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -10,6 +11,7 @@ const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
 const titleText = project.title.rendered;
+const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1200px) 100vw, 1200px', priority: true }) : null;
 ---
 
 <article class="ez-detail">
@@ -29,7 +31,7 @@ const titleText = project.title.rendered;
 
     {image?.url && (
       <figure class="ez-figure">
-        <img src={image.url} alt={image.alt || titleText} />
+        <img {...picture} alt={image.alt || titleText} />
       </figure>
     )}
 

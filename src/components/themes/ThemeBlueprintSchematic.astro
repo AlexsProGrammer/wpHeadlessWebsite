@@ -1,6 +1,7 @@
 ---
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes, isHighlighted } from './types';
+import { imageAttrs } from '../../lib/image';
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -10,6 +11,7 @@ const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
 const highlighted = isHighlighted(acf);
+const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1200px) 100vw, 1200px', priority: true }) : null;
 ---
 
 <article class={`bp-detail ${highlighted ? 'is-highlighted' : ''}`}>
@@ -42,7 +44,7 @@ const highlighted = isHighlighted(acf);
   {image?.url && (
     <figure class="bp-frame bp-figure">
       <span class="bp-frame-label">FIG. 01 — RENDERING</span>
-      <img src={image.url} alt={image.alt || project.title.rendered} />
+      <img {...picture} alt={image.alt || project.title.rendered} />
     </figure>
   )}
 

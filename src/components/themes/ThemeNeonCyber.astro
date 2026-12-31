@@ -1,6 +1,7 @@
 ---
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes, isHighlighted } from './types';
+import { imageAttrs } from '../../lib/image';
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -11,6 +12,7 @@ const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
 const highlighted = isHighlighted(acf);
 const titleText = project.title.rendered;
+const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1200px) 100vw, 1200px', priority: true }) : null;
 ---
 
 <article class={`nc-detail ${highlighted ? 'is-highlighted' : ''}`}>
@@ -38,9 +40,9 @@ const titleText = project.title.rendered;
 
   {image?.url && (
     <figure class="nc-figure">
-      <img src={image.url} alt={image.alt || titleText} class="nc-img-base" />
-      <img src={image.url} alt="" aria-hidden="true" class="nc-img-r" />
-      <img src={image.url} alt="" aria-hidden="true" class="nc-img-b" />
+      <img {...picture} alt={image.alt || titleText} class="nc-img-base" />
+      <img {...picture} fetchpriority="auto" alt="" aria-hidden="true" class="nc-img-r" />
+      <img {...picture} fetchpriority="auto" alt="" aria-hidden="true" class="nc-img-b" />
       <span class="nc-figure-tag">// VISUAL_FEED.RAW</span>
     </figure>
   )}

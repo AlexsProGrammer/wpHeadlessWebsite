@@ -13,6 +13,7 @@
  */
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
+import { imageAttrs } from '../../lib/image';
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -21,6 +22,7 @@ const owner = getOwner(acf);
 const descShort = getDescShort(project, acf);
 const features = getFeatures(acf);
 const techNodes = getTechNodes(acf, technologies);
+const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 900px) 100vw, 800px', priority: true }) : null;
 ---
 
 <article class="msa-detail">
@@ -72,7 +74,7 @@ const techNodes = getTechNodes(acf, technologies);
 
     {image?.url && (
       <div class="msa-card__shot">
-        <img src={image.url} alt={image.alt || project.title.rendered} loading="lazy" />
+        <img {...picture} alt={image.alt || project.title.rendered} />
       </div>
     )}
 

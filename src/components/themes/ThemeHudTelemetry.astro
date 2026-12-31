@@ -1,6 +1,7 @@
 ---
 import type { ThemeProps } from './types';
 import { getYear, getOwner, getDescShort, getFeatures, getTechNodes } from './types';
+import { imageAttrs } from '../../lib/image';
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -14,6 +15,7 @@ const techNodes = getTechNodes(acf, technologies);
 const lat = (Math.random() * 90).toFixed(4);
 const lon = (Math.random() * 180).toFixed(4);
 const sysId = project.slug.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'SYS-0001';
+const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1200px) 100vw, 1200px', priority: true }) : null;
 ---
 
 <article class="hud-detail">
@@ -69,7 +71,7 @@ const sysId = project.slug.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) |
       <figure class="hud-figure">
         <span class="hud-frame-label">DIAGNOSTIC FEED</span>
         <span class="hud-figure-grid"></span>
-        <img src={image.url} alt={image.alt || project.title.rendered} />
+        <img {...picture} alt={image.alt || project.title.rendered} />
         <span class="hud-fig-corner hud-fig-corner--tl"></span>
         <span class="hud-fig-corner hud-fig-corner--tr"></span>
         <span class="hud-fig-corner hud-fig-corner--bl"></span>
