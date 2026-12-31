@@ -36,6 +36,12 @@ let isTransitioning = false;
 ───────────────────────────────────────────────────────── */
 function mod(n: number, m: number) { return ((n % m) + m) % m; }
 
+/** The topic of the last visit. Anything but a whole number from 0 to 3 gives the first one. */
+function readStep(): number {
+  const saved = Number(sessionStorage.getItem("sb-active-step"));
+  return Number.isInteger(saved) && saved >= 0 && saved < STEPS ? saved : 0;
+}
+
 /* ─────────────────────────────────────────────────────────
    CONTENT RENDERING — Per-topic custom renderers
 ───────────────────────────────────────────────────────── */
@@ -423,8 +429,7 @@ function init() {
   const mobileQuery = window.matchMedia("(max-width: 768px)");
   mobileQuery.addEventListener("change", handleViewportMutation);
 
-  const cachedStep = sessionStorage.getItem("sb-active-step");
-  step = cachedStep !== null ? parseInt(cachedStep, 10) : 0;
+  step = readStep();
   LAYOUT_CLASSES.forEach(cls => container!.classList.remove(cls));
   container.classList.add(LAYOUT_CLASSES[step]);
 

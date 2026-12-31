@@ -397,6 +397,7 @@ const termData = {
 </style>
 
 <script>
+  import { smoothScroll } from '../lib/smooth-scroll';
   import Lenis from "lenis";
   import { prefersReducedMotion, onMotionChange } from "../lib/motion";
   import { director } from "./decor/event-director";
@@ -417,7 +418,7 @@ const termData = {
   let terminalLenis: InstanceType<typeof Lenis> | null = null;
 
   function resizeMainLenis(): void {
-    (window as any).__lenis?.resize();
+    smoothScroll()?.resize();
   }
 
   // ── i18n helper ──
@@ -652,8 +653,8 @@ const termData = {
     // Pause/resume main page Lenis while the cursor is inside the terminal.
     const terminalWindow = document.querySelector(".terminal-window") as HTMLElement | null;
     if (terminalWindow) {
-      terminalWindow.addEventListener("mouseenter", () => (window as any).__lenis?.stop());
-      terminalWindow.addEventListener("mouseleave", () => (window as any).__lenis?.start());
+      terminalWindow.addEventListener("mouseenter", () => smoothScroll()?.stop());
+      terminalWindow.addEventListener("mouseleave", () => smoothScroll()?.start());
     }
 
     body.addEventListener("click", () => input.focus());
@@ -666,7 +667,7 @@ const termData = {
 
       if (!isScrollable) {
         // No scrollable content: prevent browser trap, forward delta to main Lenis.
-        const mainLenis = (window as any).__lenis;
+        const mainLenis = smoothScroll();
         if (mainLenis) {
           e.preventDefault();
           mainLenis.start(); // un-pause (mouseenter stops it; we drive it manually here)
@@ -685,7 +686,7 @@ const termData = {
 
       if (atTop || atBottom) {
         // At a scroll boundary: pass momentum through to main Lenis.
-        const mainLenis = (window as any).__lenis;
+        const mainLenis = smoothScroll();
         if (mainLenis) {
           mainLenis.start();
           mainLenis.scrollTo(mainLenis.scroll + e.deltaY, { immediate: false });
@@ -754,7 +755,7 @@ const termData = {
       if (e.touches.length > 1) return; // multi-touch — leave to browser
       touchStartY     = e.touches[0].clientY;
       touchTermTarget = terminalLenis?.scroll ?? 0;
-      touchMainTarget = (window as any).__lenis?.scroll ?? 0;
+      touchMainTarget = smoothScroll()?.scroll ?? 0;
       gestureTarget   = null;
       rubberOvershoot = 0;
       if (rubberRafId !== null) {
@@ -778,7 +779,7 @@ const termData = {
       // Always block browser default — we route manually in all branches.
       e.preventDefault();
 
-      const mainLenis    = (window as any).__lenis;
+      const mainLenis    = smoothScroll();
       const isScrollable = content.scrollHeight > body.clientHeight;
       const limit        = terminalLenis!.limit;
 

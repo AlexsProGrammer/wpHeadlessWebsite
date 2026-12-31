@@ -300,6 +300,7 @@
 </style>
 
 <script>
+  import { smoothScroll } from '../lib/smooth-scroll';
   import { gsap } from "gsap";
   import { shouldRestoreScroll, readScrollPosition } from "../lib/scroll";
 
@@ -324,7 +325,7 @@
     document.documentElement.classList.add("solar-loading");
     document.body.classList.add("solar-loading");
     try { sessionStorage.setItem("solarLoaderActive", "true"); } catch { /* storage unavailable */ }
-    (window as any).__lenis?.stop();
+    smoothScroll()?.stop();
   };
   const unlockScroll = (): void => {
     document.documentElement.classList.remove("solar-loading");
@@ -349,7 +350,7 @@
   const onPageShow = (e: Event): void => {
     if ((e as PageTransitionEvent).persisted) {
       unlockScroll();
-      requestAnimationFrame(() => { (window as any).__lenis?.start(); });
+      requestAnimationFrame(() => { smoothScroll()?.start(); });
     }
   };
 
@@ -397,7 +398,7 @@
     // Lenis measures the page height. Without this, Lenis keeps limit=0 (the
     // value it calculated while overflow:hidden was active) and blocks all scroll.
     requestAnimationFrame(() => {
-      const lenis = (window as any).__lenis;
+      const lenis = smoothScroll();
       if (lenis) {
         lenis.resize?.();  // recalculate scroll limit with correct page height
         lenis.start?.();   // ensure Lenis is running (no-op if already started)

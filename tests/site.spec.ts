@@ -344,7 +344,8 @@ test.describe('reduced motion', () => {
     await page.waitForTimeout(600);
     expect(await capture()).toBe(first);
     expect(first.length).toBeGreaterThan(20_000); // not blank
-    expect(await page.evaluate(() => (window as any).__lenis)).toBeUndefined();
+    // Lenis marks the root element while it runs.
+    await expect(page.locator('html')).not.toHaveClass(/(^| )lenis( |$)/);
   });
 
   test('the bento still switches', async ({ page }) => {
