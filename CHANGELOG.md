@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.0.16] - 2026-12-31
+
+Plan 08.
+
+### Changed
+- **One theme per project** (M3): the theme is chosen at build time from the ACF field or the slug, instead of at random per visit. A project page has about 120 elements and 13 KB of HTML (before: 920 and 66 KB)
+- **Hero drawing** (H7): stars and their glows are cached images, the nebulae are repainted five times a second and the pixel ratio is limited to 1.5. About 2 gradients per frame instead of 377
+- **Images** (M4): featured images from the WordPress host are resized to WebP during the build and served with the site. The privacy policy says so
+- Images in project descriptions load lazily
+
+### Fixed
+- **Phones** (H8): the stars stay in place when the address bar changes the height. A resize moves the stars and no longer creates new ones
+- The hero and the terminal stop drawing when they are off-screen
+
 ## [0.0.15] - 2026-12-31
 
 Plan 07.
