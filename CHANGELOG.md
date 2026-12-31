@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.0.15] - 2026-12-31
+
+Plan 07.
+
+### Added
+- **Terminal** (U5): buttons for `help`, `projects`, `contact` and `skills` below the input
+- **Card content** (U2): facts on the about card, a grouped stack with short notes, a personal line and a "currently building" entry on the profile card
+- **Design tokens** (U7, U8): colour roles (purple, cyan, gold, pink), three radii, two shadows and one blur
+
+### Changed
+- **Fonts** (M7): Inter and JetBrains Mono are bundled as variable fonts, so bold text is no longer faked
+- **One stack list** (U2): the bento cards and the terminal read `src/lib/stack.ts`; AWS and GraphQL are no longer listed
+- **Colours** (U7): project cards use four colours instead of ten; the core star, email links and contact button are gold
+- **Phones** (U3, U4): the tabs sit in one scrollable row, card content is grouped and cards are less tall
+- Less space below the terminal; blur is kept only where something shows through it
+
+### Fixed
+- **Slider** (U1): the decorative rings no longer squeeze the bento slider
+- **Blur** (M8): the footer and language button are blurred again
+- **Phone width** (M9): pages no longer scroll sideways
+- **Split theme** (U6): feature text sits in its column
+- The terminal output follows the language switch, and the email address no longer breaks apart
+
 ## [0.0.14] - 2026-12-31
 
 Plan 06.

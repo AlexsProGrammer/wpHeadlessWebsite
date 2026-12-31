@@ -80,12 +80,9 @@ test('an unknown URL shows the 404 page', async ({ page }) => {
 test.describe('no page is wider than a 390 px screen', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  const DECOR_PATHS = ['/', '/projects', '/impressum', '/does-not-exist'];
-  const paths = [...DECOR_PATHS, '/datenschutz'];
+  const paths = ['/', '/projects', '/impressum', '/datenschutz', '/does-not-exist'];
   for (const path of [...paths, ...SLUGS.map((slug) => `/projects/${slug}`)]) {
     test(path, async ({ page }) => {
-      // Pages with cosmic decor are widened by its off-screen tooltips.
-      test.fail(DECOR_PATHS.includes(path), 'M9: fixed in plan 07');
       await page.goto(path, { waitUntil: 'networkidle' });
       const width = await page.evaluate(() =>
         Math.max(window.innerWidth, document.documentElement.scrollWidth));
