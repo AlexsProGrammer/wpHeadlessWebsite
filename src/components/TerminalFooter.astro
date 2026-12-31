@@ -346,6 +346,7 @@ const termData = {
 
 <script>
   import Lenis from "lenis";
+  import { prefersReducedMotion, onMotionChange } from "../lib/motion";
 
   const dataEl = document.getElementById("terminal-data");
   const data = dataEl ? JSON.parse(dataEl.textContent || "{}") : {};
@@ -539,9 +540,10 @@ const termData = {
     terminalLenis = new Lenis({
       wrapper: body,
       content,
-      lerp: 0.1,
+      lerp: prefersReducedMotion() ? 1 : 0.1,
       smoothWheel: true,
     });
+    onMotionChange((reduced) => { terminalLenis!.options.lerp = reduced ? 1 : 0.1; });
 
     // Drive terminal Lenis with its own RAF loop (independent of GSAP ticker).
     function terminalRaf(time: number): void {
@@ -581,9 +583,9 @@ const termData = {
 
       if (!isScrollable) {
         // No scrollable content: prevent browser trap, forward delta to main Lenis.
-        e.preventDefault();
         const mainLenis = (window as any).__lenis;
         if (mainLenis) {
+          e.preventDefault();
           mainLenis.start(); // un-pause (mouseenter stops it; we drive it manually here)
           mainLenis.scrollTo(mainLenis.scroll + e.deltaY, { immediate: false });
         }
@@ -724,6 +726,8 @@ const termData = {
           mainLenis.start();
           touchMainTarget += deltaY;
           mainLenis.scrollTo(touchMainTarget, { immediate: true });
+        } else {
+          window.scrollBy(0, deltaY);
         }
         return;
       }
@@ -735,7 +739,7 @@ const termData = {
 
       // Rubber-band: accumulate overshoot and apply dampened translate.
       const rawOvershoot = unclamped - touchTermTarget;
-      if (rawOvershoot !== 0) {
+      if (rawOvershoot !== 0 && !prefersReducedMotion()) {
         rubberOvershoot += rawOvershoot;
         body.style.transform = `translateY(${-rubberDamp(rubberOvershoot)}px)`;
       } else if (rubberOvershoot !== 0) {

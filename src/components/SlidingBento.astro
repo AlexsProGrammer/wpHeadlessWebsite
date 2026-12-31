@@ -3525,6 +3525,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   import { Draggable } from "gsap/Draggable";
   import { Flip } from "gsap/Flip";
   import { translations } from "../i18n/translations";
+  import { prefersReducedMotion, onMotionChange } from "../lib/motion";
 
   gsap.registerPlugin(Draggable, Flip);
 
@@ -3823,7 +3824,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
         gsap.to(centerBtn, {
           x: 0,
           scale: 1,
-          duration: 0.85,
+          duration: prefersReducedMotion() ? 0 : 0.85,
           ease: "elastic.out(1, 0.28)",
         });
 
@@ -3841,7 +3842,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
      IDLE WIGGLE CUE — Physics micro-interaction on center knob
   ───────────────────────────────────────────────────────── */
   function initiateSliderIdleCue(): void {
-    if (!centerBtn) return;
+    if (!centerBtn || prefersReducedMotion()) return;
     const section = document.getElementById("leistungen") ?? container;
     if (!section) return;
     idleWiggleObserver = new IntersectionObserver((entries, obs) => {
@@ -3874,7 +3875,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   ───────────────────────────────────────────────────────── */
   function playEntryAnimation() {
     const cards = container?.querySelectorAll<HTMLElement>(".bento-card, .card-center");
-    if (!cards) return;
+    if (!cards || prefersReducedMotion()) return;
     gsap.from(Array.from(cards), {
       opacity: 0,
       y: 18,
@@ -3913,9 +3914,9 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   }
 
   /* ─────────────────────────────────────────────────────────
-     MOBILE TAB SWITCH — Steps 3.3–3.5
+     FADE SWITCH — mobile, and desktop with reduced motion
   ───────────────────────────────────────────────────────── */
-  function executeMobileTabSwitch(targetStep: number, lang: "de" | "en"): void {
+  function fadeToStep(targetStep: number, lang: "de" | "en"): void {
     if (targetStep === step) return;
 
     // Step 3.3 — update state + navigation pills
@@ -3931,6 +3932,10 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
       opacity: 0,
       duration: 0.15,
       onComplete: () => {
+        // The desktop grid and glows depend on the step, too.
+        LAYOUT_CLASSES.forEach(cls => container?.classList.remove(cls));
+        container?.classList.add(LAYOUT_CLASSES[targetStep]);
+        populateTopicCards(targetStep);
         orbitCards.forEach(card => {
           card.querySelectorAll<HTMLElement>(".topic-content").forEach(tc => {
             tc.classList.toggle("is-active", tc.dataset.step === String(targetStep));
@@ -3945,7 +3950,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
 
     // Step 3.5 — smooth scroll back to card 1
     if (container) {
-      container.scrollTo({ left: 0, behavior: "smooth" });
+      container.scrollTo({ left: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
     }
   }
 
@@ -4026,7 +4031,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     // a flip is still running, so focus never moves ahead of the content.
     const select = (i: number): boolean => {
       if (isTransitioning) return false;
-      if (mobileQuery.matches) executeMobileTabSwitch(i, getCurrentLang());
+      if (mobileQuery.matches || prefersReducedMotion()) fadeToStep(i, getCurrentLang());
       else goToStep(i);
       return true;
     };
@@ -4054,8 +4059,13 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     stepNums.forEach(el => {
       el.addEventListener("click", () => {
         const idx = parseInt(el.getAttribute("data-step") ?? "-1", 10);
-        if (idx >= 0 && idx < STEPS && idx !== step && !isTransitioning) goToStep(idx);
+        if (idx >= 0 && idx < STEPS) select(idx);
       });
+    });
+
+    onMotionChange((reduced) => {
+      if (reduced) killIdleWiggleCue();
+      else if (!mobileQuery.matches) initiateSliderIdleCue();
     });
 
     window.removeEventListener("langchange", onLangChange);

@@ -267,3 +267,43 @@ test('the first Tab reaches the skip link, which moves focus to the content', as
   await page.keyboard.press('Enter');
   await expect(page.locator('#inhalt')).toBeFocused();
 });
+
+test.describe('reduced motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+  test('the hero is a still picture', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const capture = () => page.locator('#constellation-canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL());
+    await page.mouse.move(400, 300);
+    const first = await capture();
+    await page.waitForTimeout(600);
+    expect(await capture()).toBe(first);
+    expect(first.length).toBeGreaterThan(20_000); // not blank
+    expect(await page.evaluate(() => (window as any).__lenis)).toBeUndefined();
+  });
+
+  test('the bento still switches', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.locator('#sb-cat-2').click();
+    await expect(page.locator('#sb-bento-container')).toHaveClass(/layout-2/);
+    await expect(page.locator('#sb-orbit-0 .topic-content[data-step="2"]')).toBeVisible();
+  });
+
+  test('project cards are in place without scrolling', async ({ page }) => {
+    await page.goto('/projects', { waitUntil: 'networkidle' });
+    for (const block of await page.locator('.tetris-block').all()) {
+      await expect(block).toHaveCSS('opacity', '1');
+      await expect(block).toHaveCSS('transform', 'none');
+    }
+  });
+
+  test('nothing animates endlessly', async ({ page }) => {
+    for (const path of ['/', '/projects/project-1']) {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(300);
+      const endless = await page.evaluate(() => document.getAnimations()
+        .filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations === Infinity).length);
+      expect(endless, path).toBe(0);
+    }
+  });
+});

@@ -237,6 +237,25 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
     50%      { opacity: 0.6; }
   }
 
+  /* ── Reduced motion: no endless animations, no movement on state changes ── */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
+      scroll-behavior: auto !important;
+    }
+
+    html .reveal {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
   /* ── Keyboard focus ── */
   :focus-visible {
     outline: 2px solid var(--neon-blue);
@@ -307,29 +326,39 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
   import Lenis from "lenis";
   import { gsap } from "gsap";
   import { ScrollTrigger } from "gsap/ScrollTrigger";
+  import { prefersReducedMotion, onMotionChange } from "../lib/motion";
   import { shouldRestoreScroll, saveScrollPosition, readScrollPosition } from "../lib/scroll";
 
   gsap.registerPlugin(ScrollTrigger);
 
-  const lenis = new Lenis();
+  // Smooth scrolling. With reduced motion there is no instance, so
+  // `window.__lenis` is undefined and the page scrolls natively.
+  let lenis: Lenis | undefined;
 
-  // Keep ScrollTrigger in sync with Lenis scroll position.
-  lenis.on("scroll", () => {
-    ScrollTrigger.update();
-  });
+  function setSmoothScroll(enabled: boolean): void {
+    lenis?.destroy();
+    lenis = undefined;
+    if (enabled) {
+      lenis = new Lenis();
+      // Keep ScrollTrigger in sync with Lenis scroll position.
+      lenis.on("scroll", () => ScrollTrigger.update());
+    }
+    // Expose globally so child components (hero, bento) can call .scrollTo()
+    (window as any).__lenis = lenis;
+  }
+
+  setSmoothScroll(!prefersReducedMotion());
+  onMotionChange((reduced) => setSmoothScroll(!reduced));
 
   // Record the offset once, when leaving, for back/forward restoration.
   window.addEventListener("pagehide", () => saveScrollPosition(window.scrollY));
 
   // Drive Lenis via GSAP ticker for precise frame timing
   gsap.ticker.add((time: number) => {
-    lenis.raf(time * 1000);
+    lenis?.raf(time * 1000);
   });
 
   gsap.ticker.lagSmoothing(0);
-
-  // Expose globally so child components (hero, bento) can call .scrollTo()
-  (window as any).__lenis = lenis;
 
   // Restore the saved scroll position on back/forward only. Skip while the
   // SolarLoader is active, because it owns the final scroll target then.
@@ -342,7 +371,8 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
     const historicalPos = readScrollPosition();
     if (historicalPos !== null) {
       requestAnimationFrame(() => {
-        lenis.scrollTo(historicalPos, { immediate: true });
+        if (lenis) lenis.scrollTo(historicalPos, { immediate: true });
+        else window.scrollTo(0, historicalPos);
       });
     }
   }
