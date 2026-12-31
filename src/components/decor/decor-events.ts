@@ -31,9 +31,6 @@ export function initDecorEvents(): void {
   setupInteractions();
   setupParallax(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   excludeHeroZone();
-
-  // Again after Astro client-side navigation, because page content changes.
-  document.addEventListener('astro:page-load', excludeHeroZone);
 }
 
 function onIntroDone(run: () => void): void {

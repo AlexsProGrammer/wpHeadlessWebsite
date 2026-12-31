@@ -469,7 +469,4 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
 
   observeReveals();
   (window as any).__revealReady = true;
-
-  // Re-observe after Astro page transitions (View Transitions)
-  document.addEventListener('astro:page-load', observeReveals);
 </script>

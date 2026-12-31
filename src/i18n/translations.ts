@@ -2,46 +2,17 @@
 const de = {
   'skip': 'Zum Inhalt springen',
   // Hero
-  'hero.tag': '>_ Architecting the modern web.',
   'hero.typewriter': 'Ich baue digitale Erlebnisse,\ndie haften bleiben.',
-  'hero.sub': 'Astro × Headless WordPress.',
   'hero.cta': 'Projekte ansehen',
   'hero.kicker': 'Pro-Grammer · München',
   'hero.offer': 'Websites, Web-Apps und APIs für Agenturen und Startups.',
   'hero.contact': 'Kontakt',
   'hero.scrollHint': 'Scrollen zum Zünden',
 
-  // Value Props
-  'value.title': 'Für wen ich arbeite',
-  'value.agencies.title': 'Agenturen',
-  'value.agencies.desc': 'Sie brauchen einen verlässlichen Entwicklungspartner, der komplexe Kundenprojekte termingerecht umsetzt - ohne Ihr internes Team zu belasten.',
-  'value.agencies.li1': 'White-Label Entwicklung',
-  'value.agencies.li2': 'Nahtlose Integration in Ihre Workflows',
-  'value.agencies.li3': 'Skalierbare Kapazitäten on-demand',
-  'value.startups.title': 'Startups',
-  'value.startups.desc': 'Von MVP bis Production-Ready - ich helfe Ihnen, schnell am Markt zu sein mit einem technischen Fundament, das mitwächst.',
-  'value.startups.li1': 'Rapid Prototyping & MVP-Entwicklung',
-  'value.startups.li2': 'Technische Architekturberatung',
-  'value.startups.li3': 'Langfristige Wartung & Weiterentwicklung',
 
-  // Services
-  'services.title': 'Leistungen',
-  'services.project.title': 'Projektgeschäft',
-  'services.project.desc': 'Ganzheitliche Umsetzung Ihres Software-Projekts - von der Anforderungsanalyse über die Entwicklung bis zum Go-Live und darüber hinaus.',
-  'services.project.li1': 'Fullstack Web-Applikationen',
-  'services.project.li2': 'Headless CMS & API-Entwicklung',
-  'services.project.li3': 'Performance-Optimierung & Security Audits',
-  'services.consulting.title': 'Consulting & White-Label',
-  'services.consulting.desc': 'Strategische Beratung und operative Unterstützung für Ihre bestehenden Teams - flexibel, diskret und ergebnisorientiert.',
-  'services.consulting.li1': 'Code Reviews & Architektur-Audits',
-  'services.consulting.li2': 'Team-Verstärkung',
-  'services.consulting.li3': 'Tech Stack Migration & Modernisierung',
 
   // Featured Projects
-  'projects.title': 'Ausgewählte Projekte',
-  'projects.sub': 'Eine kuratierte Sammlung von Geschwindigkeit und Ästhetik.',
   'projects.empty': 'Keine Projekte gefunden.',
-  'projects.viewAll': 'Alle Projekte ansehen →',
 
   // Projects page
   'projects.page.back': '← Zurück zur Startseite',
@@ -109,10 +80,6 @@ const de = {
   'footer.impressum': 'Impressum',
   'footer.datenschutz': 'Datenschutz',
 
-  // Pill nav
-  'nav.identity': 'Identität',
-  'nav.work': 'Leistungen',
-  'nav.terminal': 'Terminal',
 
   // Bento — categories & center
   'bento.heading': 'Über mich, Leistungen und Projekte',
@@ -187,7 +154,6 @@ const de = {
   'bento.services.e.term3': '> Signal: 94db',
   'bento.services.e.term4': '> Deploy: live ✓',
   'bento.services.s.label': '03 // MASSARBEIT',
-  'bento.services.s.title': 'Custom',
   'bento.services.s.metricLabel': 'Maßgeschneidert',
   'bento.services.w.label': '04 // BERATUNG',
   'bento.services.w.title': 'Consulting',
@@ -351,46 +317,17 @@ export type TranslationKey = keyof typeof de;
 const en: Record<TranslationKey, string> = {
   'skip': 'Skip to content',
   // Hero
-  'hero.tag': '>_ Architecting the modern web.',
   'hero.typewriter': 'I build digital experiences\nthat stick.',
-  'hero.sub': 'Astro × Headless WordPress.',
   'hero.cta': 'View Projects',
   'hero.kicker': 'Pro-Grammer · Munich',
   'hero.offer': 'Websites, web apps and APIs for agencies and startups.',
   'hero.contact': 'Contact',
   'hero.scrollHint': 'Scroll to ignite',
 
-  // Value Props
-  'value.title': 'Who I work with',
-  'value.agencies.title': 'Agencies',
-  'value.agencies.desc': 'You need a reliable development partner who delivers complex client projects on time - without burdening your internal team.',
-  'value.agencies.li1': 'White-Label Development',
-  'value.agencies.li2': 'Seamless integration into your workflows',
-  'value.agencies.li3': 'Scalable capacity on-demand',
-  'value.startups.title': 'Startups',
-  'value.startups.desc': 'From MVP to Production-Ready - I help you get to market fast with a technical foundation that scales.',
-  'value.startups.li1': 'Rapid Prototyping & MVP Development',
-  'value.startups.li2': 'Technical architecture consulting',
-  'value.startups.li3': 'Long-term maintenance & development',
 
-  // Services
-  'services.title': 'Services',
-  'services.project.title': 'Project Work',
-  'services.project.desc': 'End-to-end software project delivery - from requirements analysis through development to go-live and beyond.',
-  'services.project.li1': 'Fullstack Web Applications',
-  'services.project.li2': 'Headless CMS & API Development',
-  'services.project.li3': 'Performance Optimization & Security Audits',
-  'services.consulting.title': 'Consulting & White-Label',
-  'services.consulting.desc': 'Strategic advice and hands-on support for your existing teams - flexible, discreet, and results-driven.',
-  'services.consulting.li1': 'Code Reviews & Architecture Audits',
-  'services.consulting.li2': 'Team Augmentation',
-  'services.consulting.li3': 'Tech Stack Migration & Modernization',
 
   // Featured Projects
-  'projects.title': 'Selected Artifacts',
-  'projects.sub': 'A curated collection of speed and aesthetics.',
   'projects.empty': 'No projects found.',
-  'projects.viewAll': 'View all projects →',
 
   // Projects page
   'projects.page.back': '← Back to Home',
@@ -458,10 +395,6 @@ const en: Record<TranslationKey, string> = {
   'footer.impressum': 'Legal Notice',
   'footer.datenschutz': 'Privacy Policy',
 
-  // Pill nav
-  'nav.identity': 'Identity',
-  'nav.work': 'Services',
-  'nav.terminal': 'Terminal',
 
   // Bento — categories & center
   'bento.heading': 'About me, services and projects',
@@ -536,7 +469,6 @@ const en: Record<TranslationKey, string> = {
   'bento.services.e.term3': '> Signal: 94db',
   'bento.services.e.term4': '> Deploy: live ✓',
   'bento.services.s.label': '03 // BESPOKE',
-  'bento.services.s.title': 'Custom',
   'bento.services.s.metricLabel': 'Tailored',
   'bento.services.w.label': '04 // ADVISORY',
   'bento.services.w.title': 'Consulting',
