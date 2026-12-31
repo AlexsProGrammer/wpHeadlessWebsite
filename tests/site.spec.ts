@@ -258,3 +258,12 @@ test('the bento tabs and arrows work with the keyboard', async ({ page }) => {
   await page.locator('#sb-arrow-right').press('Enter');
   await expect(tab(1)).toHaveAttribute('aria-selected', 'true');
 });
+
+test('the first Tab reaches the skip link, which moves focus to the content', async ({ page }) => {
+  await page.goto('/impressum', { waitUntil: 'networkidle' });
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.skip-link')).toBeFocused();
+  await expect(page.locator('.skip-link')).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#inhalt')).toBeFocused();
+});

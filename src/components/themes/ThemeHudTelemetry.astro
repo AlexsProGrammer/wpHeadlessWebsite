@@ -57,7 +57,7 @@ const sysId = project.slug.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) |
   <a href="/projects" class="hud-back" data-i18n="project.back">[ &lt; ABORT MISSION ]</a>
 
   <!-- ── Center stage ── -->
-  <main class="hud-center">
+  <div class="hud-center">
 
     <span class="hud-eyebrow">// CLASSIFIED PROJECT FILE :: {year || '----'}</span>
 
@@ -131,7 +131,7 @@ const sysId = project.slug.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) |
       <div class="hud-content content" set:html={project.content.rendered} />
     </section>
 
-  </main>
+  </div>
 
   <!-- Bottom strip -->
   <footer class="hud-strip hud-strip--bot">

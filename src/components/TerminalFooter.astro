@@ -46,7 +46,7 @@ const termData = {
     <div class="terminal-viewport">
       <div class="terminal-body" id="terminal-body">
         <div id="terminal-content">
-          <div class="terminal-history" id="terminal-history"></div>
+          <div class="terminal-history" id="terminal-history" role="log"></div>
 
           <div class="terminal-input-line">
             <span class="prompt">user@portfolio:~$</span>
@@ -303,6 +303,12 @@ const termData = {
   }
 
   /* ── Input line ── */
+
+  .terminal-input-line:focus-within {
+    outline: 2px solid var(--neon-blue);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 
   .terminal-input-line {
     display: flex;
