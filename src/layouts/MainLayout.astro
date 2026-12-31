@@ -1,5 +1,7 @@
 ---
-import '@fontsource/inter';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import Footer from '../components/Footer.astro';
 import CosmicDecor from '../components/decor/CosmicDecor.astro';
 import '../components/decor/decor.css';
@@ -36,6 +38,7 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
 <html lang="de">
   <head>
     <meta charset="utf-8" />
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -102,6 +105,8 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
     --neon-purple: #8a2be2;
     --neon-pink: #ff007f;
 
+    --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
     /* ── Glass design tokens ── */
     --glass-bg: linear-gradient(
       135deg,
@@ -144,7 +149,7 @@ const resolvedDecorTheme: 'default' | 'legal' | 'minimal' =
   }
 
   body {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter Variable', sans-serif;
     background-color: var(--bg-dark);
     color: var(--text-main);
     margin: 0;

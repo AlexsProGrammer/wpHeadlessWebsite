@@ -126,7 +126,7 @@ const techNodes = getTechNodes(acf, technologies);
     margin: 0;
     padding: 4rem 6vw 6rem;
     color: rgba(220, 245, 230, 0.85);
-    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-family: var(--font-mono);
     background:
       radial-gradient(ellipse at top, rgba(0, 60, 40, 0.25), transparent 60%),
       #050a0a;
@@ -159,7 +159,7 @@ const techNodes = getTechNodes(acf, technologies);
     color: #fff;
     font-weight: 700;
     letter-spacing: -0.01em;
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
   }
 
   .dp-desc {
@@ -168,7 +168,7 @@ const techNodes = getTechNodes(acf, technologies);
     line-height: 1.6;
     max-width: 60ch;
     font-size: 0.98rem;
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
   }
 
   .dp-meta {
@@ -316,7 +316,7 @@ const techNodes = getTechNodes(acf, technologies);
     font-size: 0.95rem;
     font-weight: 700;
     margin-bottom: 0.3rem;
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
   }
 
   .dp-card p {
@@ -324,7 +324,7 @@ const techNodes = getTechNodes(acf, technologies);
     color: rgba(220, 245, 230, 0.6);
     font-size: 0.82rem;
     line-height: 1.55;
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
   }
 
   .dp-card--image { padding: 0.6rem; }
@@ -441,7 +441,7 @@ const techNodes = getTechNodes(acf, technologies);
   .dp-content {
     line-height: 1.85;
     color: rgba(220, 245, 230, 0.7);
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Inter Variable', sans-serif;
   }
   .dp-content :global(h2),
   .dp-content :global(h3),
@@ -449,7 +449,7 @@ const techNodes = getTechNodes(acf, technologies);
   .dp-content :global(a) { color: #6effaf; text-decoration: none; }
   .dp-content :global(a:hover) { text-shadow: 0 0 8px rgba(110, 255, 175, 0.4); }
   .dp-content :global(code) {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--font-mono);
     background: rgba(110, 255, 175, 0.06);
     border: 1px solid rgba(110, 255, 175, 0.12);
     padding: 0.15rem 0.45rem;

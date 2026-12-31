@@ -76,7 +76,7 @@
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  font-family: var(--font-mono);
   color: rgba(255, 255, 255, 0.9);
   background: rgba(12, 10, 26, 0.85);
   border: 1px solid color-mix(in srgb, var(--decor-accent, #00f0ff) 50%, rgba(255,255,255,0.1));
@@ -284,4 +284,9 @@
 /* --- print: hide all decor --- */
 @media print {
   .cosmic-decor, .decor-break { display: none !important; }
+}
+
+/* Touch screens cannot hover, and the invisible tooltips widen the page. */
+@media (hover: none) {
+  .decor::after { display: none; }
 }
