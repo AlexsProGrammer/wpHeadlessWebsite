@@ -241,3 +241,20 @@ test('every linked icon and preview image exists', async ({ page, request }) => 
     expect((await request.get(path)).status(), path).toBe(200);
   }
 });
+
+test('the bento tabs and arrows work with the keyboard', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'networkidle' });
+  const tab = (i: number) => page.locator(`#sb-cat-${i}`);
+  await tab(0).focus();
+
+  for (const [key, index] of [['ArrowRight', 1], ['End', 3], ['ArrowRight', 0], ['ArrowLeft', 3], ['Home', 0]] as const) {
+    await page.keyboard.press(key);
+    await expect(tab(index)).toBeFocused();
+    await expect(tab(index)).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#sb-bento-container')).toHaveAttribute('aria-labelledby', `sb-cat-${index}`);
+    await settle(page);
+  }
+
+  await page.locator('#sb-arrow-right').press('Enter');
+  await expect(tab(1)).toHaveAttribute('aria-selected', 'true');
+});

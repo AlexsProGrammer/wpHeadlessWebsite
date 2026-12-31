@@ -55,15 +55,15 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
   <h2 class="bento-heading" data-i18n="bento.heading">Über mich, Leistungen und Projekte</h2>
 
   <!-- ── Category labels ────────────────────────────────── -->
-  <div class="category-row reveal" id="sb-category-row">
-    <span class="cat-label cat-label--active" id="sb-cat-0" data-de="Über mich" data-en="About Me">Über mich</span>
-    <span class="cat-label" id="sb-cat-1" data-de="Die Geschichte" data-en="The Origin">Die Geschichte</span>
-    <span class="cat-label" id="sb-cat-2" data-de="Leistungen" data-en="Services">Leistungen</span>
-    <span class="cat-label" id="sb-cat-3" data-de="Projekte" data-en="Projects">Projekte</span>
+  <div class="category-row reveal" id="sb-category-row" role="tablist" aria-label="Themen" data-i18n-aria="bento.tabs">
+    <button type="button" role="tab" class="cat-label cat-label--active" id="sb-cat-0" aria-controls="sb-bento-container" aria-selected="true" tabindex="0" data-de="Über mich" data-en="About Me">Über mich</button>
+    <button type="button" role="tab" class="cat-label" id="sb-cat-1" aria-controls="sb-bento-container" aria-selected="false" tabindex="-1" data-de="Die Geschichte" data-en="The Origin">Die Geschichte</button>
+    <button type="button" role="tab" class="cat-label" id="sb-cat-2" aria-controls="sb-bento-container" aria-selected="false" tabindex="-1" data-de="Leistungen" data-en="Services">Leistungen</button>
+    <button type="button" role="tab" class="cat-label" id="sb-cat-3" aria-controls="sb-bento-container" aria-selected="false" tabindex="-1" data-de="Projekte" data-en="Projects">Projekte</button>
   </div>
 
   <!-- ── Bento Grid ──────────────────────────────────────── -->
-  <div class="bento-container layout-0 reveal" id="sb-bento-container" style="transition-delay: 180ms">
+  <div class="bento-container layout-0 reveal" id="sb-bento-container" role="tabpanel" aria-labelledby="sb-cat-0" style="transition-delay: 180ms">
 
     <!-- ═══════════════════════════════════════════════════════════════════
          ORBIT CARD 0
@@ -166,7 +166,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
           </div>
 
         </div>
-        <div class="card-face card-face-back"></div>
+        <div class="card-face card-face-back" inert></div>
       </div>
     </div>
 
@@ -279,7 +279,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
           </div>
 
         </div>
-        <div class="card-face card-face-back"></div>
+        <div class="card-face card-face-back" inert></div>
       </div>
     </div>
 
@@ -385,7 +385,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
           </div>
 
         </div>
-        <div class="card-face card-face-back"></div>
+        <div class="card-face card-face-back" inert></div>
       </div>
     </div>
 
@@ -499,7 +499,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
           </div>
 
         </div>
-        <div class="card-face card-face-back"></div>
+        <div class="card-face card-face-back" inert></div>
       </div>
     </div>
 
@@ -510,7 +510,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
       <p class="center-topic" id="sb-center-topic">Über mich</p>
 
       <!-- Step indicator -->
-      <div class="step-indicator" id="sb-step-indicator">
+      <div class="step-indicator" id="sb-step-indicator" aria-hidden="true">
         <span class="step-num step-num--active" data-step="0">01</span>
         <span class="step-line"><span class="step-line-fill"></span></span>
         <span class="step-num" data-step="1">02</span>
@@ -521,14 +521,14 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
       </div>
 
       <div class="toggle-track" id="sb-toggle-track">
-        <span class="toggle-arrow toggle-arrow--left" id="sb-arrow-left">←</span>
+        <button type="button" class="toggle-arrow toggle-arrow--left" id="sb-arrow-left" aria-label="Vorheriges Thema" data-i18n-aria="bento.prev">←</button>
         <span class="toggle-divider"></span>
-        <div class="toggle-thumb" id="sb-center-btn">
+        <div class="toggle-thumb" id="sb-center-btn" aria-hidden="true">
           <span class="toggle-thumb-icon">↻</span>
           <div class="toggle-thumb-shine"></div>
         </div>
         <span class="toggle-divider"></span>
-        <span class="toggle-arrow toggle-arrow--right" id="sb-arrow-right">→</span>
+        <button type="button" class="toggle-arrow toggle-arrow--right" id="sb-arrow-right" aria-label="Nächstes Thema" data-i18n-aria="bento.next">→</button>
       </div>
       <p class="center-hint" id="sb-center-hint" data-de="navigieren" data-en="navigate">navigieren</p>
     </div>
@@ -586,6 +586,10 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
 
   /* Step 2.3 — electric neon tab labels */
   .cat-label {
+    border: 0;
+    background: none;
+    font-family: inherit;
+    line-height: inherit;
     font-size: 0.72rem;
     font-weight: 600;
     letter-spacing: 0.1em;
@@ -990,9 +994,14 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     font-size: 1rem;
     font-weight: 300;
     color: rgba(255, 255, 255, 0.15);
-    pointer-events: none;
     transition: color 0.3s, text-shadow 0.3s;
     width: 20px;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    cursor: pointer;
   }
 
   .toggle-track:hover .toggle-arrow {
@@ -3619,7 +3628,10 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
     catEls.forEach((el, i) => {
       el.textContent = t(`bento.cat.${i}`, l);
       el.classList.toggle("cat-label--active", i === s);
+      el.setAttribute("aria-selected", String(i === s));
+      el.tabIndex = i === s ? 0 : -1;
     });
+    container?.setAttribute("aria-labelledby", `sb-cat-${s}`);
     if (centerTopic) centerTopic.textContent = t(`bento.center.step${s}`, l);
     if (centerHint)  centerHint.textContent  = t('bento.center.hint', l);
 
@@ -4006,19 +4018,32 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
       }
     });
 
-    // Click category labels → jump directly to topic
-    // Step 3.2 — route to mobile or desktop handler based on viewport
+    // Tabs and arrows share one way to change the topic. It reports false while
+    // a flip is still running, so focus never moves ahead of the content.
+    const select = (i: number): boolean => {
+      if (isTransitioning) return false;
+      if (mobileQuery.matches) executeMobileTabSwitch(i, getCurrentLang());
+      else goToStep(i);
+      return true;
+    };
+
     catEls.forEach((el, i) => {
-      el.addEventListener("click", () => {
-        const lang = getCurrentLang();
-        if (mobileQuery.matches) {
-          executeMobileTabSwitch(i, lang);
-        } else {
-          if (i === step || isTransitioning) return;
-          goToStep(i);
-        }
+      el.addEventListener("click", () => select(i));
+      el.addEventListener("keydown", (e) => {
+        const target = {
+          ArrowLeft: mod(i - 1, STEPS),
+          ArrowRight: mod(i + 1, STEPS),
+          Home: 0,
+          End: STEPS - 1,
+        }[e.key];
+        if (target === undefined) return;
+        e.preventDefault();
+        if (select(target)) catEls[target].focus();
       });
     });
+
+    document.getElementById("sb-arrow-left")?.addEventListener("click", () => select(mod(step - 1, STEPS)));
+    document.getElementById("sb-arrow-right")?.addEventListener("click", () => select(mod(step + 1, STEPS)));
 
     // Click step indicator numbers → jump to that step
     const stepNums = document.querySelectorAll<HTMLElement>("#sb-step-indicator .step-num");

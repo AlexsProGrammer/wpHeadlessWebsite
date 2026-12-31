@@ -103,6 +103,9 @@ export const translations: Record<string, Translations> = {
 
     // Bento — categories & center
     'bento.heading': 'Über mich, Leistungen und Projekte',
+    'bento.tabs': 'Themen',
+    'bento.prev': 'Vorheriges Thema',
+    'bento.next': 'Nächstes Thema',
     'bento.cat.0': 'Über mich',
     'bento.cat.1': 'Die Geschichte',
     'bento.cat.2': 'Leistungen',
@@ -338,6 +341,9 @@ export const translations: Record<string, Translations> = {
 
     // Bento — categories & center
     'bento.heading': 'About me, services and projects',
+    'bento.tabs': 'Topics',
+    'bento.prev': 'Previous topic',
+    'bento.next': 'Next topic',
     'bento.cat.0': 'About Me',
     'bento.cat.1': 'The Origin',
     'bento.cat.2': 'Services',
