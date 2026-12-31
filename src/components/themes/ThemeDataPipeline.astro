@@ -6,6 +6,7 @@ import { asLang, localizePath, useTranslations } from '../../i18n';
 
 const lang = asLang(Astro.currentLocale);
 const t = useTranslations(lang);
+const contentLang = lang === 'en' ? 'de' : undefined;
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -25,7 +26,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
   <header class="dp-header">
     <span class="dp-eyebrow">// PIPELINE :: {project.slug}</span>
     <h1 class="dp-title">{project.title.rendered}</h1>
-    {descShort && <p class="dp-desc">{descShort}</p>}
+    {descShort && <p class="dp-desc" lang={contentLang}>{descShort}</p>}
     <div class="dp-meta">
       {owner && <span><b>{t('theme.owner')}</b> {owner}</span>}
       {year && <span><b>BUILD</b> {year}</span>}
@@ -86,8 +87,8 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
         <span class="dp-node"></span>
         <div class="dp-card">
           <span class="dp-card-tag">STAGE {String(i + 1).padStart(2, '0')}</span>
-          <strong>{f.title}</strong>
-          {f.description && <p>{f.description}</p>}
+          <strong lang={contentLang}>{f.title}</strong>
+          {f.description && <p lang={contentLang}>{f.description}</p>}
         </div>
       </div>
     ))}
@@ -120,7 +121,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
   <!-- ── Long-form ── -->
   <section class="dp-readme">
     <span class="dp-eyebrow">// README.md</span>
-    <div class="dp-content content" set:html={project.content.rendered} />
+    <div class="dp-content content" lang={contentLang} set:html={project.content.rendered} />
   </section>
 
 </article>

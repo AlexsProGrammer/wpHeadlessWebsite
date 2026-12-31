@@ -149,6 +149,7 @@ const de = {
   'bento.about.n.fact3': 'Bei Werbeagentur Gerer',
   'bento.about.e.frontend': 'Schnelle, zugängliche Oberflächen',
   'bento.about.e.backend': 'APIs und Datenbanken',
+  'bento.about.e.infraName': 'Infrastruktur',
   'bento.about.e.infra': 'Deployment und Betrieb',
   'bento.about.w.line': 'Hi, ich bin Alex. Ich baue Websites von der Idee bis zum Deployment.',
   'bento.about.w.nowLabel': 'Gerade in Arbeit',
@@ -336,6 +337,8 @@ const de = {
   'theme.of.hint': 'Klicke einen Satelliten',
   'theme.ss.case': 'Fallstudie',
   'theme.ss.notes': 'Projektnotizen',
+  'project.germanOnly': 'Die Projekttexte gibt es bisher nur auf Deutsch.',
+  'bento.projects.germanOnly': 'Projekttexte auf Deutsch',
 };
 
 export type TranslationKey = keyof typeof de;
@@ -491,6 +494,7 @@ const en: Record<TranslationKey, string> = {
   'bento.about.n.fact3': 'At Werbeagentur Gerer',
   'bento.about.e.frontend': 'Fast, accessible interfaces',
   'bento.about.e.backend': 'APIs and databases',
+  'bento.about.e.infraName': 'Infrastructure',
   'bento.about.e.infra': 'Deployment and operations',
   'bento.about.w.line': "Hi, I'm Alex. I build websites from the idea to deployment.",
   'bento.about.w.nowLabel': 'Currently building',
@@ -678,6 +682,8 @@ const en: Record<TranslationKey, string> = {
   'theme.of.hint': 'Click a satellite',
   'theme.ss.case': 'Case Study',
   'theme.ss.notes': 'Case Notes',
+  'project.germanOnly': 'The project texts are only available in German for now.',
+  'bento.projects.germanOnly': 'Project texts are in German',
 };
 
 export const translations: Record<string, Record<string, string>> = { de, en };

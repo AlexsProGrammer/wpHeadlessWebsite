@@ -6,6 +6,7 @@ import { asLang, localizePath, useTranslations } from '../../i18n';
 
 const lang = asLang(Astro.currentLocale);
 const t = useTranslations(lang);
+const contentLang = lang === 'en' ? 'de' : undefined;
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -43,7 +44,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 7
   <header class="of-header">
     <span class="of-eyebrow">{owner}{year && <> &middot; {year}</>}</span>
     <h1 class="of-title">{project.title.rendered}</h1>
-    {descShort && <p class="of-tagline">{descShort}</p>}
+    {descShort && <p class="of-tagline" lang={contentLang}>{descShort}</p>}
   </header>
 
   <!-- ── Orbital stage ── -->
@@ -109,8 +110,8 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 7
         {features.map((f, i) => (
           <article class="of-feature" data-feature-id={i}>
             <span class="of-feature-num">0{i + 1}</span>
-            <h3>{f.title}</h3>
-            {f.description && <p>{f.description}</p>}
+            <h3 lang={contentLang}>{f.title}</h3>
+            {f.description && <p lang={contentLang}>{f.description}</p>}
           </article>
         ))}
       </div>
@@ -128,7 +129,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 7
     </div>
   )}
 
-  <section class="of-content content" set:html={project.content.rendered} />
+  <section class="of-content content" lang={contentLang} set:html={project.content.rendered} />
 
 </article>
 

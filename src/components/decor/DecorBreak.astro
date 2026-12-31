@@ -1,4 +1,5 @@
 ---
+import { basePath } from '../../i18n/paths';
 /**
  * DecorBreak — scattered inline section-break decoration.
  *
@@ -50,7 +51,7 @@ function mulberry32(s: number) {
   };
 }
 
-const rng = mulberry32(hashStr((Astro.url.pathname || '/') + '::' + id));
+const rng = mulberry32(hashStr((basePath(Astro.url.pathname || '/')) + '::' + id));
 
 // 1 or 2 icons — 75% chance of 2, capped by the `max` prop.
 const count = Math.min(max, rng() < 0.25 ? 1 : 2);

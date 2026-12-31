@@ -1,0 +1,98 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import DecorBreak from '../decor/DecorBreak.astro';
+import { translations } from '../../i18n/translations';
+import { asLang, useTranslations } from '../../i18n';
+
+const lang = asLang(Astro.currentLocale);
+const t = useTranslations(lang);
+
+const de = translations.de;
+---
+
+<MainLayout
+  title={t('impressum.title')}
+  description={t('meta.impressum.description')}
+>
+  <DecorBreak id="impressum-top" theme="legal" />
+  <section class="legal-page reveal">
+    <h1>{t('impressum.title')}</h1>
+
+    <h2>{t('impressum.1.title')}</h2>
+    <p set:html={t('impressum.1.p')} />
+
+    <h2>{t('impressum.2.title')}</h2>
+    <p set:html={t('impressum.2.p')} />
+
+    <h2>{t('impressum.3.title')}</h2>
+    <p set:html={t('impressum.3.p')} />
+
+    <h2>{t('impressum.4.title')}</h2>
+    <p set:html={t('impressum.4.p')} />
+
+    <h2>{t('impressum.5.title')}</h2>
+
+    <h3>{t('impressum.5.h.content')}</h3>
+    <p>{t('impressum.5.p.content')}</p>
+
+    <h3>{t('impressum.5.h.links')}</h3>
+    <p>{t('impressum.5.p.links')}</p>
+
+    <h3>{t('impressum.5.h.copyright')}</h3>
+    <p>{t('impressum.5.p.copyright')}</p>
+  </section>
+</MainLayout>
+
+<style>
+  .legal-page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 4rem 1.5rem;
+  }
+
+  .legal-page h1 {
+    font-size: 2.25rem;
+    margin: 0 0 2.5rem;
+    color: var(--text-main);
+    background: linear-gradient(135deg, var(--text-main) 40%, var(--neon-blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .legal-page h2 {
+    font-size: 1.25rem;
+    margin: 2rem 0 0.75rem;
+    color: var(--text-main);
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .legal-page h3 {
+    font-size: 1.05rem;
+    margin: 1.5rem 0 0.5rem;
+    color: var(--neon-blue);
+  }
+
+  .legal-page p {
+    color: var(--text-muted);
+    line-height: 1.75;
+    margin: 0 0 1rem;
+    font-size: 0.95rem;
+  }
+
+  .legal-page :global(strong) {
+    color: var(--text-main);
+    font-weight: 600;
+  }
+
+  .legal-page :global(a) {
+    color: var(--neon-blue);
+    text-decoration: none;
+    transition: text-shadow 0.3s ease;
+  }
+
+  .legal-page :global(a:hover) {
+    text-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+  }
+</style>

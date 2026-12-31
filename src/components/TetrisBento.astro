@@ -8,6 +8,7 @@ import { asLang, localizePath, useTranslations } from '../i18n';
 
 const lang = asLang(Astro.currentLocale);
 const t = useTranslations(lang);
+const contentLang = lang === 'en' ? 'de' : undefined;
 
 interface Image {
   url?: string;
@@ -189,7 +190,7 @@ while (cardIdx < cards.length) {
                   {b.year && <span class="block-year">{b.year}</span>}
                 </div>
                 <h2 class="block-title">{b.title}</h2>
-                {b.desc && <p class="block-desc">{b.desc}</p>}
+                {b.desc && <p class="block-desc" lang={contentLang}>{b.desc}</p>}
                 {b.tags.length > 0 && (
                   <div class="block-tags">
                     {b.tags.map((tag) => (

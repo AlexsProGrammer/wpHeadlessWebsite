@@ -6,6 +6,7 @@ import { asLang, localizePath, useTranslations } from '../../i18n';
 
 const lang = asLang(Astro.currentLocale);
 const t = useTranslations(lang);
+const contentLang = lang === 'en' ? 'de' : undefined;
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -40,7 +41,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
     )}
 
     {descShort && (
-      <p class="ez-lede">
+      <p class="ez-lede" lang={contentLang}>
         <span class="ez-dropcap">{descShort.charAt(0)}</span>{descShort.slice(1)}
       </p>
     )}
@@ -52,8 +53,8 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
       {features.map((f, i) => (
         <article class={`ez-feature ez-feature--${i % 3}`}>
           <span class="ez-feat-num">N° {String(i + 1).padStart(2, '0')}</span>
-          <h2>{f.title}</h2>
-          {f.description && <p>{f.description}</p>}
+          <h2 lang={contentLang}>{f.title}</h2>
+          {f.description && <p lang={contentLang}>{f.description}</p>}
         </article>
       ))}
     </section>
@@ -71,7 +72,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
   )}
 
   <!-- ── Long-form ── -->
-  <section class="ez-content content" set:html={project.content.rendered} />
+  <section class="ez-content content" lang={contentLang} set:html={project.content.rendered} />
 
   <!-- ── Footer with actions ── -->
   {(acf.github_url || acf.download_url) && (

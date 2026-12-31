@@ -6,6 +6,7 @@ import { asLang, localizePath, useTranslations } from '../../i18n';
 
 const lang = asLang(Astro.currentLocale);
 const t = useTranslations(lang);
+const contentLang = lang === 'en' ? 'de' : undefined;
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -26,7 +27,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
     <div class="vd-core">
       <span class="vd-meta">{owner}{year && <> · {year}</>}</span>
       <h1 class="vd-title">{project.title.rendered}</h1>
-      {descShort && <p class="vd-desc">{descShort}</p>}
+      {descShort && <p class="vd-desc" lang={contentLang}>{descShort}</p>}
       <span class="vd-cue" aria-hidden="true">↓ {t('theme.scroll')}</span>
     </div>
   </section>
@@ -54,8 +55,8 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
   {features.map((f, i) => (
     <section class="vd-reveal vd-reveal--feature">
       <span class="vd-section-label">0{i + 1}</span>
-      <h2 class="vd-feat-title">{f.title}</h2>
-      {f.description && <p class="vd-feat-desc">{f.description}</p>}
+      <h2 class="vd-feat-title" lang={contentLang}>{f.title}</h2>
+      {f.description && <p class="vd-feat-desc" lang={contentLang}>{f.description}</p>}
     </section>
   ))}
 
@@ -75,7 +76,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
 
   <!-- ── Long form ── -->
   <section class="vd-reveal vd-reveal--content">
-    <div class="vd-content content" set:html={project.content.rendered} />
+    <div class="vd-content content" lang={contentLang} set:html={project.content.rendered} />
   </section>
 
   <div class="vd-end" aria-hidden="true">·</div>

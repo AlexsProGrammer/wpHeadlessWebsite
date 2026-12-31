@@ -11,6 +11,7 @@ import { asLang, localizePath, useTranslations } from '../i18n';
 
 const lang = asLang(Astro.currentLocale);
 const t = useTranslations(lang);
+const contentLang = lang === 'en' ? 'de' : undefined;
 
 interface HighlightedProject {
   project: any;
@@ -56,7 +57,7 @@ const covers = [
 const stackGroups = [
   { key: 'frontend', name: 'Frontend', items: ['TypeScript', ...stack.frontend] },
   { key: 'backend', name: 'Backend', items: [...stack.backend, stack.data[0]] },
-  { key: 'infra', name: 'Infrastruktur', items: [...stack.devops, stack.cms[0]] },
+  { key: 'infra', name: t('bento.about.e.infraName'), items: [...stack.devops, stack.cms[0]] },
 ];
 
 const totalCount = totalProjectCount > 0 ? totalProjectCount : highlightedProjects.length;
@@ -176,6 +177,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
                 <span></span><span class="viewall-grid--tall"></span>
                 <span class="viewall-grid--wide"></span><span></span>
               </div>
+              {lang === 'en' && <p class="hero-sub">{t('bento.projects.germanOnly')}</p>}
               <a href={localizePath('/projects', lang)} class="proj-cta">
                 <span>{t('bento.projects.viewall.cta')}</span>
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
@@ -273,7 +275,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
                 <div class="proj-split-body">
                   <span class="proj-badge proj-badge--cyan">01 // {t('bento.projects.label')}</span>
                   <h3 class="proj-title clamp-2">{projects[0].title}</h3>
-                  <p class="proj-excerpt clamp-3">{projects[0].excerpt}</p>
+                  <p class="proj-excerpt clamp-3" lang={contentLang}>{projects[0].excerpt}</p>
                   {projects[0].techStack && (
                     <div class="proj-tech">
                       {projects[0].techStack.split(',').slice(0, 3).map((tech: string) => (
@@ -381,7 +383,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
                 </div>
                 <span class="proj-badge proj-badge--magenta">02 // {t('bento.projects.label')}</span>
                 <h3 class="proj-title clamp-2">{projects[1].title}</h3>
-                <p class="proj-excerpt clamp-3">{projects[1].excerpt}</p>
+                <p class="proj-excerpt clamp-3" lang={contentLang}>{projects[1].excerpt}</p>
                 {projects[1].techStack && (
                   <div class="proj-tech">
                     {projects[1].techStack.split(',').slice(0, 3).map((tech: string) => (
@@ -507,7 +509,7 @@ const projectCountLabel = totalCount > 0 ? `${baseTens}+` : '0+';
                 </div>
                 <span class="proj-badge proj-badge--purple">03 // {t('bento.projects.label')}</span>
                 <h3 class="proj-title-sm clamp-1">{projects[2].title}</h3>
-                <p class="proj-excerpt clamp-2">{projects[2].excerpt}</p>
+                <p class="proj-excerpt clamp-2" lang={contentLang}>{projects[2].excerpt}</p>
                 <span class="proj-cta" style="margin-top:auto">
                   <span>{t('bento.projects.details')}</span>
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>

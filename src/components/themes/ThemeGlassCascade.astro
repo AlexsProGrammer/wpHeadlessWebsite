@@ -6,6 +6,7 @@ import { asLang, localizePath, useTranslations } from '../../i18n';
 
 const lang = asLang(Astro.currentLocale);
 const t = useTranslations(lang);
+const contentLang = lang === 'en' ? 'de' : undefined;
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -62,7 +63,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
           {card.kind === 'desc' && (
             <div class="gc-card-inner gc-card-desc">
               <span class="gc-eyebrow">Vision</span>
-              <p>{descShort}</p>
+              <p lang={contentLang}>{descShort}</p>
             </div>
           )}
 
@@ -84,8 +85,8 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
           {card.kind === 'feature' && (
             <div class="gc-card-inner gc-card-feature">
               <span class="gc-eyebrow">0{card.index + 1}</span>
-              <h3>{features[card.index].title}</h3>
-              {features[card.index].description && <p>{features[card.index].description}</p>}
+              <h3 lang={contentLang}>{features[card.index].title}</h3>
+              {features[card.index].description && <p lang={contentLang}>{features[card.index].description}</p>}
             </div>
           )}
 
@@ -111,7 +112,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
   <!-- Long-form (after the cascade journey) -->
   <section class="gc-aftermath">
     <span class="gc-eyebrow">{t('theme.notes')}</span>
-    <div class="gc-content content" set:html={project.content.rendered} />
+    <div class="gc-content content" lang={contentLang} set:html={project.content.rendered} />
   </section>
 
 </article>

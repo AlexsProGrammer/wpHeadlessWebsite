@@ -6,6 +6,7 @@ import { asLang, localizePath, useTranslations } from '../../i18n';
 
 const lang = asLang(Astro.currentLocale);
 const t = useTranslations(lang);
+const contentLang = lang === 'en' ? 'de' : undefined;
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -34,7 +35,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 9
 
       <h1 class="ss-title">{project.title.rendered}</h1>
 
-      {descShort && <p class="ss-desc">{descShort}</p>}
+      {descShort && <p class="ss-desc" lang={contentLang}>{descShort}</p>}
 
       {techNodes.length > 0 && (
         <ul class="ss-tags">
@@ -79,8 +80,8 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 9
           {features.map((f, i) => (
             <article class={`ss-feature ${i % 2 === 1 ? 'ss-feature--alt' : ''}`}>
               <span class="ss-feature-num">{String(i + 1).padStart(2, '0')}</span>
-              <h3>{f.title}</h3>
-              {f.description && <p>{f.description}</p>}
+              <h3 lang={contentLang}>{f.title}</h3>
+              {f.description && <p lang={contentLang}>{f.description}</p>}
             </article>
           ))}
         </div>
@@ -89,7 +90,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 9
 
     <section class="ss-content-section">
       <span class="ss-section-eyebrow">{t('theme.ss.notes')}</span>
-      <div class="ss-content content" set:html={project.content.rendered} />
+      <div class="ss-content content" lang={contentLang} set:html={project.content.rendered} />
     </section>
 
   </div>

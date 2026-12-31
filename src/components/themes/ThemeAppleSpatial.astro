@@ -6,6 +6,7 @@ import { asLang, localizePath, useTranslations } from '../../i18n';
 
 const lang = asLang(Astro.currentLocale);
 const t = useTranslations(lang);
+const contentLang = lang === 'en' ? 'de' : undefined;
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -40,7 +41,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '100vw', prior
 
       <h1 class="apple-title">{project.title.rendered}</h1>
 
-      {descShort && <p class="apple-tagline">{descShort}</p>}
+      {descShort && <p class="apple-tagline" lang={contentLang}>{descShort}</p>}
 
       <div class="apple-actions">
         {acf.github_url && (
@@ -80,8 +81,8 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '100vw', prior
       <div class="apple-bento__grid">
         {features.map((f, i) => (
           <article class={`apple-bento__cell apple-bento__cell--${i % 5}`}>
-            <h3>{f.title}</h3>
-            {f.description && <p>{f.description}</p>}
+            <h3 lang={contentLang}>{f.title}</h3>
+            {f.description && <p lang={contentLang}>{f.description}</p>}
           </article>
         ))}
       </div>
@@ -90,7 +91,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '100vw', prior
 
   <!-- ── Long-form Content Pill ── -->
   <section class="apple-pill apple-pill--content reveal">
-    <div class="apple-content content" set:html={project.content.rendered} />
+    <div class="apple-content content" lang={contentLang} set:html={project.content.rendered} />
   </section>
 
 </article>

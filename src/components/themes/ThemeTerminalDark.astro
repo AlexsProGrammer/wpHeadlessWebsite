@@ -6,6 +6,7 @@ import { asLang, localizePath, useTranslations } from '../../i18n';
 
 const lang = asLang(Astro.currentLocale);
 const t = useTranslations(lang);
+const contentLang = lang === 'en' ? 'de' : undefined;
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -61,7 +62,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
     {descShort && (
       <>
         <p class="td-line td-line--space"><span class="td-prompt">$</span> <span class="td-cmd">cat about.txt</span></p>
-        <p class="td-output">{descShort}</p>
+        <p class="td-output" lang={contentLang}>{descShort}</p>
       </>
     )}
   </section>
@@ -89,7 +90,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
   {features.length > 0 && (
     <section class="td-block">
       <p class="td-line"><span class="td-prompt">$</span> <span class="td-cmd">cat features.json</span></p>
-      <pre class="td-json">{featuresJson}</pre>
+      <pre class="td-json" lang={contentLang}>{featuresJson}</pre>
     </section>
   )}
 
@@ -114,7 +115,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
   <!-- ── Long form ── -->
   <section class="td-block">
     <p class="td-line"><span class="td-prompt">$</span> <span class="td-cmd">cat README.md</span></p>
-    <div class="td-readme content" set:html={project.content.rendered} />
+    <div class="td-readme content" lang={contentLang} set:html={project.content.rendered} />
   </section>
 
   <p class="td-line td-line--end">

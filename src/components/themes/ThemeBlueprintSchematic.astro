@@ -6,6 +6,7 @@ import { asLang, localizePath, useTranslations } from '../../i18n';
 
 const lang = asLang(Astro.currentLocale);
 const t = useTranslations(lang);
+const contentLang = lang === 'en' ? 'de' : undefined;
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -33,7 +34,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
     </div>
 
     <h1 class="bp-title">{project.title.rendered}</h1>
-    {descShort && <p class="bp-desc">{descShort}</p>}
+    {descShort && <p class="bp-desc" lang={contentLang}>{descShort}</p>}
 
     <div class="bp-scale">
       <span>0</span>
@@ -76,8 +77,8 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
         {features.map((f, i) => (
           <article class="bp-feat">
             <span class="bp-feat__id">U-{String(i + 1).padStart(3, '0')}</span>
-            <h3>{f.title}</h3>
-            {f.description && <p>{f.description}</p>}
+            <h3 lang={contentLang}>{f.title}</h3>
+            {f.description && <p lang={contentLang}>{f.description}</p>}
           </article>
         ))}
       </div>
@@ -108,7 +109,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
   <!-- ── Long form ── -->
   <section class="bp-frame bp-block">
     <span class="bp-frame-label">{t('theme.bp.specs')}</span>
-    <div class="bp-content content" set:html={project.content.rendered} />
+    <div class="bp-content content" lang={contentLang} set:html={project.content.rendered} />
   </section>
 
 </article>

@@ -18,6 +18,7 @@ import { asLang, localizePath, useTranslations } from '../../i18n';
 
 const lang = asLang(Astro.currentLocale);
 const t = useTranslations(lang);
+const contentLang = lang === 'en' ? 'de' : undefined;
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -43,7 +44,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 9
       <span class="msa-pill msa-pill--soft">{owner || t('theme.project')}{year && <> · {year}</>}</span>
     </div>
     <h1 class="msa-title">{project.title.rendered}</h1>
-    {descShort && <p class="msa-tagline">{descShort}</p>}
+    {descShort && <p class="msa-tagline" lang={contentLang}>{descShort}</p>}
 
     {(acf.github_url || acf.download_url) && (
       <div class="msa-actions">
@@ -134,8 +135,8 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 9
           <li class="msa-featurelist__row">
             <span class="msa-featurelist__num">#{String(i + 1).padStart(2, '0')}</span>
             <div>
-              <p class="msa-featurelist__name">{f.title}</p>
-              {f.description && <p class="msa-featurelist__desc">{f.description}</p>}
+              <p class="msa-featurelist__name" lang={contentLang}>{f.title}</p>
+              {f.description && <p class="msa-featurelist__desc" lang={contentLang}>{f.description}</p>}
             </div>
             <span class="msa-pill msa-pill--ok">OK</span>
           </li>
@@ -174,7 +175,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 9
           <p class="msa-card__sub">{t('theme.notesSub')}</p>
         </div>
       </div>
-      <div class="msa-content content" set:html={project.content.rendered} />
+      <div class="msa-content content" lang={contentLang} set:html={project.content.rendered} />
     </section>
   )}
 

@@ -6,6 +6,7 @@ import { asLang, localizePath, useTranslations } from '../../i18n';
 
 const lang = asLang(Astro.currentLocale);
 const t = useTranslations(lang);
+const contentLang = lang === 'en' ? 'de' : undefined;
 
 const { project, acf, image, technologies } = Astro.props as ThemeProps;
 
@@ -39,7 +40,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
       <span class="nc-title-text">{titleText}</span>
     </h1>
 
-    {descShort && <p class="nc-desc" data-glitch={descShort}>{descShort}</p>}
+    {descShort && <p class="nc-desc" data-glitch={descShort} lang={contentLang}>{descShort}</p>}
   </header>
 
   {image?.url && (
@@ -69,8 +70,8 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
         {features.map((f, i) => (
           <article class="nc-feature">
             <span class="nc-feat-id">M.{String(i + 1).padStart(2, '0')}</span>
-            <h3 data-text={f.title}>{f.title}</h3>
-            {f.description && <p>{f.description}</p>}
+            <h3 data-text={f.title} lang={contentLang}>{f.title}</h3>
+            {f.description && <p lang={contentLang}>{f.description}</p>}
           </article>
         ))}
       </div>
@@ -92,7 +93,7 @@ const picture = image?.url ? await imageAttrs(image.url, { sizes: '(max-width: 1
     </section>
   )}
 
-  <section class="nc-content content" set:html={project.content.rendered} />
+  <section class="nc-content content" lang={contentLang} set:html={project.content.rendered} />
 
 </article>
 
